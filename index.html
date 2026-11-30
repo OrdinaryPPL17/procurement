@@ -1359,6 +1359,20 @@ body.dark .md-row .fx{background:#4A555F}
 /* 导入后被改过的格子先标橙,手动改一下就消掉 */
 .cg-i.cg-imp,.cg-el.cg-imp{background:var(--safety-soft);border-color:var(--safety)}
 #mSf .modal{width:min(820px,100%)}
+#mRecExp .modal{width:min(460px,100%)}
+.xp-quick{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--steel);margin-bottom:8px}
+.xp-quick .lnk{background:none;border:none;color:var(--ink);font:inherit;font-weight:600;text-decoration:none;cursor:pointer;padding:2px 6px;border-radius:4px}
+.xp-quick .lnk:hover{background:var(--line-soft)}
+.xp-list{border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.xp-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 12px;font-size:13px;cursor:pointer;margin:0}
+.xp-row+.xp-row{border-top:1px solid var(--line-soft)}
+.xp-row input{width:16px;height:16px;margin:0;cursor:pointer;accent-color:var(--safety)}
+.xp-row .c{font-size:12px;color:var(--steel);font-variant-numeric:tabular-nums}
+.xp-row.off{color:var(--steel);cursor:default}
+.xp-row.off input{cursor:default}
+.xp-row.sep{border-top:1px solid var(--line)!important}
+#mRecExp .xp-note{font-size:12px;color:var(--steel);line-height:1.55;margin-top:8px}
+#mRecExp .xp-head{font-size:13px;margin-bottom:10px}
 #mInv .modal{width:min(960px,100%)}
 .iv-buyer{font-size:13px;line-height:20px;padding:8px 0;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .iv-buyer .tax{font-family:var(--mono);color:var(--steel);margin-left:8px;font-size:12px}
@@ -2281,6 +2295,22 @@ body.dark .psub .st.报价,body.dark .psub .st.审批{background:#1E2A3C;color:#
 </div>
 
 <!-- 移动附件到文件夹 -->
+<!-- 订单导出:勾选导出什么(用户:「这里的导出要可以选导出什么，物流信息有时候要后导出」) -->
+<div class="modal-mask" id="mRecExp">
+  <div class="modal">
+    <div class="md-hd"><h2>导出</h2><button class="btn btn-sm" data-close="mRecExp"><svg class="ix" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div>
+    <div class="md-bd">
+      <div class="xp-head" id="xpHead"></div>
+      <div class="xp-quick"><span>快捷：</span><button type="button" class="lnk" data-xpq="all">全部</button><button type="button" class="lnk" data-xpq="noship">不含物流</button><button type="button" class="lnk" data-xpq="ship">只要物流</button></div>
+      <div class="xp-list" id="xpList"></div>
+      <div class="xp-note">信息汇总 PDF 只印勾了的部分：没勾物流，PDF 里也不印物流信息和货物明细。勾选会记住，下次照这个来。</div>
+    </div>
+    <div class="md-ft">
+      <button class="btn" data-close="mRecExp">取消</button>
+      <button class="btn btn-primary" id="xpGo">📦 导出</button>
+    </div>
+  </div>
+</div>
 <div class="modal-mask" id="mAttMove">
   <div class="modal" style="max-width:460px">
     <div class="md-hd"><h2>移动到</h2><button class="btn btn-sm" data-close="mAttMove"><svg class="ix" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div>
@@ -7656,18 +7686,52 @@ async function htmlToPdf(html){
     return pdf.output("blob");
   } finally { box.remove(); }
 }
-async function exportRecordZip(id){
+/* 勾选的记忆存本机(按分类:需求 / 报价 / 合同与付款 / 送审 / 物流,物流各批共用一个) */
+let xpCtx=null;
+const xpKey=g=>/^物流/.test(g)?"物流":g;
+function xpLoad(){ try{ return JSON.parse(localStorage.getItem("pt_xp_sel")||"null"); }catch(e){ return null; } }
+function xpSave(pdf,groups){ try{ const o={pdf}; ["需求","报价","合同与付款","送审","物流"].forEach(k=>o[k]=false); groups.forEach(g=>o[xpKey(g)]=true);
+  localStorage.setItem("pt_xp_sel",JSON.stringify(o)); }catch(e){} }
+/* 能勾的分类:有附件的;物流批次就算没附件,PDF 里也有物流信息可印 */
+function xpAvail(rec){
+  const ship=isShipping(rec)||shBatches(rec).some(b=>b.bl);
+  return attGroupsOf(rec).filter(([g])=>(rec.attachments||[]).some(a=>a&&a.path&&(a.group||"需求")===g)||(/^物流/.test(g)&&ship)).map(x=>x[0]);
+}
+function openRecExp(id){
   const rec=getRec(id); if(!rec) return;
+  xpCtx=id;
+  const mem=xpLoad()||{};
+  const cnt=g=>(rec.attachments||[]).filter(a=>a&&a.path&&(a.group||"需求")===g).length;
+  const av=new Set(xpAvail(rec));
+  const rows=attGroupsOf(rec).map(([g,lab])=>{
+    const n=cnt(g), usable=av.has(g);
+    const on=usable&&(mem[xpKey(g)]!==undefined?!!mem[xpKey(g)]:true);
+    return `<label class="xp-row${usable?"":" off"}"><input type="checkbox" data-xpg="${esc(g)}"${on?" checked":""}${usable?"":" disabled"}>
+      <span>${esc(lab)}</span><span class="c">${n} 个文件</span></label>`; });
+  $("#xpList").innerHTML=`<label class="xp-row"><input type="checkbox" id="xpPdf"${mem.pdf===false?"":" checked"}><span>信息汇总 PDF</span><span class="c">1 个文件</span></label>`
+    +rows.map((h,i)=>i===0?h.replace('class="xp-row','class="xp-row sep'):h).join("");
+  $("#xpHead").innerHTML=`<b class="mono">${esc(rec.po||fullJob(rec)||rec.id)}</b> · ${esc(rec.title||"")}`;
+  openModal("mRecExp");
+}
+async function exportRecordZip(id,sel){
+  const rec=getRec(id); if(!rec) return;
+  sel=sel||{pdf:true,groups:new Set(attGroupsOf(rec).map(x=>x[0]))};
   const btn=$("#dwZip"); const back=btn?btn.textContent:"";
   const say=t=>{ if(btn) btn.textContent=t; };
   try{
     if(btn) btn.disabled=true;
-    say("生成 PDF…");
     const files=[];
-    const base=zipSafe([rec.po||fullJob(rec)||rec.id,rec.title].filter(Boolean).join("_"));
-    files.push({name:base+"/"+zipSafe(rec.id+" "+rec.title)+".pdf",
-                data:new Uint8Array(await (await recordPDF(rec)).arrayBuffer())});
-    const atts=(rec.attachments||[]).filter(a=>a&&a.path);
+    /* 只勾了一部分:文件名带上是哪部分,前后两次导出不会撞名 */
+    const all=xpAvail(rec), shipG=all.filter(g=>/^物流/.test(g)), otherG=all.filter(g=>!/^物流/.test(g));
+    const tag=all.every(g=>sel.groups.has(g))?"":(shipG.some(g=>sel.groups.has(g))&&!otherG.some(g=>sel.groups.has(g))?"物流"
+             :(!shipG.some(g=>sel.groups.has(g))&&otherG.some(g=>sel.groups.has(g))?"不含物流":"部分"));
+    const base=zipSafe([rec.po||fullJob(rec)||rec.id,rec.title].filter(Boolean).join("_")+(tag?" "+tag:""));
+    if(sel.pdf){
+      say("生成 PDF…");
+      files.push({name:base+"/"+zipSafe(rec.id+" "+rec.title)+".pdf",
+                  data:new Uint8Array(await (await htmlToPdf(printHTML(rec,{groups:sel.groups}))).arrayBuffer())});
+    }
+    const atts=(rec.attachments||[]).filter(a=>a&&a.path&&sel.groups.has(a.group||"需求"));
     const used=new Set();
     for(let i=0;i<atts.length;i++){
       const a=atts[i];
@@ -7690,7 +7754,7 @@ async function exportRecordZip(id){
     }
     say("打包…");
     const url=URL.createObjectURL(zipStore(files));
-    const el=document.createElement("a"); el.href=url; el.download=base+".zip"; el.click();
+    const el=document.createElement("a"); el.href=url; el.download=base+".zip"; document.body.appendChild(el); el.click(); el.remove();
     setTimeout(()=>URL.revokeObjectURL(url),8000);
     toast(`已导出 ${files.length} 个文件`,"ok");
   }catch(e){ toast("导出失败："+(e.message||e),"err"); }
@@ -7859,7 +7923,8 @@ async function exportMblZip(mbl,btn){
   finally{ if(btn){ btn.disabled=false; btn.textContent=back; } }
 }
 /* 打印单据 */
-function printHTML(r){
+function printHTML(r,opt){
+  const pick=g=>!opt||!opt.groups||opt.groups.has(g);   // 导出时只印勾了的部分;打印照旧全印
   const oi=orderInfo(r), sp=r.ship||{};
   const E=esc;
   /* 统一网格：所有区块左边缘对齐到 0、右边缘对齐到 100%；
@@ -7931,6 +7996,7 @@ function printHTML(r){
   }
 
   if(isShipping(r)) shBatches(r).forEach((b,i,arr)=>{
+    if(!pick(shGroup(b.bid))) return;
     out+=H(arr.length>1?`物流信息 · 第 ${i+1} 批`:"物流信息",b.arrived?"已到货":"")+KV([
       ["MBL#",b.bl||"—"],["船名/航次",b.vessel||"—"],
       ["ORIGIN",b.origin||"—"],["DESTINATION",b.dest||"—"],
@@ -7946,7 +8012,7 @@ function printHTML(r){
     }
   });
 
-  const atts=r.attachments||[];
+  const atts=(r.attachments||[]).filter(a=>a&&pick(a.group||"需求"));
   if(atts.length){
     const by={}; atts.forEach(a=>{ const g=attLabel(a.group||"需求"); (by[g]=by[g]||[]).push(a.name); });
     out+=H("附件清单",`${atts.length} 个`)+TB(
@@ -9267,7 +9333,20 @@ $("#calNext").addEventListener("click",()=>calShift(1));
 $("#calToday").addEventListener("click",()=>{ calMon=calKey(new Date()); renderCal(); });
 $("#alertChip").addEventListener("click",()=>{ alertOnly=!alertOnly; render(); });
 $("#dwPrint").addEventListener("click",()=>{ if(currentId) printRecord(currentId); });
-$("#dwZip").addEventListener("click",()=>{ if(currentId) exportRecordZip(currentId); });
+$("#dwZip").addEventListener("click",()=>{ if(currentId) openRecExp(currentId); });
+$("#xpGo").addEventListener("click",()=>{
+  const id=xpCtx; if(!id) return;
+  const groups=new Set([...$$("#xpList input[data-xpg]")].filter(i=>i.checked).map(i=>i.dataset.xpg));
+  const pdf=$("#xpPdf").checked;
+  if(!pdf&&!groups.size) return toast("什么都没勾","err");
+  xpSave(pdf,groups); closeModal("mRecExp");
+  exportRecordZip(id,{pdf,groups});
+});
+$$("#mRecExp [data-xpq]").forEach(b=>b.addEventListener("click",()=>{
+  const q=b.dataset.xpq;
+  $$("#xpList input[data-xpg]").forEach(i=>{ if(i.disabled) return; const ship=/^物流/.test(i.dataset.xpg); i.checked=q==="all"||(q==="ship"?ship:!ship); });
+  $("#xpPdf").checked=true;
+}));
 function openSupList(){ $("#supSearch").value=""; openSups.clear(); renderSuppliers(); openModal("mSupList"); }
 $("#supAddBtn").addEventListener("click",()=>openSupEdit(null));
 $("#supSearch").addEventListener("input",renderSuppliers);
