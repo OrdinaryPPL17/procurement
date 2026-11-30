@@ -1184,6 +1184,7 @@ body.entering>main{animation:appIn .55s cubic-bezier(.22,.61,.36,1) .13s both}
 .mbl-docs{display:flex;flex-wrap:wrap;align-items:center;gap:10px 32px;margin:0 14px;padding:10px 0 12px;border-top:1px solid var(--line)}
 .mbl-docs-g{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .mbl-docs-l{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--steel);margin-right:2px}
+.mbl-docs-exp{margin-left:auto}
 .doc-sub{font-size:11px;font-weight:400;color:var(--steel)}   /* .btn 自带 gap:6px,不用再加 margin */
 .doc-sub .ph-n{margin:0 1px 0 0}
 .doc-miss{border-style:dashed}
@@ -4367,6 +4368,9 @@ function mblBodyHTML(g){
         <div class="mbl-docs-g"><span class="mbl-docs-l">附件</span>
           ${phBtnHTML(g)}${docBtnHTML(g,"cd")}${blActHTML(g)}${docBtnHTML(g,"cc")}
         </div>
+        <div class="mbl-docs-g mbl-docs-exp">
+          <button class="btn btn-sm" data-mblzip="${esc(g.mbl)}" title="打包成 zip：装柜清单 PDF（这一柜装了哪些订单、每单明细）+ 装箱照片 / 报关单 / 提单 / 清关文件">📦 导出</button>
+        </div>
       </div>`:""}
     </div>
     ${items}
@@ -5637,6 +5641,10 @@ function bindShip(){
     if(add) add.addEventListener("click",e=>{ e.stopPropagation(); openMblPick(add.dataset.addto); });
     const cus=sec.querySelector("[data-customs]");
     if(cus) cus.addEventListener("click",e=>{ e.stopPropagation(); openCustoms(cus.dataset.customs); });
+    const zp=sec.querySelector("[data-mblzip]");
+    if(zp) zp.addEventListener("click",e=>{ e.stopPropagation();
+      if(sec._snap&&mblSnap(sec)!==sec._snap) return toast("这一柜有改动还在保存，稍等一下再导出","err");
+      exportMblZip(zp.dataset.mblzip,zp); });
     const ip=sec.querySelector("[data-invpr]");
     if(ip) ip.addEventListener("click",e=>{ e.stopPropagation(); printInvoices(ip.dataset.invpr); });
     const cp=sec.querySelector("[data-cipl]");
@@ -7619,13 +7627,15 @@ function loadScript(src){
     s.onerror=()=>rej(new Error("加载失败(需要联网)")); document.head.appendChild(s);
   });
 }
-async function recordPDF(rec){
+async function recordPDF(rec){ return htmlToPdf(printHTML(rec)); }
+/* HTML → A4 PDF(html2canvas 截图再按页切)。订单导出、发货导出的装柜清单共用 */
+async function htmlToPdf(html){
   await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
   await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
   const box=document.createElement("div");
   box.style.cssText="position:fixed;left:-9999px;top:0;width:794px;background:#fff;color:#111;padding:36px 40px;"+
     "font-family:Helvetica,Arial,'Microsoft YaHei','PingFang SC',sans-serif";
-  box.innerHTML=printHTML(rec);
+  box.innerHTML=html;
   document.body.appendChild(box);
   try{
     const cv=await html2canvas(box,{scale:2,backgroundColor:"#fff",logging:false});
@@ -7683,6 +7693,168 @@ async function exportRecordZip(id){
     const el=document.createElement("a"); el.href=url; el.download=base+".zip"; el.click();
     setTimeout(()=>URL.revokeObjectURL(url),8000);
     toast(`已导出 ${files.length} 个文件`,"ok");
+  }catch(e){ toast("导出失败："+(e.message||e),"err"); }
+  finally{ if(btn){ btn.disabled=false; btn.textContent=back; } }
+}
+/* ── 发货导出(一柜一个 zip) ──
+   用户:「发货也提供一个导出的按钮，导出装箱照片，报关单，提单，清关文件，然后最好我要知道这个里面都装了什么（订单号，明细）」
+   选了 PDF 汇总页、不放发票。zip 里:装柜清单.pdf + 装箱照片/ 报关单/ 提单/ 清关文件/
+   文件名照她们文件夹的叫法:「ETD(yymmdd) 品名+品名 结汇合同号 MBL#」 */
+function mblZipBase(g){
+  const firstOf=k=>{ for(const x of g.items){ const v=String(x.b[k]||"").trim(); if(v) return v; } return ""; };
+  const d=firstOf("etd")||todayLocal(), ymd=d.slice(2,4)+d.slice(5,7)+d.slice(8,10);
+  const titles=[...new Set(g.items.map(x=>x.r.title).filter(Boolean))].join("+");
+  return zipSafe([ymd,titles,firstOf("csNo"),g.mbl].filter(Boolean).join(" "));
+}
+/* ── 装柜清单:矢量 PDF ──
+   用户:「要矢量」。第一版是 html2canvas 截图拼的,放大发虚、字不能选。
+   现在用 pdf-lib + fontkit 直接画,中文字体用仓库里的 NotoSansSC-GB.ttf(2MB,点的时候才取,整份嵌入)。
+   这个字体只有一个字重:粗体靠同一行字错开 0.3pt 再画一遍。字体里没有的字(GB2312 以外的生僻字)画成「□」 */
+const FONTKIT_CDN="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js";
+let _cnFont=null;
+async function loadCnFont(){
+  await loadPdfLib();
+  if(!window.fontkit) await loadScript(FONTKIT_CDN);
+  if(!window.fontkit) throw new Error("字体组件加载失败（需要联网）");
+  if(!_cnFont){
+    const r=await fetch(new URL("NotoSansSC-GB.ttf",location.href).href);
+    if(!r.ok) throw new Error(`取中文字体失败（HTTP ${r.status}）`);
+    _cnFont=await r.arrayBuffer();
+  }
+  return _cnFont;
+}
+async function mblManifestPdf(g,docs){
+  const fontBytes=await loadCnFont(), L=window.PDFLib, {rgb}=L;
+  const doc=await L.PDFDocument.create(); doc.registerFontkit(window.fontkit);
+  /* ⚠️ 嵌整份(subset:false,PDF 约 2MB)。subset:true 时 fontkit 子集化这个字体会把大部分字形弄丢 ——
+     文字还能复制,但画出来是空的(poppler / Chrome 都只剩零星几个字)。供应商填写表那次也是嵌整份 */
+  const F=await doc.embedFont(fontBytes,{subset:false});
+  const fk=window.fontkit.create(new Uint8Array(fontBytes));
+  const has=ch=>{ try{ return fk.hasGlyphForCodePoint(ch.codePointAt(0)); }catch(e){ return true; } };
+  const clean=t=>[...String(t==null?"":t).replace(/[\r\n\t]+/g," ")].map(c=>has(c)?c:"□").join("");
+  const W=595.28,H=841.89,MX=40,MT=44,MB=46,CW=W-2*MX;
+  const INK=rgb(.07,.07,.07), GREY=rgb(.45,.45,.45), LINE=rgb(.86,.86,.86), BAND=rgb(.955,.95,.935), RED=rgb(.75,.22,.17);
+  let page=null, y=0;
+  const pages=[];
+  const newPage=()=>{ page=doc.addPage([W,H]); pages.push(page); y=H-MT; };
+  const tw=(t,sz)=>F.widthOfTextAtSize(t,sz);
+  const text=(t,x,yy,sz,o={})=>{ t=clean(t); if(!t) return;
+    let w=tw(t,sz), xx=o.align==="right"?x-w:(o.align==="center"?x-w/2:x);
+    const c=o.color||INK;
+    page.drawText(t,{x:xx,y:yy,size:sz,font:F,color:c});
+    if(o.bold) page.drawText(t,{x:xx+.3,y:yy,size:sz,font:F,color:c}); };
+  /* 按宽度断行:英文尽量在空格处断,中文按字断 */
+  const wrap=(t,sz,maxW)=>{ t=clean(t); if(!t) return [""]; const out=[]; let cur="";
+    for(const ch of t){ const nx=cur+ch;
+      if(tw(nx,sz)<=maxW||!cur){ cur=nx; continue; }
+      const sp=cur.lastIndexOf(" ");
+      if(/[A-Za-z0-9]/.test(ch)&&sp>0){ out.push(cur.slice(0,sp)); cur=cur.slice(sp+1)+ch; } else { out.push(cur); cur=ch.trim()?ch:""; } }
+    if(cur) out.push(cur); return out; };
+  const hline=(yy,th,c,x0=MX,x1=W-MX)=>page.drawLine({start:{x:x0,y:yy},end:{x:x1,y:yy},thickness:th,color:c});
+  const need=h=>{ if(y-h<MB){ newPage(); return true; } return false; };
+  const firstOf=k=>{ for(const x of g.items){ const v=String(x.b[k]||"").trim(); if(v) return v; } return ""; };
+  const N=v=>v==null||v===""?"":cgFmt(v), A=v=>v==null?"":money(v);
+  newPage();
+  // 标题
+  text("装柜清单",MX,y-18,18,{bold:true});
+  text("导出 "+fmtDT(now()).slice(0,16),W-MX,y-16,8,{align:"right",color:GREY});
+  y-=26; hline(y,1.6,INK); y-=16;
+  // 表头信息:三组「标签 + 值」,值放不下就换行
+  const KV=[["MBL#",g.mbl],["结汇合同号",firstOf("csNo")],["柜号 / 唛头",firstOf("ctnr")],
+            ["船名 / 航次",firstOf("vessel")],["ETD",firstOf("etd")?fmtD(firstOf("etd")):""],["ETA",firstOf("eta")?fmtD(firstOf("eta")):""],
+            ["ORIGIN",firstOf("origin")],["DESTINATION",firstOf("dest")],["订单",g.recN+" 个"]];
+  /* 三列宽度按内容给:中间一列放结汇合同号(常常很长)和 DESTINATION;值放不下就在本列里换行,不压到下一列 */
+  const CWs=[.30,.36,.34], colX=[MX,MX+CW*.30,MX+CW*.66], labW=[54,64,52];
+  for(let r=0;r<3;r++){
+    const cells=KV.slice(r*3,r*3+3).map(([k,v],i)=>({k,ls:wrap(v||"—",9,CW*CWs[i]-labW[i]-10)}));
+    const rows=Math.max(...cells.map(c=>c.ls.length));
+    cells.forEach((c,i)=>{ text(c.k,colX[i],y,8,{color:GREY}); c.ls.forEach((l,j)=>text(l,colX[i]+labW[i],y-j*12,9)); });
+    y-=rows*12+5;
+  }
+  // 整柜合计
+  const T=g.cargo||{};
+  y-=2; page.drawRectangle({x:MX,y:y-14,width:CW,height:22,color:BAND});
+  let bx=MX+10;
+  [["金额",mblMoneyText(g.money)],["件数",N(T.pkgs)],["毛重",N(T.gw)+" KGS"],["净重",N(T.nw)+" KGS"],["CBM",N(T.cbm)]].forEach(([k,v])=>{
+    text(k,bx,y-6,8,{color:GREY}); bx+=tw(k,8)+4; text(v,bx,y-6,9,{bold:true}); bx+=tw(clean(v),9)+18; });
+  y-=30;
+  // 明细表
+  const COLS=[["#",14,"l"],["品名",110,"l"],["中文品名",70,"l"],["HS CODE",62,"r"],["QTY",36,"r"],["单位",26,"l"],
+              ["件数",30,"r"],["毛重",44,"r"],["净重",40,"r"],["CBM",32,"r"],["金额 RMB",51,"r"]];
+  const cx=[]; { let x=MX; COLS.forEach(c=>{ cx.push(x); x+=c[1]; }); }
+  const PAD=3, FS=8, LH=10.5;
+  const row=(vals,o={})=>{
+    const cells=vals.map((v,i)=>COLS[i][2]==="l"&&(i===1||i===2)?wrap(v,FS,COLS[i][1]-PAD*2):[clean(v)]);
+    const h=Math.max(...cells.map(c=>c.length))*LH+7;
+    if(need(h+2)&&o.repeat) o.repeat();
+    cells.forEach((ls,i)=>ls.forEach((l,j)=>{
+      const yy=y-10-j*LH;
+      if(COLS[i][2]==="r") text(l,cx[i]+COLS[i][1]-PAD,yy,FS,{align:"right",bold:o.bold,color:o.color&&i===0?GREY:(i===0?GREY:INK)});
+      else text(l,cx[i]+(i===0?0:PAD),yy,FS,{bold:o.bold,color:i===0?GREY:INK}); }));
+    y-=h; hline(y,.5,LINE); };
+  const thead=()=>{ COLS.forEach((c,i)=>{ if(c[2]==="r") text(c[0],cx[i]+c[1]-PAD,y-8,7.5,{align:"right",bold:true,color:GREY}); else text(c[0],cx[i]+(i===0?0:PAD),y-8,7.5,{bold:true,color:GREY}); });
+    y-=13; hline(y,1,INK); };
+  g.items.forEach(x=>{
+    const lines=cargoOf(x.b), t=cargoTotals(lines), a=recAmount(x.r), oi=orderInfo(x.r);
+    need(60); y-=10;
+    // 订单抬头
+    let hx=MX; const po=poFullNo(x.r);
+    text(po,hx,y-10,10,{bold:true}); hx+=tw(clean(po),10)+12;
+    const ti=x.r.title||""; text(ti,hx,y-10,10,{bold:true}); hx+=tw(clean(ti),10)+10;
+    if(x.multi){ text(`第 ${x.n} 批`,hx,y-10,8,{color:GREY}); hx+=tw(`第 ${x.n} 批`,8)+10; }
+    const am=a?a.cur+money(a.val):"", amW=tw(clean(am),9.5);
+    const sup=wrap(oi.supplier||"",8,W-MX-amW-14-hx)[0]||"";
+    text(sup,hx,y-10,8,{color:GREY});
+    text(am,W-MX,y-10,9.5,{align:"right"});
+    y-=15; hline(y,1,INK); y-=3;
+    if(!lines.length){ text("还没有货物明细",MX,y-11,8.5,{color:RED}); y-=18; return; }
+    const head=()=>thead(); head();
+    lines.forEach((l,j)=>{ const m=goodsFind(l.desc);
+      row([String(j+1),l.desc||"",cgEff(l,"cn",m).v,cgEff(l,"hs",m).v,N(cgNum(l.pcs)),cgEff(l,"unitCn",m).v||cgEff(l,"unit",m).v,
+           N(cgNum(l.pkgs)),N(cgNum(l.gw)),N(cgNum(l.nw)),N(cgNum(l.cbm)),A(cargoAmt(l))],{repeat:head}); });
+    row(["",`小计 ${lines.length} 项`,"","",N(t.pcs),"",N(t.pkgs),N(t.gw),N(t.nw),N(t.cbm),A(t.amt)],{bold:true,repeat:head});
+  });
+  // 附件个数
+  need(30); y-=14; hline(y,.5,LINE); y-=12;
+  let fx=MX; text("本 zip 附件：",fx,y,8,{color:GREY}); fx+=tw("本 zip 附件：",8)+8;
+  docs.forEach(([k,n])=>{ const s2=`${k} ${n?n+" 个":"无"}`; text(s2,fx,y,8,{color:GREY}); fx+=tw(s2,8)+16; });
+  // 页脚:页码 + MBL#
+  pages.forEach((pg,i)=>{ page=pg; text(`${g.mbl} · 第 ${i+1} / ${pages.length} 页`,W/2,24,7.5,{align:"center",color:GREY}); });
+  return await doc.save();
+}
+async function exportMblZip(mbl,btn){
+  const g=shipGroups().find(x=>x.key===mbl); if(!g) return toast("找不到这一柜","err");
+  const back=btn?btn.textContent:"", say=t=>{ if(btn) btn.textContent=t; };
+  try{
+    if(btn) btn.disabled=true;
+    const base=mblZipBase(g);
+    const photos=mblPhotos(g), multiCtn=new Set(photos.map(p=>p.ctn||"")).size>1;
+    /* 文件夹带编号、顺序跟卡片上一致;没上传的也建空文件夹(用户:「四个文件夹要编号」「没上传的话也要创文件夹」) */
+    const DIRS=["1. 装箱照片","2. 报关单","3. 提单","4. 清关文件"];
+    const want=[];
+    photos.forEach(p=>want.push({dir:DIRS[0]+(multiCtn&&p.ctn?"/"+p.ctn:""),f:p}));
+    mblDocs(g,"cd").forEach(f=>want.push({dir:DIRS[1],f}));
+    const bl=mblBlDoc(g); if(bl) want.push({dir:DIRS[2],f:bl});
+    mblDocs(g,"cc").forEach(f=>want.push({dir:DIRS[3],f}));
+    const docs=[["装箱照片",photos.length],["报关单",mblDocs(g,"cd").length],["提单",bl?1:0],["清关文件",mblDocs(g,"cc").length]];
+    say("生成清单…");
+    const files=[{name:`${base}/${base} 装柜清单.pdf`,data:await mblManifestPdf(g,docs)}];
+    DIRS.forEach(d=>files.push({name:`${base}/${zipSafe(d)}/`,data:new Uint8Array(0)}));   // 目录项:名字以 / 结尾、0 字节
+    const used=new Set(), bad=[];
+    for(let i=0;i<want.length;i++){
+      const {dir,f}=want[i]; say(`附件 ${i+1}/${want.length}…`);
+      const d=`${base}/${dir.split("/").map(zipSafe).join("/")}`;
+      let nm=`${d}/${zipSafe(f.name||"文件")}`, k=1;
+      while(used.has(nm)) nm=nm.replace(/(\.[^.\/]+)?$/,e=>"("+(++k)+")"+(e||"")); used.add(nm);
+      try{ const url=await ghGetBlob(f.path,f.name); files.push({name:nm,data:new Uint8Array(await (await fetch(url)).arrayBuffer())}); }
+      catch(e){ bad.push(f.name); files.push({name:`${d}/【取不到】${zipSafe(f.name||"文件")}.txt`,data:new TextEncoder().encode("附件下载失败："+(e.message||e)+"\n仓库路径："+f.path)}); }
+    }
+    say("打包…");
+    const url=URL.createObjectURL(zipStore(files));
+    const el=document.createElement("a"); el.href=url; el.download=base+".zip"; document.body.appendChild(el); el.click(); el.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),8000);
+    const none=docs.filter(([,n])=>!n).map(([k])=>k);
+    toast(`已导出 ${base}.zip · 装柜清单 + ${want.length} 个附件`+(none.length?` · 没有：${none.join("、")}`:"")+(bad.length?` · ${bad.length} 个取不到`:""),bad.length?"err":"ok");
   }catch(e){ toast("导出失败："+(e.message||e),"err"); }
   finally{ if(btn){ btn.disabled=false; btn.textContent=back; } }
 }
