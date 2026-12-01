@@ -353,7 +353,8 @@ body.readonly .card{cursor:pointer}
 .pay-tb th:nth-child(1),.pay-tb td:nth-child(1){width:116px}
 .pay-tb th:nth-child(2),.pay-tb td:nth-child(2){width:18%}
 .pay-tb th:nth-child(3),.pay-tb td:nth-child(3){width:18%}
-.pay-tb th:nth-child(5),.pay-tb td:nth-child(5){width:24%}
+.pay-tb th.pst,.pay-tb td.pst{width:58px}
+.pay-tb th.prq,.pay-tb td.prq{width:30%}
 .pay-tb .prq{text-align:right;white-space:nowrap;padding-right:0}
 .pay-tb .prq .btn-xs+.btn-xs{margin-left:5px}
 .btn-xs{font-size:11px;padding:2px 8px;line-height:1.6;border-radius:5px}
@@ -376,7 +377,8 @@ body.readonly .card{cursor:pointer}
   .pay-tb td{display:block;width:auto!important;padding:0!important;border:none!important}
   .pay-tb tbody td:nth-child(1){grid-area:1/1;font-weight:700}
   .pay-tb tbody td:nth-child(3){grid-area:1/2;text-align:right}
-  .pay-tb tbody td:nth-child(2){grid-area:2/1/2/3;color:var(--steel);font-size:11.5px}
+  .pay-tb tbody td:nth-child(2){grid-area:2/1;color:var(--steel);font-size:11.5px}
+  .pay-tb tbody td.pst{grid-area:2/2;text-align:right}
   .pay-tb tbody td:nth-child(4):not(:empty){grid-area:3/1/3/3;color:var(--steel);font-size:11.5px}
   .pay-tb tbody td.prq{grid-area:4/1/4/3;text-align:left;margin-top:3px}
   .pay-tb tbody td.prq:empty{display:none}
@@ -385,7 +387,7 @@ body.readonly .card{cursor:pointer}
   .pay-tb tfoot tr:first-child td{border-top:none!important}
   .pay-tb tfoot td:nth-child(1){grid-area:1/1}
   .pay-tb tfoot td:nth-child(3){grid-area:1/2;text-align:right}
-  .pay-tb tfoot td:nth-child(2),.pay-tb tfoot td.prq,.pay-tb tfoot td:nth-child(4):empty{display:none}
+  .pay-tb tfoot td:nth-child(2),.pay-tb tfoot td.prq,.pay-tb tfoot td.pst,.pay-tb tfoot td:nth-child(4):empty{display:none}
   .pay-tb tfoot td:nth-child(4){grid-area:2/1/2/3;text-align:right}
 }
 .prow{display:grid;grid-template-columns:96px 140px 66px 130px 1fr 30px;gap:6px;align-items:center;margin-bottom:6px}
@@ -1366,6 +1368,26 @@ body.dark .md-row .fx{background:#4A555F}
 .cg-i.cg-imp,.cg-el.cg-imp{background:var(--safety-soft);border-color:var(--safety)}
 #mSf .modal{width:min(820px,100%)}
 #mRecExp .modal{width:min(460px,100%)}
+#mNm .modal{width:min(780px,100%)}
+.pay-tb .pst{white-space:nowrap;text-align:center}
+.pay-ok{background:none;border:none;padding:0;font:inherit;font-size:12px;font-weight:700;color:var(--approve);cursor:pointer;white-space:nowrap}
+.pay-ok:hover{text-decoration:underline}
+.pay-wait{font-size:12px;font-weight:600;color:var(--safety);white-space:nowrap}
+.pay-tb tr.unpaid td.amt{color:var(--steel)}
+.nm-head{font-size:12.5px;color:var(--ink-soft);line-height:1.55;margin-bottom:10px}
+.nm-list{border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.nm-row{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start;padding:10px 12px}
+.nm-row+.nm-row{border-top:1px solid var(--line-soft)}
+.nm-ck{margin:0;padding-top:1px}
+.nm-ck input{width:16px;height:16px;margin:0;cursor:pointer;accent-color:var(--safety)}
+.nm-old{font-size:12px;color:var(--steel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:6px;line-height:16px}
+.nm-tag{display:inline-block;font-size:11px;font-weight:600;color:var(--ink-soft);background:var(--line-soft);border-radius:4px;padding:0 6px;margin-right:8px;line-height:16px}
+.nm-ctl{display:flex;align-items:center;gap:8px;min-width:0}
+.nm-ctl select{flex:0 0 240px;width:240px;font-size:12px;padding:5px 6px}
+.nm-ctl input{flex:1;min-width:0;font-size:12.5px;padding:5px 8px}
+.nm-ext{font-family:var(--mono);font-size:12px;color:var(--steel);flex:none;width:40px}
+.nm-nop{flex:0 0 240px;font-size:12px;color:var(--steel)}
+.nm-row.off .nm-ctl input{color:var(--steel)}
 .xp-quick{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--steel);margin-bottom:8px}
 .xp-quick .lnk{background:none;border:none;color:var(--ink);font:inherit;font-weight:600;text-decoration:none;cursor:pointer;padding:2px 6px;border-radius:4px}
 .xp-quick .lnk:hover{background:var(--line-soft)}
@@ -2318,6 +2340,20 @@ body.dark .psub .st.报价,body.dark .psub .st.审批{background:#1E2A3C;color:#
     </div>
   </div>
 </div>
+<!-- 合同与付款文件命名(上传时 / 规范命名) -->
+<div class="modal-mask" id="mNm">
+  <div class="modal">
+    <div class="md-hd"><h2 id="nmTitle">文件命名</h2><button class="btn btn-sm" data-close="mNm"><svg class="ix" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div>
+    <div class="md-bd">
+      <div class="nm-head" id="nmHead"></div>
+      <div class="nm-list" id="nmList"></div>
+    </div>
+    <div class="md-ft">
+      <button class="btn" data-close="mNm">取消</button>
+      <button class="btn btn-primary" id="nmGo">确定</button>
+    </div>
+  </div>
+</div>
 <div class="modal-mask" id="mAttMove">
   <div class="modal" style="max-width:460px">
     <div class="md-hd"><h2>移动到</h2><button class="btn btn-sm" data-close="mAttMove"><svg class="ix" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div>
@@ -2757,6 +2793,7 @@ function normRec(r){
   else r.attachments=r.attachments.filter(a=>a&&typeof a==="object");   // 脏数据:null 项会让后面的遍历炸掉
   if(!Array.isArray(r.timeline)) r.timeline=[];
   if(!Array.isArray(r.payments)) r.payments=[];
+  r.payments=r.payments.filter(p=>p&&typeof p==="object"); payPids(r);
   if(!r.ship||typeof r.ship!=="object") r.ship={};
   if(r.shipMore!==undefined&&!Array.isArray(r.shipMore)) r.shipMore=[];
   (r.attachments||[]).forEach(a=>{ if(a&&ATT_MERGE[a.group]) a.group=ATT_MERGE[a.group]; });
@@ -2785,6 +2822,7 @@ function normRec(r){
     if(Array.isArray(b.mblDocs)){ b.mblDocs=b.mblDocs.filter(p=>p&&typeof p==="object"&&p.path&&(p.kind==="cd"||p.kind==="cc")); if(!b.mblDocs.length) delete b.mblDocs; }
     if(Array.isArray(b.photos)){ b.photos=b.photos.filter(p=>p&&typeof p==="object"&&p.path); if(!b.photos.length) delete b.photos; }
   });
+  slipMigrate(r);
   if(typeof r.title!=="string") r.title=String(r.title??"");
   if(!r.status||![...ALL_STATUS].includes(r.status)) r.status=r.status||"需求";
   if(!r.createdAt) r.createdAt=r.updatedAt||now();
@@ -3004,24 +3042,308 @@ function compressImage(file,maxDim=1600,quality=.82){
 }
 const blobToB64=blob=>new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result.split(",")[1]); r.onerror=rej; r.readAsDataURL(blob); });
 
-async function uploadFiles(id,files,group,fid){
+/* ── 合同与付款文件规范命名 ──
+   用户:合同 = 合同号 供应商简称 产品名称（盖章执行）,有更新 = … 更新1（盖章执行）;
+        请款单 / 对账单 = 合同号 供应商简称 产品名称 30%预付款申请 / 30%预付款对账单(跟系统生成的一致);
+        「有时候他们上传的时候文件命名没有及时修改，系统自动优化修改命名」。
+   只改系统里显示的名字(a.name),仓库路径不动 */
+const NM_ROLES={contract:{re:/采购合同|^\d*\.?\s*合同$/,label:"采购合同"},stmt:{re:/对账单/,label:"对账单",suf:"对账单"},req:{re:/请款单|付款申请/,label:"请款单",suf:"申请"},invoice:{re:/发票/,label:"发票"},slip:{re:/汇款凭证|水单|回单|付款凭证/,label:"水单",suf:"水单"}};   // 跟 SLIP_RE 一样(那个定义在后面)
+const NM_SEQ=r=>r==="contract"||r==="invoice";      // 按上传先后编号的(不用选款项)
+function nmRole(rec,group,fid){
+  if(group!=="合同与付款"||!fid) return "";
+  const segs=afPath(rec,fid).map(f=>f.name).reverse();
+  for(const n of segs) for(const k in NM_ROLES) if(NM_ROLES[k].re.test(n)) return k;
+  return "";
+}
+const nmBase=rec=>recFileBase(rec);
+const nmContract=(rec,i)=>`${nmBase(rec)}${i?` 更新${i}`:""}（盖章执行）`;
+const nmInvoice=(rec,i)=>`${nmBase(rec)} 发票${i+1}`;      // 用户:合同号 供应商简称 产品名称 发票1(2,3…)
+const nmPay=(rec,role,idx)=>`${nmBase(rec)} ${payTag(rec,idx)}${NM_ROLES[role].suf}`;
+/* 从原文件名猜是哪笔款:先看 预付/尾款/进度,同类有几笔再比百分比 */
+function nmGuessPay(rec,name){
+  const ps=rec.payments||[], n=String(name||"");
+  const kind=/预付/.test(n)?"预付款":/尾款|余款/.test(n)?"尾款":/进度/.test(n)?"进度款":"";
+  let cand=ps.map((p,i)=>i).filter(i=>!kind||ps[i].kind===kind);
+  if(!kind&&cand.length!==1) return -1;
+  const pm=n.match(/(\d{1,3})\s*[%％]?\s*(?:预付|尾款|进度)/);
+  if(pm&&cand.length>1){ const hit=cand.filter(i=>payTag(rec,i).startsWith(pm[1]+"%")); if(hit.length) cand=hit; }
+  return cand.length?cand[0]:-1;
+}
+/* 弹窗:rows=[{old,role,ext,pay(-1/idx),name,on}];mode "up"(上传)/"fix"(规范命名)。返回改好的 rows,取消返回 null */
+let nmCtx=null;
+function nmOpen(rec,rows,mode,where,recalc){
+  return new Promise(res=>{
+    nmCtx={rec,rows,mode,res,recalc};
+    $("#nmTitle").textContent=mode==="up"?"上传文件命名":"规范命名";
+    $("#nmHead").innerHTML=mode==="up"
+      ?`传到「${esc(where)}」· 选这份${where==="报价单"?"是哪家供应商的，放进这家的文件夹":rows.some(r=>r.opts)?"是哪种文件":"对应哪笔款"}，名字自动套用；不勾就保留原名${where==="报价单"?"、放在根层":""}`
+      :`<b class="mono">${esc(rec.po||rec.id)}</b> · ${esc(rec.title||"")} · ${/^物流/.test(where||"")
+          ?"出口报关按「出口日期 出口产品名称 结汇合同号 …」、进口清关按「提单号」「MBL#提单号_Customs Doc」改名。整柜共享的文件，这一柜其他订单跟着改"
+          :where==="报价"?"报价单按供应商放进各自的文件夹，命名「供应商简称 产品 报价单」，同一家第二份起 报价单2、报价单3"
+          :"采购合同、对账单、请款单、发票按「合同号 供应商简称 产品名称」改名"}，只改系统里显示的名字`;
+    $("#nmGo").textContent=mode==="up"?"上传":"改名";
+    nmRender();
+    openModal("mNm");
+    const m=$("#mNm"), ob=new MutationObserver(()=>{ if(!m.classList.contains("open")){ ob.disconnect(); if(nmCtx&&nmCtx.res===res){ nmCtx=null; res(null); } } });
+    ob.observe(m,{attributes:true,attributeFilter:["class"]});
+  });
+}
+function nmRender(){
+  const {rec,rows}=nmCtx, ps=rec.payments||[], oi=orderInfo(rec);
+  if(nmCtx.recalc) nmCtx.recalc(rows);
+  const opt=i=>{ const p=ps[i]; return `${payTag(rec,i)} · ${p.cur||oi.cur||""}${money(p.amount)}${p.date?" · "+p.date:""}`; };
+  $("#nmList").innerHTML=rows.length?rows.map((r,i)=>`<div class="nm-row${r.on?"":" off"}" data-nmi="${i}">
+      <label class="nm-ck"><input type="checkbox" data-nmon${r.on?" checked":""}></label>
+      <div class="nm-main">
+        <div class="nm-old" title="${esc(r.old)}"><span class="nm-tag">${esc(r.tag||NM_ROLES[r.role].label)}</span>${esc(r.old)}</div>
+        <div class="nm-ctl">${r.opts?`<select data-nmpay><option value="-1"${r.pay<0?" selected":""}>${esc(r.ph||"— 哪种文件 —")}</option>${r.opts.map((o,k)=>`<option value="${k}"${r.pay===k?" selected":""}>${esc(o.label)}</option>`).join("")}</select>`:NM_SEQ(r.role)?`<span class="nm-nop">${r.name===r.old.replace(/\.[^.]+$/,"")?"已规范":"按上传先后编号"}</span>`:(ps.length
+            ?`<select data-nmpay><option value="-1"${r.pay<0?" selected":""}>— 哪笔款 —</option>${ps.map((p,k)=>`<option value="${k}"${r.pay===k?" selected":""}>${esc(opt(k))}</option>`).join("")}</select>`
+            :`<span class="nm-nop">这个订单还没填付款</span>`)}
+          <input data-nmname value="${esc(r.name)}" spellcheck="false"><span class="nm-ext">${esc(r.ext)}</span></div>
+      </div></div>`).join("")
+    :`<div class="cp-empty">没有要规范命名的文件</div>`;
+  $$("#nmList .nm-row").forEach(row=>{ const r=rows[+row.dataset.nmi];
+    row.querySelector("[data-nmon]").addEventListener("change",e=>{ r.on=e.target.checked; row.classList.toggle("off",!r.on); });
+    const sel=row.querySelector("[data-nmpay]");
+    if(sel) sel.addEventListener("change",()=>{ r.pay=+sel.value; r.edited=false; if(r.pay>=0){ r.name=r.opts?r.opts[r.pay].name:nmPay(rec,r.role,r.pay); r.on=true; } nmRender(); });
+    row.querySelector("[data-nmname]").addEventListener("input",e=>{ r.name=e.target.value; r.edited=true; if(!r.on){ r.on=true; row.classList.remove("off"); row.querySelector("[data-nmon]").checked=true; } });
+  });
+}
+/* ── 物流文件命名 ──
+   出口报关(用户):表格 = 出口日期 出口产品名称 结汇合同号 报关资料（已审核）
+                  PDF  = … 报关放行资料 / … 结汇CI / … 结汇合同
+   进口清关:提单 = 提单号;清关资料 = MBL#提单号_Customs Doc
+   出口日期 = ETD(261128),没填用当天;出口产品名称 = 这一柜各订单标题用「+」连;没 MBL# 的批次只看自己 */
+const LG_EXP={xls:"报关资料（已审核）",rel:"报关放行资料",ci:"结汇CI",sc:"结汇合同"};
+function lgCtx(rec,bid){
+  const b=shGet(rec,bid||"")||{}, mbl=String(b.bl||"").trim();
+  const items=mbl?mblItemsAll(mbl):[{r:rec,bid:bid||"",b}];
+  const firstOf=k=>{ for(const x of items){ const v=String(x.b[k]||"").trim(); if(v) return v; } return ""; };
+  const d=firstOf("etd")||todayLocal();
+  return {mbl,ymd:d.slice(2,4)+d.slice(5,7)+d.slice(8,10),
+          titles:[...new Set(items.map(x=>x.r.title).filter(Boolean))].join("+"),cs:firstOf("csNo")};
+}
+const lgExpName=(c,t)=>[c.ymd,c.titles,c.cs,LG_EXP[t]].filter(Boolean).join(" ");
+const lgBlName=c=>c.mbl;
+const lgCcName=c=>c.mbl?`MBL#${c.mbl}_Customs Doc`:"";
+/* 出口报关文件按原名认类型;认不出返回 "" */
+function lgExpGuess(name){
+  const n=String(name||""), ext=(n.match(/\.([^.]+)$/)||[])[1]||"";
+  if(/^xls[xm]?$/i.test(ext)) return "xls";
+  if(/^zip$/i.test(ext)) return "rel";
+  if(/报关资料/.test(n)) return "";                       // 报关资料打成 PDF 的,让人确认
+  if(/(^|[^A-Za-z])CI([^A-Za-z]|$)|invoice/i.test(n)) return "ci";
+  if(/合同|contract/i.test(n)) return "sc";
+  if(/报关|放行|委托|单一窗口|declaration/i.test(n)) return "rel";
+  return "";
+}
+/* 进口清关文件夹里:像提单的(名字里有 提单 / B/L / 就是 MBL#)算提单,其余算清关资料 */
+const lgImpGuess=(name,c)=>(/提单|B\/?L\b|bill of lading/i.test(name)||(c.mbl&&String(name).replace(/\.[^.]+$/,"").trim().toUpperCase()===c.mbl.toUpperCase()))?"bl":"cc";
+/* 出口报关一批文件 → 名字(不含扩展名)。认不出的弹窗选;取消返回 null */
+async function lgExpNames(rec,c,files,where){
+  const rows=files.map(f=>{ const t=lgExpGuess(f.name);
+    return {old:f.name,tag:"出口报关",ext:/^image\//.test(f.type||"")?".jpg":attExt(f.name),
+      opts:Object.keys(LG_EXP).map(k=>({v:k,label:LG_EXP[k],name:lgExpName(c,k)})),pay:t?Object.keys(LG_EXP).indexOf(t):-1,
+      name:t?lgExpName(c,t):String(f.name).replace(/\.[^.]+$/,""),on:!!t}; });
+  if(rows.every(r=>r.pay>=0)) return rows.map(r=>r.name);
+  const out=await nmOpen(rec,rows,"up",where);
+  if(!out) return null;
+  return out.map(r=>r.on&&r.name.trim()?r.name.trim():null);
+}
+/* ── 报价单 ──
+   用户:报价单按供应商分开存储,命名「供应商简称 产品 报价单」,同一家多份 = 报价单2、报价单3。
+   报价分类根层下每家一个文件夹(f.sup = 报价里的供应商全名,文件夹名 = 简称) */
+const qtShort=sup=>supShort(state.suppliers.find(x=>x.name===sup)||{name:sup});
+const qtName=(rec,sup,k)=>`${qtShort(sup)} ${String(rec.title||"").trim()} 报价单${k?k+1:""}`.replace(/\s+/g," ").trim();
+const qtSups=rec=>[...new Set((rec.quotes||[]).map(q=>String(q.supplier||"").trim()).filter(Boolean))];
+function qtFolder(rec,sup,create){
+  const fs=(rec.attFolders||[]).filter(f=>f.group==="报价"&&!f.parent);
+  let f=fs.find(x=>x.sup===sup)||fs.find(x=>!x.sup&&x.name===qtShort(sup));
+  if(f){ if(!f.sup) f.sup=sup; return f; }
+  if(!create) return null;
+  if(!Array.isArray(rec.attFolders)) rec.attFolders=[];
+  f={fid:newFid(rec),group:"报价",name:qtShort(sup),parent:"",sup};
+  rec.attFolders.push(f); return f;
+}
+const qtSupOf=(rec,fid)=>{ const top=afPath(rec,fid)[0]; return top&&top.group==="报价"?(top.sup||""):""; };
+const qtCount=(rec,sup)=>{ const f=qtFolder(rec,sup); if(!f) return 0; const ids=new Set([f.fid,...afDesc(rec,f.fid)]); return (rec.attachments||[]).filter(a=>a.group==="报价"&&ids.has(a.fid||"")).length; };
+/* 原文件名里能看出是哪家:含简称,或全名去掉地名/公司后缀后的前 4 个字 */
+function qtGuess(rec,name){
+  const sups=qtSups(rec), n=String(name||"");
+  const core=s=>String(s).replace(/(股份)?有限(责任)?公司|集团|工厂|厂$/g,"").replace(/^(.{2,3}?(省|市|县|区))+/,"");
+  const hit=sups.filter(s=>{ const sh=qtShort(s), c=core(s); return (sh.length>=2&&n.includes(sh))||(c.length>=3&&n.includes(c.slice(0,3)))||n.includes(s); });
+  return hit.length===1?sups.indexOf(hit[0]):(sups.length===1?0:-1);
+}
+/* 弹窗里按选的供应商重新编号(同一家第二份起 报价单2…);base(sup) = 文件夹里已有几份 */
+const qtRecalc=(rec,base)=>rows=>{ const cnt={};
+  rows.forEach(r=>{ if(r.pay<0||r.edited) return; const sup=r.opts[r.pay].sup, k=cnt[sup]||0; cnt[sup]=k+1; r.name=qtName(rec,sup,base(sup)+k); }); };
+const qtRow=(rec,a)=>({tag:"报价单",ph:"— 哪家供应商 —",opts:qtSups(rec).map(s=>({label:s,sup:s,name:""}))});
+/* 上传到报价根层:每个文件选是哪家 → [{fid,name}];取消 null;没有报价(还没供应商)就不问 */
+async function qtForUpload(rec,files){
+  if(!qtSups(rec).length) return files.map(()=>({fid:"",name:null}));
+  const rows=files.map(f=>{ const pay=qtGuess(rec,f.name);
+    return Object.assign(qtRow(rec),{old:f.name,ext:/^image\//.test(f.type||"")?".jpg":attExt(f.name),pay,name:String(f.name).replace(/\.[^.]+$/,""),on:pay>=0}); });
+  const out=await nmOpen(rec,rows,"up","报价单",qtRecalc(rec,sup=>qtCount(rec,sup)));
+  if(!out) return null;
+  rec=getRec(rec.id);
+  return out.map(r=>r.on&&r.pay>=0?{fid:qtFolder(rec,r.opts[r.pay].sup,true).fid,name:r.name.trim()||null}:{fid:"",name:null});
+}
+/* 报价对比表每行的「📎 报价单」:直接传进这家的文件夹 */
+function qtUpload(id,i){
   if(isViewer()) return denyRO();
-  const rec=getRec(id); if(!rec)return;
+  const rec=getRec(id), q=rec&&(rec.quotes||[])[i]; if(!q||!q.supplier) return;
+  $("#fileInput").onchange=async e=>{ const fs=[...e.target.files]; e.target.value=""; if(!fs.length) return;
+    const r=getRec(id); if(!r) return; const f=qtFolder(r,String(q.supplier).trim(),true);
+    await uploadFiles(id,fs,"报价",f.fid); };
+  $("#fileInput").click();
+}
+/* 同一个文件夹里撞名就加 (2) */
+function nmUnique(name,taken){ let n=name, k=1; while(taken.has(n)) n=name.replace(/(\.[^.]+)?$/,e=>`(${++k})${e||""}`); taken.add(n); return n; }
+/* 上传前问名字。返回每个文件最终的名字(不含扩展名;null=保留原名),取消返回 null */
+async function nmForUpload(rec,group,fid,role,files){
+  const inRole=fid=>{ const ids=new Set([fid,...afDesc(rec,fid)]); return (rec.attachments||[]).filter(a=>(a.group||"需求")===group&&ids.has(a.fid||"")); };
+  const root=afPath(rec,fid).find(f=>NM_ROLES[role].re.test(f.name))||afGet(rec,fid);
+  const exist=inRole(root.fid);
+  if(role==="contract") return files.map((f,i)=>nmContract(rec,exist.length+i));
+  if(role==="invoice") return files.map((f,i)=>nmInvoice(rec,exist.length+i));
+  const used=new Set(exist.map(a=>a.name.replace(/\.[^.]+$/,"")));
+  const rows=files.map(f=>{
+    let pay=nmGuessPay(rec,f.name);
+    if(pay<0) pay=(rec.payments||[]).findIndex((p,i)=>role==="slip"?!payDone(rec,p):!used.has(nmPay(rec,role,i)));
+    return {old:f.name,role,ext:/^image\//.test(f.type)?".jpg":attExt(f.name),pay,name:pay>=0?nmPay(rec,role,pay):nmBase(rec)+" ",on:pay>=0};
+  });
+  const out=await nmOpen(rec,rows,"up",afPath(rec,fid).map(f=>f.name).join(" / "));
+  if(!out) return null;
+  const res=out.map(r=>r.on&&r.name.trim()?r.name.trim():null);
+  res.pays=out.map(r=>r.pay);                 // 水单:选了哪笔就关联哪笔(不改名也关联)
+  return res;
+}
+/* 「规范命名」按钮:已有文件一起核对、改名 */
+/* 物流分类里出口报关 / 进口清关文件夹的文件 → 规范命名的行 */
+function lgFixRows(rec,G){
+  const bid=(G.match(/^物流#(.+)$/)||[])[1]||"", c=lgCtx(rec,bid), rows=[];
+  (rec.attachments||[]).filter(a=>(a.group||"需求")===G&&a.fid).sort((x,y)=>String(x.at||"").localeCompare(String(y.at||""))).forEach(a=>{
+    const lr=lgRole(rec,a.fid); if(!lr) return;
+    const opts=lr==="exp"?Object.keys(LG_EXP).map(k=>({label:LG_EXP[k],name:lgExpName(c,k)}))
+                         :(c.mbl?[{label:"提单",name:lgBlName(c)},{label:"清关资料",name:lgCcName(c)}]:null);
+    if(!opts) return;
+    const stem=a.name.replace(/\.[^.]+$/,""), ext=attExt(a.name);
+    let pay=opts.findIndex(o=>stem===o.name||stem.startsWith(o.name+"("));
+    const done=pay>=0;
+    if(!done) pay=lr==="exp"?Object.keys(LG_EXP).indexOf(lgExpGuess(a.name)):(lgImpGuess(a.name,c)==="bl"?0:1);
+    rows.push({path:a.path,old:a.name,tag:lr==="exp"?"出口报关":"进口清关",opts,ext,pay,name:done?stem:(pay>=0?opts[pay].name:stem),on:!done&&pay>=0});
+  });
+  return rows;
+}
+function lgHasFiles(rec,G){ return (rec.attachments||[]).some(a=>(a.group||"需求")===G&&a.fid&&lgRole(rec,a.fid)); }
+/* 整柜共享的文件(发货卡片传的提单 / 报关单 / 清关文件)改名:这一柜各订单、卡片上的那份一起改 */
+function lgRenameShared(path,name){
+  state.records.forEach(r=>{
+    (r.attachments||[]).forEach(a=>{ if(a.path===path&&a.share) a.name=name; });
+    shBatches(r).forEach(bc=>{ const b=shGet(r,bc.bid||""); if(!b) return;
+      if(b.blDoc&&b.blDoc.path===path) b.blDoc.name=name;
+      (b.mblDocs||[]).forEach(d=>{ if(d.path===path) d.name=name; }); });
+  });
+}
+async function nmFixAll(id,G){
+  if(isViewer()) return denyRO();
+  let rec=getRec(id); if(!rec) return;
+  G=G||"合同与付款";
+  const rows=[];
+  if(/^物流/.test(G)) rows.push(...lgFixRows(rec,G));
+  else if(G==="报价"){
+    (rec.attachments||[]).filter(a=>a.group==="报价").sort((x,y)=>String(x.at||"").localeCompare(String(y.at||""))).forEach(a=>{
+      const sup=a.fid?qtSupOf(rec,a.fid):"", r=qtRow(rec);
+      const pay=sup?r.opts.findIndex(o=>o.sup===sup):qtGuess(rec,a.name);
+      rows.push(Object.assign(r,{path:a.path,old:a.name,ext:attExt(a.name),pay,name:a.name.replace(/\.[^.]+$/,""),on:pay>=0,cur:a.name}));
+    });
+  }
+  else{
+  const roots=afAll(rec,G).filter(f=>{ const r=nmRole(rec,G,f.fid); return r&&!(f.parent&&nmRole(rec,G,f.parent)===r); });
+  roots.forEach(f=>{
+    const role=nmRole(rec,G,f.fid), ids=new Set([f.fid,...afDesc(rec,f.fid)]);
+    const list=(rec.attachments||[]).filter(a=>(a.group||"需求")===G&&ids.has(a.fid||"")).sort((x,y)=>String(x.at||"").localeCompare(String(y.at||"")));
+    list.forEach((a,k)=>{
+      const stem=a.name.replace(/\.[^.]+$/,""), ext=attExt(a.name);
+      let pay=-1, name;
+      if(role==="contract") name=nmContract(rec,k);
+      else if(role==="invoice") name=nmInvoice(rec,k);
+      else{ pay=role==="slip"&&a.pay?(rec.payments||[]).findIndex(p=>p.pid===a.pay):-1;
+            if(pay<0) pay=nmGuessPay(rec,stem); if(pay<0){ const m=(rec.payments||[]).findIndex((p,i)=>nmPay(rec,role,i)===stem); pay=m; }
+            name=pay>=0?nmPay(rec,role,pay):stem; }
+      rows.push({path:a.path,old:a.name,role,ext,pay,name,on:name!==stem});
+    });
+  });
+  }
+  const out=await nmOpen(rec,rows,"fix",G,G==="报价"?qtRecalc(rec,()=>0):null);
+  if(!out) return;
+  rec=getRec(id); if(!rec) return;            // 弹窗期间可能后台刷新过,按 id 重新取
+  const taken={}; let n=0;
+  (rec.attachments||[]).forEach(a=>{ const k=a.fid||""; (taken[k]=taken[k]||new Set()).add(a.name); });
+  const todo=out.filter(r=>r.on&&r.name.trim());
+  /* 先把要改名的旧名字从占用里拿掉,不然互换编号(报价单 ↔ 报价单2)会被当成撞名加 (2) */
+  todo.forEach(r=>{ const a=(rec.attachments||[]).find(x=>x.path===r.path); if(a&&taken[a.fid||""]) taken[a.fid||""].delete(a.name); });
+  const same=r=>{ const a=(rec.attachments||[]).find(x=>x.path===r.path); return a&&upName(r.name.trim())+r.ext===a.name; };
+  todo.sort((x,y)=>(same(y)?1:0)-(same(x)?1:0));      // 名字不变的先占住
+  todo.forEach(r=>{
+    const a=(rec.attachments||[]).find(x=>x.path===r.path); if(!a) return;
+    const nm=upName(r.name.trim())+r.ext;
+    let moved="";
+    if(G==="报价"&&r.pay>=0){            // 报价单:顺便放进这家的文件夹
+      const sup=r.opts[r.pay].sup, f=qtFolder(rec,sup,true);
+      if(qtSupOf(rec,a.fid||"")!==sup){ a.fid=f.fid; moved=f.name; }
+    }
+    if(r.role==="slip"&&r.pay>=0&&(rec.payments||[])[r.pay]){ payPids(rec); const pid=rec.payments[r.pay].pid; if(a.pay!==pid){ a.pay=pid; if(nm===a.name){ log(rec,"关联水单",`${a.name} → ${payTag(rec,r.pay)}`); n++; } } }
+    const t=taken[a.fid||""]||(taken[a.fid||""]=new Set());
+    if(nm===a.name){ t.add(a.name); if(moved){ log(rec,"规范命名",`${a.name} → ${moved}/`); n++; } return; }
+    const fin=nmUnique(nm,t); log(rec,"规范命名",`${a.name} → ${moved?moved+"/":""}${fin}`);
+    if(a.share) lgRenameShared(a.path,fin); else a.name=fin;
+    n++;
+  });
+  if(!n) return toast("没有要改的");
+  openDrawer(id,true); render();
+  if(await persist(`${rec.id} 规范命名 ${n} 个`)) toast(`已改名 ${n} 个`,"ok");
+}
+async function uploadFiles(id,files,group,fid,opt){
+  if(isViewer()) return denyRO();
+  let rec=getRec(id); if(!rec)return;
   if(!ghReady()) return toast("请先配置 GitHub","err");
+  const role=nmRole(rec,group,fid);
+  let nms=null;
+  if(opt&&opt.pay!=null){ nms=files.map(()=>nmPay(rec,"slip",opt.pay)); nms.pays=files.map(()=>opt.pay); }
+  else if(role){ nms=await nmForUpload(rec,group,fid,role,files); if(!nms) return; rec=getRec(id); if(!rec) return; }
+  else if(/^物流/.test(group)&&fid){
+    const lr=lgRole(rec,fid), bid=(group.match(/^物流#(.+)$/)||[])[1]||"";
+    if(lr){ const c=lgCtx(rec,bid);
+      if(lr==="exp"){ nms=await lgExpNames(rec,c,files,afPath(rec,fid).map(f=>f.name).join(" / ")); if(!nms) return; rec=getRec(id); if(!rec) return; }
+      else if(c.mbl) nms=files.map(f=>lgImpGuess(f.name,c)==="bl"?lgBlName(c):lgCcName(c)); }
+  }
+  let fids=null;
+  if(group==="报价"){
+    if(!fid){ const q=await qtForUpload(rec,files); if(!q) return; rec=getRec(id); if(!rec) return; fids=q.map(x=>x.fid); nms=q.map(x=>x.name); }
+    else{ const sup=qtSupOf(rec,fid); if(sup){ const n0=qtCount(rec,sup); nms=files.map((f,i)=>qtName(rec,sup,n0+i)); } }
+  }
+  const takenBy={}, takenOf=f=>takenBy[f]||(takenBy[f]=new Set((rec.attachments||[]).filter(a=>(a.group||"需求")===group&&(a.fid||"")===f).map(a=>a.name)));
+  let fi=-1;
   for(const file of files){
+    fi++;
     try{
       const isImg=/^image\//.test(file.type);
       let blob=file, name=file.name;
       if(isImg){ blob=await compressImage(file); name=name.replace(/\.[^.]+$/,"")+".jpg"; }
       if(blob.size>25*1048576){ toast(`${file.name} 超过25MB,已跳过`,"err"); continue; }
-      const safe=upName(name);
+      const fidI=fids?fids[fi]:(fid||"");
+      const want=nms&&nms[fi]?upName(nms[fi])+attExt(name):name;
+      const safe=nms&&nms[fi]?nmUnique(want,takenOf(fidI)):upName(name);
       const path=`uploads/${new Date().getFullYear()}/${id}/${Date.now()}_${upPath(name)}`;
       toast(`上传中 ${safe} (${fmtSize(blob.size)})…`);
       const res=await ghPut(path,await blobToB64(blob),`${cfg.name}: 上传附件 ${rec.id}`);
       const at={name:safe,path,sha:res.content.sha,size:blob.size,type:isImg?"image":"file",group:group||"需求",by:cfg.name,at:now()};
-      if(fid) at.fid=fid;
+      if(fidI) at.fid=fidI;
+      const pi=nms&&nms.pays?nms.pays[fi]:-1, pp=pi>=0?(rec.payments||[])[pi]:null;
+      if(pp&&(role==="slip"||(opt&&opt.pay!=null))){ payPids(rec); at.pay=pp.pid; }
       rec.attachments.push(at);
-      log(rec,"上传附件",safe);
+      log(rec,at.pay?"上传水单":"上传附件",safe+(safe!==upName(name)?`（原名 ${upName(name)}）`:"")+(at.pay?` · ${payTag(rec,pi)} 记为已付`:""));
     }catch(e){ toast(file.name+" 上传失败: "+e.message,"err"); }
   }
   if(currentId===id) openDrawer(id,true);
@@ -3352,7 +3674,7 @@ function renderProjects(){
             <span class="amt">${a?`${a.cur}${money(a.val)}`:"—"}</span>
             ${(()=>{const ps=r.payments||[]; if(!ps.length) return `<span class="pd">—</span>`;
               const cur=ps[0].cur||(a?a.cur:"¥");
-              const paid=ps.reduce((x,p)=>x+(Number(p.amount)||0),0);
+              const paid=paidSum(r);
               const tot=a?a.val:0;
               const done=tot>0 && paid>=tot-0.01;
               const pct=tot>0?Math.round(paid/tot*100):0;
@@ -3364,7 +3686,7 @@ function renderProjects(){
           list.filter(r=>r.status!=="已取消").forEach(r=>{
             const a=recAmount(r), ps=r.payments||[]; if(!ps.length&&!a) return;
             const c=(ps[0]&&ps[0].cur)||(a&&a.cur)||"¥";
-            const paid=ps.reduce((x,p)=>x+(Number(p.amount)||0),0);
+            const paid=paidSum(r);
             pd[c]=(pd[c]||0)+paid; if(a) un[c]=(un[c]||0)+Math.max(0,a.val-paid);
           });
           const f=o=>Object.keys(o).length?Object.entries(o).map(([c,v])=>`${c}${money(v)}`).join("　"):"—";
@@ -3478,7 +3800,7 @@ function finRows(all){
   return state.records.filter(r=>FIN_ST.includes(r.status)&&(all||passFilter(r))).map(r=>{
     const a=recAmount(r); if(!a||!(a.val>0)) return null;
     const ps=r.payments||[];
-    const paid=ps.filter(p=>(p.cur||a.cur)===a.cur).reduce((x,p)=>x+(Number(p.amount)||0),0);
+    const paid=paidSum(r,a.cur);            // 只算传了水单的
     const unpaid=a.val-paid;
     return {r,cur:a.cur,total:a.val,paid,unpaid,n:ps.length,
             pct:Math.max(0,Math.min(100,Math.round(paid/a.val*100))),settled:unpaid<=0.01};
@@ -3505,7 +3827,7 @@ function renderFin(){
     let t=cur.get(x.cur);
     if(!t) cur.set(x.cur,t={cur:x.cur,total:0,paid:0,unpaid:0,n:0,open:0,mAmt:0,mN:0});
     t.total+=x.total; t.paid+=x.paid; t.unpaid+=x.unpaid; t.n++; if(!x.settled) t.open++;
-    (x.r.payments||[]).forEach(p=>{ if(String(p.date||"").slice(0,7)===mon && (p.cur||x.cur)===x.cur){ t.mAmt+=Number(p.amount)||0; t.mN++; } });
+    (x.r.payments||[]).forEach(p=>{ if(String(p.date||"").slice(0,7)===mon && (p.cur||x.cur)===x.cur && payDone(x.r,p)){ t.mAmt+=Number(p.amount)||0; t.mN++; } });
   });
   const cs=[...cur.values()].sort((a,b)=>b.total-a.total);
   box.innerHTML=cs.length?cs.map(t=>`<div class="fin-card">
@@ -4163,7 +4485,7 @@ function shipSecHTML(rec){
   const bLate=b=>!!(b.eta&&!arrivedEff(b)&&!dead&&b.eta<today);
   const bState=b=>arrivedEff(b)?["已到货","ok"]:(bLate(b)?["已超期","late"]:(b.etd?["在途","go"]:["待发","idle"]));
   const addBtn=isViewer()?"":`<button class="btn btn-sm" id="btnAddShipB" title="再加一批发货记录">＋ 加一批</button>`;
-  const invBtn=b=>hasExpDecl(rec,shGroup(b.bid))?`<button class="btn btn-sm" data-invgen="${esc(b.bid||"")}" title="按货物明细生成开票资料（Word），发给厂商开增值税发票">🧾 开票资料</button>`:"";
+  const invBtn=b=>hasExpDecl(rec,shGroup(b.bid),b)?`<button class="btn btn-sm" data-invgen="${esc(b.bid||"")}" title="按货物明细生成开票资料（Word），发给厂商开增值税发票">🧾 开票资料</button>`:"";
   const sum=multi
     ? `${bs.length} 批 · 已到货 ${bs.filter(arrivedEff).length}/${bs.length}${bs[0].eta?` · 首批 ETA ${fmtD(bs[0].eta)}`:""}`
     : `${esc(bs[0].bl||"")}${bs[0].eta?` · ETA ${fmtD(bs[0].eta)}`:""}${bs[0].arrived?` · 到货 ${fmtD(bs[0].arrived)}`:(arrByEta(bs[0])?" · 已到货（按 ETA）":"")}`;
@@ -4576,10 +4898,8 @@ function csFillWorkbook(wb,d){
 }
 
 function csFileName(g,no){
-  const t=new Date(), p2=n=>String(n).padStart(2,"0");
-  const ymd=String(t.getFullYear()).slice(2)+p2(t.getMonth()+1)+p2(t.getDate());
-  const titles=[...new Set(g.items.map(x=>x.r.title).filter(Boolean))].join("");
-  return `${ymd} ${titles} ${String(no||g.mbl).replace(/[^0-9A-Za-z-]+/g,"")} 报关资料.xlsx`
+  const c=lgCtx(g.items[0].r,g.items[0].bid);       // 出口日期 = ETD,品名「+」连 —— 跟物流文件命名规范一致
+  return `${c.ymd} ${c.titles} ${String(no||g.mbl).replace(/[^0-9A-Za-z&-]+/g,"")} 报关资料.xlsx`
          .replace(/[\\/:*?"<>|]+/g,"").trim();
 }
 
@@ -4873,7 +5193,7 @@ async function uploadBl(){
     let blob=file, name=file.name;
     if(isImg){ blob=await compressImage(file); name=name.replace(/\.[^.]+$/,"")+".jpg"; }
     if(blob.size>25*1048576) throw new Error("超过 25MB");
-    const safe=upName(name);
+    const safe=upName(g.mbl)+attExt(name);        // 提单命名 = 提单号(用户)
     const path=`uploads/${new Date().getFullYear()}/MBL_${g.mbl.replace(/[^\w\-]+/g,"_")}/${Date.now()}_${upPath(name)}`;
     const res=await ghPut(path,await blobToB64(blob),`${cfg.name}: 上传提单 ${g.mbl}`);
     const doc={name:safe,path,sha:res.content.sha,size:blob.size,type:isImg?"image":"file",kind,by:cfg.name,at:now()};
@@ -5065,16 +5385,22 @@ async function mdUpload(files){
   if(!list.length) return;
   const cur=(mblFirst(g,"mblDocs")||[]).map(x=>Object.assign({},x));
   const dir=`uploads/${new Date().getFullYear()}/MBL_${g.mbl.replace(/[^\w\-]+/g,"_")}/${K.dir}`;
+  /* 规范命名:报关单格按出口报关规则(认不出弹窗),清关文件格 = MBL#提单号_Customs Doc */
+  const x0=g.items[0], c=lgCtx(x0.r,x0.bid);
+  let nms=docKind==="cd"?await lgExpNames(x0.r,c,list,"发货 · "+K.name):list.map(()=>lgCcName(c));
+  if(!nms) return;
+  const taken=new Set(cur.filter(d=>d.kind===docKind).map(d=>d.name)); let fi=-1;
   const btn=$("#mdPick"), old=btn.textContent; btn.disabled=true; let n=0;
   try{
     for(const f of list){
+      fi++;
       btn.textContent=`上传中 ${n+1}/${list.length}…`;
       try{
         const isImg=/^image\//.test(f.type);
         let blob=f, name=f.name;
         if(isImg){ blob=await compressImage(f); name=name.replace(/\.[^.]+$/,"")+".jpg"; }
         if(blob.size>25*1048576){ toast(`${f.name} 超过 25MB，跳过`,"err"); continue; }
-        const safe=upName(name);
+        const safe=nms[fi]?nmUnique(upName(nms[fi])+attExt(name),taken):upName(name);
         const path=`${dir}/${Date.now()}_${upPath(name)}`;
         const res=await ghPut(path,await blobToB64(blob),`${cfg.name}: ${K.name} ${g.mbl}`);
         cur.push({kind:docKind,name:safe,path,sha:res.content.sha,size:blob.size,type:isImg?"image":"file",by:cfg.name,at:now()});
@@ -6241,10 +6567,61 @@ function recAdjust(r){ return recAdjusts(r).reduce((a,x)=>a+(Number(x.amount)||0
 function recAdjustNote(r){ return recAdjusts(r).map(x=>String(x.note||"").trim()).filter(Boolean).join("、"); }
 function recBase(r){ const p=orderInfo(r).price; return (p===null||p===undefined||isNaN(p))?0:Number(p); }
 function recTotal(r){ return recBase(r)+recAdjust(r); }
-/* 排在第 idx 笔之前、同币种的付款合计 */
+/* ── 已付 = 传了水单 ──
+   用户:「看板上添加付款之后就默认已支付的，但是输入数字是为了生成请款单和对账单，实际应该是水单上传后才视为已支付」。
+   每笔付款有 p.pid;水单是「合同与付款」里的附件,a.pay = 那笔的 pid。删了水单就自动变回未付 */
+const SLIP_RE=/汇款凭证|水单|回单|付款凭证/;
+function payPids(rec){
+  const ps=(rec&&rec.payments)||[], used=new Set(ps.map(p=>p&&p.pid).filter(Boolean));
+  ps.forEach((p,i)=>{ if(!p||p.pid) return;
+    let id="p"+(i+1); while(used.has(id)) id="p"+Math.random().toString(36).slice(2,7);
+    p.pid=id; used.add(id); });
+}
+const paySlips=(rec,p)=>(p&&p.pid)?(rec.attachments||[]).filter(a=>a&&a.pay===p.pid):[];
+const payDone=(rec,p)=>paySlips(rec,p).length>0;
+/* 已付合计(只算传了水单的);cur 给了就只算这个币种 */
+const paidSum=(rec,cur)=>((rec&&rec.payments)||[]).filter(p=>p&&(!cur||(p.cur||cur)===cur)&&payDone(rec,p)).reduce((a,p)=>a+(Number(p.amount)||0),0);
+/* 老数据一次性对上水单:「4. 汇款凭证」里已有的文件按上传先后,原名带 预付 / 尾款 的先对上那一笔,其余按顺序对还没水单的 */
+function slipMigrate(r){
+  if(r.slipMig||!Array.isArray(r.payments)||!r.payments.length){ r.slipMig=1; return; }
+  const G="合同与付款", fds=(r.attFolders||[]).filter(f=>f.group===G&&SLIP_RE.test(f.name));
+  const ids=new Set(); fds.forEach(f=>{ ids.add(f.fid); afDesc(r,f.fid).forEach(x=>ids.add(x)); });
+  const slips=(r.attachments||[]).filter(a=>a&&(a.group||"需求")===G&&ids.has(a.fid||"")&&!a.pay).sort((x,y)=>String(x.at||"").localeCompare(String(y.at||"")));
+  const free=r.payments.filter(p=>!payDone(r,p)).map(p=>p.pid);
+  slips.forEach(a=>{ if(!free.length) return;
+    let i=-1; try{ i=nmGuessPay(r,a.name); }catch(e){}
+    let pid=i>=0&&r.payments[i]?r.payments[i].pid:"";
+    if(!free.includes(pid)) pid=free[0];
+    a.pay=pid; free.splice(free.indexOf(pid),1); });
+  r.slipMig=1;
+}
+/* 付款行「📎 水单」:传进「4. 汇款凭证」(没有就建),命名 … 30%预付款水单,关联这一笔 */
+function slipFolder(rec){
+  const G="合同与付款";
+  let f=(rec.attFolders||[]).find(x=>x.group===G&&!x.parent&&SLIP_RE.test(x.name));
+  if(f) return f;
+  if(!Array.isArray(rec.attFolders)) rec.attFolders=[];
+  f={fid:newFid(rec),group:G,name:"4. 汇款凭证",parent:""}; rec.attFolders.push(f); return f;
+}
+function slipUpload(id,i){
+  if(isViewer()) return denyRO();
+  $("#fileInput").onchange=async e=>{ const fs=[...e.target.files]; e.target.value=""; if(!fs.length) return;
+    const r=getRec(id); if(!r||!(r.payments||[])[i]) return; payPids(r);
+    await uploadFiles(id,fs,"合同与付款",slipFolder(r).fid,{pay:i}); };
+  $("#fileInput").click();
+}
+async function slipView(id,i){
+  const r=getRec(id), p=r&&(r.payments||[])[i], a=p&&paySlips(r,p).slice(-1)[0]; if(!a) return;
+  try{
+    if(a.type==="image") return lbShow(await ghGetBlob(a.path,a.name),a.name);
+    if(canPreview(a.name)) return await previewRepoFile(a.path,a.name);
+    const url=await ghGetBlob(a.path,a.name), el=document.createElement("a"); el.href=url; el.download=a.name; el.click();
+  }catch(e){ toast(e.message,"err"); }
+}
+/* 排在第 idx 笔之前、同币种、已经传了水单的付款合计(请款单上的「已付金额」) */
 function paidBefore(r,idx,cur){
   const ps=(r&&r.payments)||[];
-  return ps.slice(0,idx).filter(x=>(x.cur||cur)===cur).reduce((a,x)=>a+(Number(x.amount)||0),0);
+  return ps.slice(0,idx).filter(x=>(x.cur||cur)===cur&&payDone(r,x)).reduce((a,x)=>a+(Number(x.amount)||0),0);
 }
 
 /* 供应商简称:自己填的优先,没填就取中文名前 4 个字 */
@@ -6275,13 +6652,31 @@ function jobFullNo(r){
    格式照用户手工命名的习惯:HKG26016NM10 上海西斯 易燃品安全柜30预付款申请 */
 function payReqFileName(d,suffix){
   const po=String(d.po||"").replace(/[^0-9A-Za-z-]+/g,"");   // 保留「-」:HKG26015-NM05(刘晓琳:下载的文件名少了一个 -)
-  const kind=String(d.kind||"").trim();
-  let note=String(d.note||"").replace(/%/g,"").trim();
-  if(kind && note.indexOf(kind)>=0) note=note.replace(kind,"").trim();   /* 备注里已经写了"预付款"就不重复 */
-  const tail=[d.title||"",note,kind,suffix||"申请"].filter(Boolean).join("");
-  return [po,d.supShort||"",tail].filter(Boolean).join(" ")
+  /* 用户:「HKG26015-NM29 江阴市苏麦克 储油罐 30%预付款申请」—— 产品名称和款项之间空格,百分比带 % */
+  const tail=payLabel({kind:d.kind,note:d.note,amt:d.amt,total:d.total})+(suffix||"申请");
+  return [po,d.supShort||"",d.title||"",tail].map(x=>String(x||"").trim()).filter(Boolean).join(" ")
          .replace(/[\\/:*?"<>|]+/g,"")   /* Windows 文件名非法字符 */
          .trim();
+}
+/* 款项标签:30%预付款 / 70%尾款。百分比先看备注里写的(30%),没写就按 金额 ÷ 合同总价 算(可能大于 30)。
+   备注里别的字(运费…)照旧放在款项前面;「其他」款有备注就只用备注 */
+function payLabel(p){
+  const kind=String(p.kind||"").trim(), note=String(p.note||"");
+  /* 备注里的百分比:「30%」,也认没打 % 的「50预付款」「50」(圣奥科技那单备注是「50预付款」,标题出来没有 %) */
+  const PCT=/(\d+(?:\.\d+)?)\s*(?:[%％]|(?=\s*(?:预付|尾款|进度|余款)|\s*$))/;
+  let pct=(note.match(PCT)||[])[1]||"";
+  if(pct&&!(+pct>0&&+pct<=100)) pct="";
+  const fromNote=!!pct;
+  if(!pct){ const t=Number(p.total)||0, a=Number(p.amt)||0;
+    if(t>0&&a>0){ const v=a/t*100; pct=String(Math.abs(v-Math.round(v))<0.05?Math.round(v):Math.round(v*10)/10); } }
+  let extra=(fromNote?note.replace(PCT,""):note).replace(/[\\/:*?"<>|]+/g,"").trim();
+  if(kind&&extra.indexOf(kind)>=0) extra=extra.replace(kind,"").trim();
+  if(kind==="其他"&&extra) return extra;          // 运费、港杂这类不按合同百分比
+  return (pct?pct+"%":"")+extra+kind;
+}
+function payTag(rec,idx){
+  const p=(rec.payments||[])[idx]||{}, oi=orderInfo(rec), cur=p.cur||oi.cur||"¥";
+  return payLabel({kind:p.kind,note:p.note,amt:p.amount,total:(cur===(oi.cur||cur))?recTotal(rec):0});
 }
 
 /* 人民币金额大写。95160 → 玖万伍仟壹佰陆拾元整 */
@@ -6365,7 +6760,7 @@ function payReqData(rec,idx){
     totalUp:isRMB?rmbUpper(total):"", paidUp:isRMB?rmbUpper(paid):"",
     amtUp:isRMB?rmbUpper(amt):"",
     use, useNote1:rec.po||"", useNote2:[sp.name||oi.supplier||"",rec.title||""].filter(Boolean).join("-"),
-    useNote3:note||(pay.kind||"")
+    useNote3:payLabel({kind:pay.kind,note,amt,total})||note||(pay.kind||"")   // 用途栏也带 %:50%预付款
   };
 }
 
@@ -6769,23 +7164,24 @@ function payHTML(rec){
   const ps=rec.payments||[];
   const oi=orderInfo(rec);
   const cur=(oi.cur||"$");
-  const paid=ps.filter(p=>(p.cur||cur)===cur).reduce((a,p)=>a+(Number(p.amount)||0),0);
+  const paid=paidSum(rec,cur), nDone=ps.filter(p=>payDone(rec,p)).length;
   /* 用含变更项的总额,不然有变更项时未付会算成负数 */
   const total=(oi.price===null||oi.price===undefined||isNaN(oi.price))?(recAdjust(rec)?recTotal(rec):null):recTotal(rec);
   const left=(total===null)?null:total-paid;
   if(!ps.length) return `<div style="font-size:12px;color:var(--steel);padding:6px 0">还没有付款记录，点右上角「✎ 编辑」添加</div>`;
   return `<table class="pay-tb">
-    <thead><tr><th>类型</th><th>付款日期</th><th>金额</th><th>备注</th><th class="prq"></th></tr></thead>
-    <tbody>${ps.map((p,i)=>`<tr>
+    <thead><tr><th>类型</th><th>付款日期</th><th>金额</th><th>备注</th><th class="pst">状态</th><th class="prq"></th></tr></thead>
+    <tbody>${ps.map((p,i)=>{ const ok=payDone(rec,p); return `<tr class="${ok?"":"unpaid"}">
       <td class="kind">${esc(p.kind||"付款")}</td>
       <td class="amt">${p.date?fmtD(p.date):"—"}</td>
       <td class="amt">${esc(p.cur||cur)}${money(p.amount)}</td>
       <td>${esc(p.note||"")}</td>
-      <td class="prq">${isViewer()?"":`<button class="btn btn-xs" onclick="openPayReq('${rec.id}',${i})" title="内部走流程用。生成后打印，目标选 Chrome 的「另存为 PDF」">请款单</button><button class="btn btn-xs" onclick="openStmt('${rec.id}',${i})" title="发给供应商的对账单">对账单</button>`}</td></tr>`).join("")}</tbody>
+      <td class="pst">${ok?`<button type="button" class="pay-ok" onclick="slipView('${rec.id}',${i})" title="已传水单：${esc(paySlips(rec,p).map(a=>a.name).join("、"))} · 点开查看">✓ 已付</button>`:`<span class="pay-wait" title="还没传水单，不算已付">待付</span>`}</td>
+      <td class="prq">${isViewer()?"":`<button class="btn btn-xs" onclick="openPayReq('${rec.id}',${i})" title="内部走流程用。生成后打印，目标选 Chrome 的「另存为 PDF」">请款单</button><button class="btn btn-xs" onclick="openStmt('${rec.id}',${i})" title="发给供应商的对账单">对账单</button><button class="btn btn-xs" onclick="slipUpload('${rec.id}',${i})" title="上传这一笔的水单（汇款凭证），传了才算已付">📎 水单</button>`}</td></tr>`; }).join("")}</tbody>
     <tfoot>
-      <tr><td class="kind">已付 ${ps.length} 笔</td><td></td><td class="amt done">${cur}${money(paid)}</td><td></td><td class="prq"></td></tr>
-      ${total!==null?`<tr><td class="kind">${recAdjust(rec)?"合同总额":"订单金额"}</td><td></td><td class="amt">${cur}${money(total)}</td><td>${recAdjust(rec)?`<span style="font-size:11px;color:var(--steel)">含变更项 ${cur}${money(recAdjust(rec))}</span>`:""}</td><td class="prq"></td></tr>
-      <tr><td class="kind">未付</td><td></td><td class="amt ${left>0.001?"left":"done"}">${cur}${money(left)}</td><td class="clr">${left<=0.001?"✓ 已结清":""}</td><td class="prq"></td></tr>`:""}
+      <tr><td class="kind">已付 ${nDone}/${ps.length} 笔</td><td></td><td class="amt done">${cur}${money(paid)}</td><td></td><td class="pst"></td><td class="prq"></td></tr>
+      ${total!==null?`<tr><td class="kind">${recAdjust(rec)?"合同总额":"订单金额"}</td><td></td><td class="amt">${cur}${money(total)}</td><td>${recAdjust(rec)?`<span style="font-size:11px;color:var(--steel)">含变更项 ${cur}${money(recAdjust(rec))}</span>`:""}</td><td class="pst"></td><td class="prq"></td></tr>
+      <tr><td class="kind">未付</td><td></td><td class="amt ${left>0.001?"left":"done"}">${cur}${money(left)}</td><td class="clr">${left<=0.001?"✓ 已结清":""}</td><td class="pst"></td><td class="prq"></td></tr>`:""}
     </tfoot>
   </table>`;
 }
@@ -6896,6 +7292,9 @@ function attItemHTML(rec,a,i,movable){
     </div>`;
 }
 /* 带文件夹的附件浏览块(所有分类通用) */
+/* 物流下的文件夹是出口报关还是进口清关(看自己和上级文件夹名) */
+function lgRole(rec,fid){ for(const f of afPath(rec,fid).reverse()){ if(MBL_ROLE.exp.re.test(f.name)) return "exp"; if(MBL_ROLE.imp.re.test(f.name)) return "imp"; } return ""; }
+function nmHasFiles(rec){ const G="合同与付款"; return (rec.attachments||[]).some(a=>(a.group||"需求")===G&&a.fid&&nmRole(rec,G,a.fid)); }
 function attFolderBlockHTML(rec,group){
   const key=rec.id+"|"+group;
   let cwd=attCwd[key]||"";
@@ -6912,7 +7311,7 @@ function attFolderBlockHTML(rec,group){
   const cur=cwd?afGet(rec,cwd):null;
   const crumb=`<div class="afd-bar">
     <span class="afd-crumb"><a data-afgo="" class="${cwd?"":"on"}" title="回到根层">${esc(attLabel(group))}</a>${path.map((f,i)=>` <span class="sep">/</span> <a data-afgo="${f.fid}" class="${i===path.length-1?"on":""}">${esc(f.name)}</a>`).join("")}</span>
-    ${isViewer()?"":`<span class="afd-acts">${(!cwd&&tplMissing(rec,group))?`<button class="btn btn-sm" data-aftpl="${esc(group)}" title="按模板补建：${esc((tplFor(group)||[]).join("、"))}">⇩ 套用模板</button>`:""}<button class="btn btn-sm" data-afnew="${cwd}">＋ 新建文件夹</button>${items.length>1?`<button class="btn btn-sm" data-afbulk="${cwd}" title="把这一层的文件统一改成「前缀_01」这样">✎ 批量改名</button>`:""}${cwd?`<button class="btn btn-sm" data-afren="${cwd}" title="重命名当前文件夹">✎ 改名</button><button class="btn btn-sm" data-afmv="${cwd}" title="把当前文件夹移到别的分类/文件夹">⤴ 移动</button><button class="btn btn-sm" data-afdel="${cwd}" title="删除当前文件夹">🗑</button>`:""}</span>`}
+    ${isViewer()?"":`<span class="afd-acts">${(!cwd&&tplMissing(rec,group))?`<button class="btn btn-sm" data-aftpl="${esc(group)}" title="按模板补建：${esc((tplFor(group)||[]).join("、"))}">⇩ 套用模板</button>`:""}<button class="btn btn-sm" data-afnew="${cwd}">＋ 新建文件夹</button>${((group==="合同与付款"&&nmHasFiles(rec))||(/^物流/.test(group)&&lgHasFiles(rec,group))||(group==="报价"&&qtSups(rec).length&&(rec.attachments||[]).some(a=>a.group==="报价")))?`<button class="btn btn-sm" data-afnorm="${esc(group)}" title="${group==="合同与付款"?"采购合同、对账单、请款单、发票按「合同号 供应商简称 产品名称」":group==="报价"?"报价单按供应商分文件夹、按「供应商简称 产品 报价单」":"出口报关、进口清关文件按物流命名规范"}统一改名，先核对再改">✎ 规范命名</button>`:""}${items.length>1?`<button class="btn btn-sm" data-afbulk="${cwd}" title="把这一层的文件统一改成「前缀_01」这样">✎ 批量改名</button>`:""}${cwd?`<button class="btn btn-sm" data-afren="${cwd}" title="重命名当前文件夹">✎ 改名</button><button class="btn btn-sm" data-afmv="${cwd}" title="把当前文件夹移到别的分类/文件夹">⤴ 移动</button><button class="btn btn-sm" data-afdel="${cwd}" title="删除当前文件夹">🗑</button>`:""}</span>`}
   </div>`;
   const rows=subs.map(f=>`<div class="afd" data-afgo="${f.fid}"${isViewer()?"":` data-afdrop="${f.fid}" data-afdrag="${f.fid}" draggable="true"`}>
       ${isViewer()?"":`<span class="afd-h" title="拖动调整顺序">⠿</span>`}<span class="afd-ic">📁</span><span class="afd-nm">${esc(f.name)}</span>
@@ -6976,6 +7375,7 @@ function openDrawer(id,keep){
           <td data-lb="备注">${linkify(q.note||"")}</td>
           <td class="qt-act" style="white-space:nowrap">
             ${!q.selected?`<button class="btn btn-sm" onclick="pickQuote('${rec.id}',${i})">选定</button>`:`<button class="btn btn-sm" onclick="unpickQuote('${rec.id}',${i})">取消选定</button>`}
+            ${(canQuote(rec)&&!isViewer()&&q.supplier)?`<button class="btn btn-sm" onclick="qtUpload('${rec.id}',${i})" title="上传「${esc(q.supplier)}」的报价单，放进这家的文件夹并自动命名">📎 报价单${qtCount(rec,String(q.supplier).trim())?` <span class="cnum">${qtCount(rec,String(q.supplier).trim())}</span>`:""}</button>`:""}
             <button class="btn btn-sm" onclick="openEditQuote('${rec.id}',${i})">改</button>
             <button class="btn btn-sm btn-danger" onclick="delQuote('${rec.id}',${i})">删</button>
           </td></tr>`).join("")}
@@ -7079,6 +7479,7 @@ function openDrawer(id,keep){
   $$("[data-afren]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); afRename(rec.id,b.dataset.afren); }));
   $$("[data-afmv]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); openFolderMove(rec.id,b.dataset.afmv); }));
   $$("[data-aftpl]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); afApplyTpl(rec.id,b.dataset.aftpl); }));
+  $$("[data-afnorm]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); nmFixAll(rec.id,b.dataset.afnorm); }));
   $$("[data-afbulk]").forEach(b=>b.addEventListener("click",e=>{
     e.stopPropagation();
     const box=b.closest(".att-box"), grid=box&&box.querySelector("[data-attgrid]");
@@ -7335,12 +7736,45 @@ function supLinkHTML(sp){
    Word 用 WordprocessingML 手写 + zipStore 打包,不引第三方库。 */
 const INV_KEYS=[["name","sInvName"],["tax","sInvTax"],["addr","sInvAddr"],["bank","sInvBank"],["mail","sInvMail"],["who","sInvWho"]];
 function invInfo(){ const v=(state.settings||{}).invoice||{}; const o={}; INV_KEYS.forEach(([k])=>o[k]=String(v[k]||"")); return o; }
-function hasExpDecl(rec,group){
-  return afAll(rec,group).filter(f=>MBL_ROLE.exp.re.test(f.name)).some(f=>afCount(rec,group,f.fid)>0);
+function hasExpDecl(rec,group,b){
+  return afAll(rec,group).filter(f=>MBL_ROLE.exp.re.test(f.name)).some(f=>afCount(rec,group,f.fid)>0)
+      || !!(b&&invCdDocs(b).length);
+}
+/* 发货卡片「报关单」那一格(整柜共享 b.mblDocs kind=cd)里的 PDF / ZIP。
+   财务反馈开票资料规格型号空:那一柜的报关单是放在这一格的「报关放行单.ZIP」里,
+   以前只找订单「出口报关」文件夹,根本没读到报关单,退回了货物明细 */
+function invCdDocs(b){ return ((b&&b.mblDocs)||[]).filter(d=>d&&d.kind==="cd"&&d.path&&/\.(pdf|zip)$/i.test(d.name||d.path)); }
+/* 读 zip(store / deflate),文件名 UTF-8 或 GBK(Windows 压的中文名) */
+async function unzipRead(buf){
+  const u=new Uint8Array(buf), dv=new DataView(u.buffer,u.byteOffset,u.byteLength);
+  let e=u.length-22; while(e>=0&&dv.getUint32(e,true)!==0x06054b50) e--;
+  if(e<0) throw new Error("不是有效的 zip");
+  const n=dv.getUint16(e+10,true); let p=dv.getUint32(e+16,true); const out=[];
+  for(let i=0;i<n;i++){
+    if(dv.getUint32(p,true)!==0x02014b50) break;
+    const flag=dv.getUint16(p+8,true), m=dv.getUint16(p+10,true), cs=dv.getUint32(p+20,true),
+          nl=dv.getUint16(p+28,true), xl=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true), off=dv.getUint32(p+42,true);
+    const nb=u.slice(p+46,p+46+nl);
+    let name; try{ name=new TextDecoder((flag&0x800)?"utf-8":"gbk").decode(nb); }catch(x){ name=new TextDecoder().decode(nb); }
+    p+=46+nl+xl+cl;
+    if(/\/$/.test(name)) continue;
+    const st=off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true), raw=u.slice(st,st+cs);
+    out.push({name:name.split("/").pop(),get:async()=>m===0?raw:m===8
+      ?new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer())
+      :Promise.reject(new Error("不支持的压缩方式 "+m))});
+  }
+  return out;
 }
 /* 申报要素里的型号:第 3 段以后第一个「字母 + 数字」的段(0.5T-6m、CT3325L) */
+/* 防御:报关单 PDF 抽出来的字有时是「长得像」的字符(‐ ‑ – — − － 当连字符、全角字母数字、零宽字符),统一一下再认型号 */
+function declTxt(s){
+  return String(s||"")
+    .replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g,"-")
+    .replace(/[\uFF10-\uFF19\uFF21-\uFF3A\uFF41-\uFF5A]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))
+    .replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g,"");
+}
 function invSpecGuess(el){
-  const seg=String(el||"").split(/[|｜]/).map(x=>x.trim());
+  const seg=declTxt(el).split(/[|｜]/).map(x=>x.trim());
   return seg.slice(2).find(x=>/[A-Za-z]/.test(x)&&/\d/.test(x)&&/^[A-Za-z0-9.\-\/×*+#()（）φΦ、,，~ ]+$/.test(x))||"";
 }
 /* 单价倒挤:最多 6 位小数,去掉末尾 0,至少留 2 位 */
@@ -7381,7 +7815,10 @@ function invDeclFiles(rec,b){
   const g=shGroup(b.bid), fds=afAll(rec,g).filter(f=>MBL_ROLE.exp.re.test(f.name));
   const ids=new Set(); fds.forEach(f=>{ ids.add(f.fid); afDesc(rec,f.fid).forEach(x=>ids.add(x)); });
   const fs=(rec.attachments||[]).filter(a=>(a.group||"需求")===g&&ids.has(a.fid||"")&&/\.pdf$/i.test(a.name||a.path||""));
-  return fs.sort((x,y)=>(/报关单/.test(y.name)?1:0)-(/报关单/.test(x.name)?1:0));
+  const seen=new Set(fs.map(f=>f.path));
+  invCdDocs(b).forEach(d=>{ if(!seen.has(d.path)){ seen.add(d.path); fs.push(d); } });
+  const sc=f=>(/报关单/.test(f.name||"")?2:0)+(/\.zip$/i.test(f.name||f.path||"")?1:0);
+  return fs.map((f,i)=>({f,i})).sort((x,y)=>sc(y.f)-sc(x.f)||x.i-y.i).map(x=>x.f);
 }
 async function invLoadDecl(rec,b,ctx){
   const busy=on=>{ $("#invGo").disabled=on||!ctx.rows.length; $("#invGo").textContent=on?"读取报关单…":"↓ 生成 Word"; };
@@ -7390,8 +7827,13 @@ async function invLoadDecl(rec,b,ctx){
   if(!files.length||!ctx.rows.length){ warn(); busy(false); return; }
   busy(true); $("#invSrc").textContent="正在读取报关单…";
   let decl=null, used=null, err="";
-  for(const f of files){
+  outer: for(const f of files){
     try{ const url=await ghGetBlob(f.path,f.name); const buf=await (await fetch(url)).arrayBuffer();
+      if(/\.zip$/i.test(f.name||f.path||"")){
+        const ents=(await unzipRead(buf)).filter(x=>/\.pdf$/i.test(x.name)).sort((a,b)=>(/报关单/.test(b.name)?1:0)-(/报关单/.test(a.name)?1:0));
+        for(const en of ents){ try{ const d=await declRead((await en.get()).slice().buffer); if(d.items.length){ decl=d; used={name:f.name+" › "+en.name}; break outer; } }catch(e){ err=e.message||String(e); } }
+        continue;
+      }
       const d=await declRead(buf); if(d.items.length){ decl=d; used=f; break; } }
     catch(e){ err=e.message||String(e); }
   }
@@ -7426,7 +7868,12 @@ async function declRead(buf){
   const out={no:"",bl:"",contract:"",items:[]};
   for(let i=1;i<=doc.numPages;i++){
     const pg=await doc.getPage(i), vp=pg.getViewport({scale:1}), tc=await pg.getTextContent();
-    const its=tc.items.filter(t=>t.str&&t.str.trim()).map(t=>{ const m=L.Util.transform(vp.transform,t.transform); return {x:m[4],y:m[5],s:t.str.trim()}; });
+    const its=[];
+    tc.items.filter(t=>t.str&&t.str.trim()).forEach(t=>{ const m=L.Util.transform(vp.transform,t.transform), s=t.str.trim();
+      /* 有的报关单「商品编号 + 商品名称」是一个文字块(9403609990 屏风),拆成两块,名称挪进名称列 */
+      const hm=s.match(/^(\d{10})\s+(\S.*)$/);
+      if(hm){ its.push({x:m[4],y:m[5],s:hm[1]}); its.push({x:m[4]+40,y:m[5],s:hm[2]}); }
+      else its.push({x:m[4],y:m[5],s}); });
     if(its.some(t=>/出口货物报关单/.test(t.s))) declPage(its,out);   // 放行通知书、委托协议那几页跳过
   }
   try{ doc.destroy(); }catch(e){}
@@ -7455,7 +7902,7 @@ function declPage(its,out){
     const nameCol=seg.filter(t=>t!==hs&&t!==st&&t.x>hs.x+20&&t.x<qMin);
     const qs=seg.filter(t=>t.x>=qMin&&t.x<qMax&&/^[\d.,]+\s*[^\d\s.,]+$/.test(t.s)).map(t=>t.s);
     const deal=qs[qs.length-1]||"", m=deal.match(/^([\d.,]+)\s*(.+)$/)||[];
-    out.items.push({no:+st.s,hs:hs.s,name:nameCol[0]?nameCol[0].s:"",el:nameCol.slice(1).map(t=>t.s).join(""),qtys:qs,deal,qty:m[1]||"",unit:m[2]||""});
+    out.items.push({no:+st.s,hs:hs.s,name:nameCol[0]?nameCol[0].s:"",el:declTxt(nameCol.slice(1).map(t=>t.s).join("")),qtys:qs,deal,qty:m[1]||"",unit:m[2]||""});
   });
 }
 /* 货物明细行 ↔ 报关单商品行。同一柜报关单里有别的订单的货,所以按分数挑:
@@ -8044,12 +8491,12 @@ function printHTML(r,opt){
     const ps=r.payments||[];
     if(ps.length){
       const cur=(ps[0].cur||oi.cur||"¥");
-      const paid=ps.reduce((a,p)=>a+(Number(p.amount)||0),0);
+      const paid=paidSum(r), nDone=ps.filter(p=>payDone(r,p)).length;
       const tot=(oi.price==null||isNaN(oi.price))?null:Number(oi.price);
       out+=`<div style="height:9px"></div>`+TB(
         [["付款类型",U(2)],["付款日期",U(4)],["金额",U(4)],["备注",U(2)]],
-        ps.map(p=>[p.kind||"付款",fmtD(p.date),`${p.cur||cur}${money(p.amount)}`,p.note||""]),
-        [`已付 ${ps.length} 笔`,"",`${cur}${money(paid)}`,tot==null?"":(paid>=tot-0.01?"✓ 已结清":`未付 ${cur}${money(tot-paid)}`)]);
+        ps.map(p=>[p.kind||"付款",fmtD(p.date),`${p.cur||cur}${money(p.amount)}`,[p.note||"",payDone(r,p)?"已付":"待付（未传水单）"].filter(Boolean).join(" · ")]),
+        [`已付 ${nDone}/${ps.length} 笔`,"",`${cur}${money(paid)}`,tot==null?"":(paid>=tot-0.01?"✓ 已结清":`未付 ${cur}${money(tot-paid)}`)]);
     }
   }
 
@@ -8355,6 +8802,7 @@ function addPayRow(v,S){
   S=S||PS_ORDER;
   v=v||{};
   const div=document.createElement("div"); div.className="prow";
+  if(v.pid) div.dataset.pid=v.pid;               // 水单靠 pid 关联,编辑时要带着
   const kinds=["预付款","尾款","进度款","其他"];
   div.innerHTML=`<select class="pkind">${kinds.map(k=>`<option ${(v.kind||"预付款")===k?"selected":""}>${k}</option>`).join("")}</select>
     <input type="date" class="pdate" value="${esc(v.date||"")}">
@@ -8370,7 +8818,7 @@ function addPayRow(v,S){
 }
 function readPayRows(S){
   S=S||PS_ORDER;
-  return [...$$(S.rows+" .prow")].map(r=>({
+  return [...$$(S.rows+" .prow")].map(r=>Object.assign(r.dataset.pid?{pid:r.dataset.pid}:{},{
     kind:r.querySelector(".pkind").value,
     date:r.querySelector(".pdate").value||"",
     cur:r.querySelector(".pcur").value,
@@ -8385,7 +8833,7 @@ function updatePayHint(S){
   const base=Number($(S.price)?$(S.price).value:0)||0;
   const adj=readAdjRows(S).reduce((a,x)=>a+(Number(x.amount)||0),0);
   const tot=base+adj;
-  $(S.phint).textContent=ps.length?`已录 ${ps.length} 笔 · 合计 ${cur}${money(paid)}${tot?` · ${adj?"合同总额":"订单"} ${cur}${money(tot)}${adj?`（含变更项 ${cur}${money(adj)}）`:""} · 未付 ${cur}${money(tot-paid)}`:""}`:"未录入付款";
+  $(S.phint).textContent=ps.length?`已录 ${ps.length} 笔 · 合计 ${cur}${money(paid)}${tot?` · ${adj?"合同总额":"订单"} ${cur}${money(tot)}${adj?`（含变更项 ${cur}${money(adj)}）`:""} · 还没录 ${cur}${money(tot-paid)}`:""} · 传了水单才算已付`:"未录入付款";
 }
 function openEditOrder(id){
   const rec=getRec(id); if(!rec)return;
@@ -8433,7 +8881,7 @@ async function saveEditOrder(){
   if(payBefore!==JSON.stringify(payAfter)){
     const sum=a=>a.reduce((x,p)=>x+(Number(p.amount)||0),0);
     diff.push(`付款:${(rec.payments||[]).length}笔/${sum(rec.payments||[])} → ${payAfter.length}笔/${sum(payAfter)}`);
-    rec.payments=payAfter;
+    rec.payments=payAfter; payPids(rec);
   }
   if(!diff.length){ closeModal("mOrder"); return toast("没有改动"); }
   rec.oSupplier=after.oSupplier; rec.oCur=after.oCur; rec.oPrice=after.oPrice; rec.eta=after.eta; rec.signed=after.signed; rec.po=after.po; rec.dest=after.dest;
@@ -9392,6 +9840,11 @@ $("#calToday").addEventListener("click",()=>{ calMon=calKey(new Date()); renderC
 $("#alertChip").addEventListener("click",()=>{ alertOnly=!alertOnly; render(); });
 $("#dwPrint").addEventListener("click",()=>{ if(currentId) printRecord(currentId); });
 $("#dwZip").addEventListener("click",()=>{ if(currentId) openRecExp(currentId); });
+$("#nmGo").addEventListener("click",()=>{
+  if(!nmCtx) return;
+  const c=nmCtx; nmCtx=null; closeModal("mNm");
+  c.res(c.rows.map(r=>Object.assign({},r)));
+});
 $("#xpGo").addEventListener("click",()=>{
   const id=xpCtx; if(!id) return;
   const groups=new Set([...$$("#xpList input[data-xpg]")].filter(i=>i.checked).map(i=>i.dataset.xpg));
