@@ -1278,12 +1278,6 @@ body.dark .md-row .fx{background:#4A555F}
 .ph-up .hint{margin:0}
 .ph-ctn{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ink-soft)}
 .ph-ctn select{font-family:var(--mono);font-size:12px;padding:5px 6px;width:auto}
-.ph-seal{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:0 0 12px;margin-bottom:14px;border-bottom:1px solid var(--line)}
-.ph-sr{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--ink-soft);margin:0}
-.ph-sr .no{font-family:var(--mono);font-weight:700;color:var(--ink)}
-.ph-sr input{font-family:var(--mono);font-size:12px;padding:5px 8px;width:150px}
-.ph-sr .v{font-family:var(--mono);color:var(--ink)}
-.ph-seal .hint{margin:0;font-size:11.5px;color:var(--steel)}
 .ph-sec+.ph-sec{margin-top:16px}
 .ph-sec-t{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--ink);margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--line)}
 .ph-sec-t span{font-family:var(--sans);font-weight:400;color:var(--steel);margin-left:6px}
@@ -2130,12 +2124,11 @@ body.dark .psub .st.报价,body.dark .psub .st.审批{background:#1E2A3C;color:#
     <div class="md-hd"><h2>装箱照片</h2><button class="btn btn-sm" data-close="mPh"><svg class="ix" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div>
     <div class="md-bd">
       <div class="hint" id="phHead" style="margin-bottom:10px"></div>
-      <div class="ph-seal" id="phSeal"></div>
       <div class="ph-up" id="phUp">
         <span class="ph-ctn" id="phCtnWrap">传到 <select id="phCtn"></select></span>
         <button type="button" class="btn btn-sm btn-ink" id="phPick">＋ 上传照片</button>
         <input type="file" id="phFile" accept="image/*" multiple hidden>
-        <span class="hint">可以一次选多张，会压到 1600px</span>
+        <span class="hint">可以一次选多张，会压到 1600px · 导出时按「柜号 01.jpg」命名</span>
       </div>
       <div id="phGrid"></div>
     </div>
@@ -2814,10 +2807,7 @@ function normRec(r){
     if(b.ctns!==undefined&&!Array.isArray(b.ctns)) delete b.ctns;
     if(Array.isArray(b.ctns)) b.ctns=b.ctns.filter(c=>c&&typeof c==="object"&&c.no);
     if(b.photos!==undefined&&!Array.isArray(b.photos)) delete b.photos;
-    if(b.seals!==undefined){
-      if(!b.seals||typeof b.seals!=="object"||Array.isArray(b.seals)) delete b.seals;
-      else{ Object.keys(b.seals).forEach(k=>{ const v=String(b.seals[k]??"").trim(); if(v) b.seals[k]=v; else delete b.seals[k]; });
-            if(!Object.keys(b.seals).length) delete b.seals; } }
+    delete b.seals;      // 铅封号已去掉(Cuizhu Han 2026-12-02:只要柜号就够了)
     if(b.mblDocs!==undefined&&!Array.isArray(b.mblDocs)) delete b.mblDocs;
     if(Array.isArray(b.mblDocs)){ b.mblDocs=b.mblDocs.filter(p=>p&&typeof p==="object"&&p.path&&(p.kind==="cd"||p.kind==="cc")); if(!b.mblDocs.length) delete b.mblDocs; }
     if(Array.isArray(b.photos)){ b.photos=b.photos.filter(p=>p&&typeof p==="object"&&p.path); if(!b.photos.length) delete b.photos; }
@@ -5227,7 +5217,7 @@ async function removeBl(mbl){
    (同一个 path,带 share:{mbl,bid}),按用途放进物流下的文件夹。引用是派生数据:
    mblSyncAll() 按批次上的清单对账 —— 缺的补、多的删,在 render() 和 persist() 里都跑,幂等。
    所以后加进柜的订单自动补上,移出的自动拿掉,同事那边合并丢了也会被补回来。 */
-const MBL_FIELDS=["blDoc","ctns","soc","ciplNo","photos","mblDocs","csNo","seals"];   // seals:{柜号:铅封号},装箱照片窗口里填   // csNo:后加进柜的订单自动带上,移出时清掉
+const MBL_FIELDS=["blDoc","ctns","soc","ciplNo","photos","mblDocs","csNo"];   // csNo:后加进柜的订单自动带上,移出时清掉
 const MBL_ROLE={pack:{re:/打包装箱/,def:"1. 打包装箱"},exp:{re:/出口报关|报关单/,def:"2. 出口报关"},imp:{re:/进口清关|清关文件/,def:"3. 进口清关"}};
 const MBL_DOC_KIND={cd:{name:"报关单",role:"exp",dir:"cd",tip:"出口报关单（报关行回的定稿）"},cc:{name:"清关文件",role:"imp",dir:"cc",tip:"进口清关文件定稿：CI、PL、7501 等"}};
 /* 一个批次从这个柜挪走(移出 / 换 MBL#)时,整柜的东西不能带走,不然会被当成新柜的 */
@@ -5436,42 +5426,22 @@ function openPhotos(mbl){
   phRender();
   openModal("mPh");
 }
-/* 照片导出名:柜号 铅封号 01.jpg,按柜各自编号。仓库里的原名不动,导出 / 单张下载时才用
-   (Cuizhu Han:「打包装箱模块里面的图片能不能也设置一个以柜号 铅封号这种形式的命名」)。
-   柜号、铅封号都没有的照片照旧用原名 */
+/* 照片导出名:柜号 01.jpg,按柜各自编号。仓库里的原名不动,导出 / 单张下载时才用。
+   (Cuizhu Han:先要「柜号 铅封号」,2026-12-02 改成只要柜号,铅封号去掉;订单导出的打包装箱照片也用这个名字)
+   没柜号的照片照旧用原名 */
 function phNames(g){
-  const ph=mblPhotos(g), ctns=mblCtnList(g), seals=mblFirst(g,"seals")||{};
+  const ph=mblPhotos(g), ctns=mblCtnList(g);
   const known=new Set(ctns.map(c=>c.no)), one=ctns.length===1?ctns[0].no:"";
   const key=p=>known.has(p.ctn)?p.ctn:(ctns.length<=1?one:"");
   const tot={}, cnt={};
   ph.forEach(p=>{ const k=key(p); tot[k]=(tot[k]||0)+1; });
   return ph.map(p=>{
-    const k=key(p), stem=[k,seals[k]||""].filter(Boolean).join(" ");
+    const k=key(p), stem=k;
     if(!stem) return p.name||"照片";
     cnt[k]=(cnt[k]||0)+1;
     const ext=(String(p.name||"").match(/\.[A-Za-z0-9]{2,5}$/)||[".jpg"])[0].toLowerCase();
     return `${stem} ${String(cnt[k]).padStart(Math.max(2,String(tot[k]).length),"0")}${ext}`;
   });
-}
-function phSealRender(g){
-  const ctns=mblCtnList(g), seals=mblFirst(g,"seals")||{}, ro=isViewer();
-  const rows=(ctns.length?ctns:[{no:""}]).map(c=>`<label class="ph-sr">${c.no?`<span class="no">${esc(c.no)}</span>`:""}铅封号
-      ${ro?`<span class="v">${esc(seals[c.no]||"—")}</span>`:`<input data-seal="${esc(c.no)}" value="${esc(seals[c.no]||"")}" placeholder="填铅封号" autocomplete="off" spellcheck="false">`}</label>`).join("");
-  $("#phSeal").innerHTML=rows+`<span class="hint">导出时照片命名为「柜号 铅封号 01.jpg」</span>`;
-  $$("#phSeal [data-seal]").forEach(inp=>inp.addEventListener("change",()=>phSealSave(inp.dataset.seal,inp.value)));
-}
-async function phSealSave(no,val){
-  const g=phGroup(); if(!g) return;
-  val=String(val||"").trim();
-  const old=mblFirst(g,"seals")||{};
-  if((old[no]||"")===val) return;
-  const s=Object.assign({},old); if(val) s[no]=val; else delete s[no];
-  const seen=new Set();
-  g.items.forEach(x=>{ const tb=mblTgt(x); if(!tb) return;
-    if(Object.keys(s).length) tb.seals=Object.assign({},s); else delete tb.seals;
-    if(!seen.has(x.r.id)){ seen.add(x.r.id); log(x.r,"铅封号",`${g.mbl} · ${no?no+" ":""}${val||"清空"}`); } });
-  phRender();          // 照片名跟着变(预览 / 下载用)
-  await persist(`${g.mbl} 铅封号`);
 }
 function phSave(g,arr,what){
   const seen=new Set();
@@ -5484,7 +5454,6 @@ function phRender(){
   const ph=mblPhotos(g), ctns=mblCtnList(g), multi=ctns.length>1, ro=isViewer();
   $("#phHead").innerHTML=`${esc(g.mbl)} · 共 <b>${ph.length}</b> 张 · 这一柜 ${g.recN} 个订单都看得到`;
   const known=new Set(ctns.map(c=>c.no)), names=phNames(g);
-  if(!document.activeElement||!document.activeElement.closest||!document.activeElement.closest("#phSeal")) phSealRender(g);
   /* 分组:柜清单顺序;不在清单里的(没选柜、柜号改过)归「未分柜」。只有一个柜就不分组 */
   const groups=multi
     ? ctns.map(c=>({t:`${c.no}${c.type?" · "+c.type:""}`,items:ph.map((p,i)=>({p,i})).filter(x=>x.p.ctn===c.no)}))
@@ -8236,6 +8205,11 @@ async function exportRecordZip(id,sel){
                   data:new Uint8Array(await (await htmlToPdf(printHTML(rec,{groups:sel.groups}))).arrayBuffer())});
     }
     const atts=(rec.attachments||[]).filter(a=>a&&a.path&&sel.groups.has(a.group||"需求"));
+    /* 打包装箱照片跟发货导出一个名字:柜号 01.jpg(Cuizhu Han:订单里导出的没有柜号命名,要统一) */
+    const phAs=new Map();
+    shBatches(rec).forEach(bc=>{ const b=shGet(rec,bc.bid||""), mbl=b&&String(b.bl||"").trim(); if(!mbl) return;
+      const g={mbl,key:mbl,items:mblItemsAll(mbl)};          // 不走 shipGroups:那个受看板筛选影响
+      const ns=phNames(g); mblPhotos(g).forEach((p,i)=>{ if(p&&p.path&&ns[i]) phAs.set(p.path,ns[i]); }); });
     const used=new Set();
     for(let i=0;i<atts.length;i++){
       const a=atts[i];
@@ -8247,7 +8221,7 @@ async function exportRecordZip(id,sel){
              seg.push("物流附件",`第 ${bi<0?"?":bi+1} 批`); }
       else seg.push(attLabel(g));
       afPath(rec,a.fid||"").forEach(f=>seg.push(zipSafe(f.name)));
-      let nm=seg.map(zipSafe).join("/")+"/"+zipSafe(a.name);
+      let nm=seg.map(zipSafe).join("/")+"/"+zipSafe(phAs.get(a.path)||a.name);
       let k=1; while(used.has(nm)){ nm=nm.replace(/(\.[^.]+)?$/,(e)=>"("+(++k)+")"+(e||"")); }
       used.add(nm);
       try{
