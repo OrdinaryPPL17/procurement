@@ -3052,6 +3052,7 @@ const nmPay=(rec,role,idx)=>`${nmBase(rec)} ${payTag(rec,idx)}${NM_ROLES[role].s
 /* 从原文件名猜是哪笔款:先看 预付/尾款/进度,同类有几笔再比百分比 */
 function nmGuessPay(rec,name){
   const ps=rec.payments||[], n=String(name||"");
+  if(/全款/.test(n)){ const i=ps.findIndex((p,k)=>/全款/.test(payTag(rec,k))); if(i>=0) return i; }
   const kind=/预付/.test(n)?"预付款":/尾款|余款/.test(n)?"尾款":/进度/.test(n)?"进度款":"";
   let cand=ps.map((p,i)=>i).filter(i=>!kind||ps[i].kind===kind);
   if(!kind&&cand.length!==1) return -1;
@@ -5354,7 +5355,7 @@ function mdRender(){
   $("#mdHead").innerHTML=`${esc(g.mbl)} · ${esc(K.tip)} · 会同步到这一柜 ${g.recN} 个订单的「物流 → ${esc(folder)}」`;
   $("#mdList").innerHTML=list.length?list.map((d,i)=>`<div class="md-row">
       <span class="fx">${esc(String(d.name).split(".").pop().toUpperCase().slice(0,4))}</span>
-      <button type="button" class="md-nm" data-mdopen="${i}" title="打开">${esc(d.name)}</button>
+      <button type="button" class="md-nm" data-mdopen="${i}" title="${esc(d.name)}&#10;点击打开">${esc(d.name)}</button>
       <span class="md-meta">${fmtSize(d.size||0)} · ${esc(d.by||"")} ${d.at?fmtDT(d.at).slice(0,10):""}</span>
       ${ro?"":`<button type="button" class="ph-del" data-mddel="${i}" title="删掉（这一柜每个订单里都会拿掉）"><svg class="ix" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>`}
     </div>`).join("")
@@ -6641,6 +6642,8 @@ function payLabel(p){
   let extra=(fromNote?note.replace(PCT,""):note).replace(/[\\/:*?"<>|]+/g,"").trim();
   if(kind&&extra.indexOf(kind)>=0) extra=extra.replace(kind,"").trim();
   if(kind==="其他"&&extra) return extra;          // 运费、港杂这类不按合同百分比
+  /* 一次付清不叫预付款:100%预付款 → 100%全款(李会计 / Cuizhu Han 2026-12-02) */
+  if(+pct===100&&/^(预付款|尾款|进度款)$/.test(kind)) return "100%"+extra+"全款";
   return (pct?pct+"%":"")+extra+kind;
 }
 function payTag(rec,idx){
@@ -7531,6 +7534,19 @@ function openDrawer(id,keep){
     }
   });
 }
+/* 文字被「…」截断时悬浮显示全文(Cuizhu Han:文件名过长被截断,鼠标悬浮要能看到完整文件名)。
+   只管没自己写 title 的元素;不截断时把自动加的拿掉 */
+document.addEventListener("mouseover",e=>{
+  let el=e.target;
+  for(let k=0;el&&el.nodeType===1&&k<3;k++,el=el.parentElement){
+    if(el.title&&!el.dataset.autot) return;
+    const cs=getComputedStyle(el);
+    if(cs.textOverflow!=="ellipsis") continue;
+    if(el.scrollWidth>el.clientWidth+1){ const t=el.textContent.trim(); if(t){ el.title=t; el.dataset.autot="1"; } }
+    else if(el.dataset.autot){ el.removeAttribute("title"); delete el.dataset.autot; }
+    return;
+  }
+},{passive:true});
 function closeDrawer(){ currentId=null; secFold={}; tlFull.clear(); openAttZones.clear(); attFold.clear(); $("#drawer").classList.remove("open"); $("#drawerMask").classList.remove("open"); }
 
 function ackRowHTML(r){
