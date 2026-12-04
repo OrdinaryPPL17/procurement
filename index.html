@@ -1363,6 +1363,14 @@ body.dark .md-row .fx{background:#4A555F}
 #mSf .modal{width:min(820px,100%)}
 #mRecExp .modal{width:min(460px,100%)}
 #mNm .modal{width:min(780px,100%)}
+/* 装箱规划:网页里的大弹窗(用户:点开之后不要占满,像网页内的一个弹窗),四周露出底下的发货页 */
+#mLp{overflow:hidden;align-items:center}
+#mLp .modal{width:min(1680px,calc(100vw - 64px));height:min(1080px,calc(100vh - 64px));margin:0;display:flex;flex-direction:column;overflow:hidden}
+.lp-hd{display:flex;align-items:center;gap:12px;padding:9px 14px 9px 18px;border-bottom:1px solid var(--line);background:var(--card);flex:none}
+.lp-hd b{font-size:14px;color:var(--ink)}
+.lp-st{margin-left:auto;font-size:12px;color:var(--steel)}
+#lpFrame{flex:1;width:100%;min-height:0;border:0;display:block;background:#eceff3;border-radius:0 0 10px 10px}
+@media (max-width:760px){ #mLp .modal{width:calc(100vw - 16px);height:calc(100vh - 16px)} }
 .pay-tb .pst{white-space:nowrap;text-align:center}
 .pay-ok{background:none;border:none;padding:0;font:inherit;font-size:12px;font-weight:700;color:var(--approve);cursor:pointer;white-space:nowrap}
 .pay-ok:hover{text-decoration:underline}
@@ -2333,6 +2341,13 @@ body.dark .psub .st.报价,body.dark .psub .st.审批{background:#1E2A3C;color:#
     </div>
   </div>
 </div>
+<!-- 装箱规划(loadplan.html 嵌进来) -->
+<div class="modal-mask" id="mLp">
+  <div class="modal">
+    <div class="lp-hd"><b id="lpTitle">装箱规划</b><span class="lp-st" id="lpSt"></span><button class="btn btn-sm" data-close="mLp">关闭</button></div>
+    <iframe id="lpFrame" title="装箱规划"></iframe>
+  </div>
+</div>
 <!-- 合同与付款文件命名(上传时 / 规范命名) -->
 <div class="modal-mask" id="mNm">
   <div class="modal">
@@ -2807,9 +2822,10 @@ function normRec(r){
     if(b.ctns!==undefined&&!Array.isArray(b.ctns)) delete b.ctns;
     if(Array.isArray(b.ctns)) b.ctns=b.ctns.filter(c=>c&&typeof c==="object"&&c.no);
     if(b.photos!==undefined&&!Array.isArray(b.photos)) delete b.photos;
-    delete b.seals;      // 铅封号已去掉(Cuizhu Han 2026-12-02:只要柜号就够了)
+    delete b.seals;
+    if(b.loadPlan!==undefined&&!lpBoxes(b.loadPlan).length) delete b.loadPlan;      // 铅封号已去掉(Cuizhu Han 2026-12-02:只要柜号就够了)
     if(b.mblDocs!==undefined&&!Array.isArray(b.mblDocs)) delete b.mblDocs;
-    if(Array.isArray(b.mblDocs)){ b.mblDocs=b.mblDocs.filter(p=>p&&typeof p==="object"&&p.path&&(p.kind==="cd"||p.kind==="cc")); if(!b.mblDocs.length) delete b.mblDocs; }
+    if(Array.isArray(b.mblDocs)){ b.mblDocs=b.mblDocs.filter(p=>p&&typeof p==="object"&&p.path&&MBL_DOC_KIND[p.kind]); if(!b.mblDocs.length) delete b.mblDocs; }
     if(Array.isArray(b.photos)){ b.photos=b.photos.filter(p=>p&&typeof p==="object"&&p.path); if(!b.photos.length) delete b.photos; }
   });
   slipMigrate(r);
@@ -4715,6 +4731,7 @@ function mblBodyHTML(g){
       <!-- 第二行:单证。左边生成,右边附件;附件直接显示有没有 -->
       ${g.mbl?`<div class="mbl-docs">
         <div class="mbl-docs-g"><span class="mbl-docs-l">生成</span>
+          ${lpBtnHTML(g)}
           <button class="btn btn-sm" data-customs="${esc(g.mbl)}" title="出口报关：销售合同 / 发票 / 装箱单 / 报关单">报关资料<span class="doc-sub">出口</span></button>
           <button class="btn btn-sm" data-cipl="${esc(g.mbl)}" title="进口清关：Commercial Invoice + Packing List">清关文件<span class="doc-sub">进口</span></button>
           <button class="btn btn-sm" data-invpr="${esc(g.mbl)}" title="把这一柜各订单「合同与付款 → 发票」里的增值税发票拼成两张一页的 A4，打开预览打印">发票<span class="doc-sub">打印</span></button>
@@ -5218,9 +5235,10 @@ async function removeBl(mbl){
    (同一个 path,带 share:{mbl,bid}),按用途放进物流下的文件夹。引用是派生数据:
    mblSyncAll() 按批次上的清单对账 —— 缺的补、多的删,在 render() 和 persist() 里都跑,幂等。
    所以后加进柜的订单自动补上,移出的自动拿掉,同事那边合并丢了也会被补回来。 */
-const MBL_FIELDS=["blDoc","ctns","soc","ciplNo","photos","mblDocs","csNo"];   // csNo:后加进柜的订单自动带上,移出时清掉
+const MBL_FIELDS=["blDoc","ctns","soc","ciplNo","photos","mblDocs","csNo","loadPlan"];   // loadPlan:装箱规划方案(loadplan.html 编辑)   // csNo:后加进柜的订单自动带上,移出时清掉
 const MBL_ROLE={pack:{re:/打包装箱/,def:"1. 打包装箱"},exp:{re:/出口报关|报关单/,def:"2. 出口报关"},imp:{re:/进口清关|清关文件/,def:"3. 进口清关"}};
-const MBL_DOC_KIND={cd:{name:"报关单",role:"exp",dir:"cd",tip:"出口报关单（报关行回的定稿）"},cc:{name:"清关文件",role:"imp",dir:"cc",tip:"进口清关文件定稿：CI、PL、7501 等"}};
+const MBL_DOC_KIND={cd:{name:"报关单",role:"exp",dir:"cd",tip:"出口报关单（报关行回的定稿）"},cc:{name:"清关文件",role:"imp",dir:"cc",tip:"进口清关文件定稿：CI、PL、7501 等"},
+  lp:{name:"装箱指导",role:"pack",dir:"lp",tip:"装箱规划导出的装箱指导 PDF（每柜留最新一份）"}};
 /* 一个批次从这个柜挪走(移出 / 换 MBL#)时,整柜的东西不能带走,不然会被当成新柜的 */
 function mblClearFields(b){
   if(!b) return;
@@ -5331,6 +5349,108 @@ async function mblDeleteShared(a){
   if(await persist(`${mbl} 删除 ${a.name}`)) toast("已删除","ok");
 }
 
+/* ── 装箱规划 ──
+   用户:把单独做的「集装箱装箱规划 3D」并进系统 —— 发货卡片每柜一个按钮;货物按这一柜的货物明细带入,
+   长宽高 / 能不能叠第一次手填后记在 settings.pack(按货物英文名),下次同样的货自动带出;方案存进这一柜(loadPlan,整柜同步)。
+   工具本身是仓库里单独的 loadplan.html,嵌在 #mLp 的 iframe 里,通过 window.lpBridge 读写(同源) */
+const LP_CT={"20GP":[5898,2352,2393,28200],"40GP":[12032,2352,2393,26700],"40HQ":[12032,2352,2698,26500],"45HQ":[13556,2352,2698,25600]};
+const lpKey=s=>String(s||"").trim().toUpperCase().replace(/\s+/g," ");
+let lpMbl="", lpPending=null, lpTimer=null, lpLogged=false, lpBase="";
+/* 方案可能是单柜(老格式 {lines,units})或多柜 {v:2,boxes:[…]} */
+function lpBoxes(p){
+  const ok=b=>b&&typeof b==="object"&&Array.isArray(b.lines)&&Array.isArray(b.units);
+  if(p&&p.v===2&&Array.isArray(p.boxes)) return p.boxes.filter(ok);
+  return ok(p)?[p]:[];
+}
+function lpBtnHTML(g){
+  const p=mblFirst(g,"loadPlan"), bs=lpBoxes(p), us=[].concat(...bs.map(b=>b.units)), n=us.length, k=us.filter(u=>u&&u.pos).length;
+  if(!p&&isViewer()) return `<span class="btn btn-sm doc-miss is-ro">装箱规划<span class="doc-sub">未做</span></span>`;
+  return `<button class="btn btn-sm" data-lp="${esc(g.mbl)}" title="3D 装箱规划：按这一柜的货物明细带入货物，排好后导出装箱指导 PDF">装箱规划<span class="doc-sub">${p?`<b class="ph-n">${k}</b>/${n} 件${bs.length>1?` · ${bs.length} 柜`:""}`:"3D"}</span></button>`;
+}
+/* 这一柜的货物明细 → 装箱清单的行。件数 = 件数(包装数),没填用数量;单件重 = 毛重 ÷ 件数;
+   尺寸先查记过的,没有就按体积估成正方体(标出来让人改) */
+function lpCargo(mbl){
+  const mem=(state.settings&&state.settings.pack)||{}, out=[];
+  mblItemsAll(mbl).forEach(x=>cargoOf(x.b).forEach(l=>{
+    const m=goodsFind(l.desc), cn=String(cgEff(l,"cn",m).v||"").trim(), en=String(l.desc||"").trim();
+    const key=lpKey(en||cn); if(!key) return;
+    const qty=Math.max(1,Math.round(cnum(l.pkgs)||cnum(l.pcs)||1));
+    const gw=cnum(l.gw), mm=mem[key];
+    const kg=gw?Math.round(gw/qty*10)/10:(mm&&mm.kg)||0;
+    let L=1000,W=1000,H=1000,est=null,note=poShortNo(x.r);
+    if(mm){ L=mm.L; W=mm.W; H=mm.H; }
+    else{ const cbm=cnum(l.cbm);
+      if(cbm>0){ const sd=Math.max(100,Math.round(Math.cbrt(cbm/qty)*1000/10)*10); L=W=H=sd; note+=" · 尺寸按体积估算，请改"; }
+      else note+=" · 尺寸未知，请填";
+      est=[L,W,H]; }
+    out.push({src:x.r.id+"|"+key,name:cn||en,L,W,H,kg,qty,stack:mm?mm.stack!==false:true,floor:mm?!!mm.floor:false,rot:mm?mm.rot!==false:true,note,est});
+  }));
+  return out;
+}
+function lpBuild(mbl){
+  const items=mblItemsAll(mbl), c=items.length?lgCtx(items[0].r,items[0].bid):{titles:""};
+  const ct=(mblCtnList({items})[0]||{}).type||"", t=LP_CT[String(ct).replace(/[^0-9A-Z]/gi,"").toUpperCase()]?String(ct).replace(/[^0-9A-Z]/gi,"").toUpperCase():"20GP", d=LP_CT[t];
+  const lines=lpCargo(mbl).map((s,i)=>Object.assign({id:"l"+(i+1),color:i},s)), units=[];
+  lines.forEach(l=>{ for(let k=0;k<l.qty;k++) units.push({id:"u"+(units.length+1),line:l.id,rot:false,pos:null}); });
+  return {name:[c.titles,mbl].filter(Boolean).join(" · "),ctype:t,C:{L:d[0],W:d[1],H:d[2],pay:d[3]},gap:50,support:0.75,strategy:"compact",avoid:true,preferStack:true,lines,units,zones:[]};
+}
+/* 尺寸记下来:手改过(跟估算的不一样)的才记 */
+function lpRemember(p){
+  if(!state.settings) state.settings={};
+  const mem=state.settings.pack||(state.settings.pack={});
+  lpBoxes(p).forEach(b=>(b.lines||[]).forEach(l=>{ if(!l||!l.src) return;
+    if(l.est&&l.L===l.est[0]&&l.W===l.est[1]&&l.H===l.est[2]) return;
+    const key=String(l.src).split("|").slice(1).join("|"); if(!key) return;
+    mem[key]={L:l.L,W:l.W,H:l.H,kg:l.kg,stack:!!l.stack,floor:!!l.floor,rot:l.rot!==false}; }));
+}
+function lpStatus(t){ const el=$("#lpSt"); if(el) el.textContent=t; }
+async function lpFlush(){
+  clearTimeout(lpTimer); lpTimer=null;
+  const p=lpPending, mbl=lpMbl; if(!p||!mbl) return true;
+  lpPending=null;
+  const items=mblItemsAll(mbl);
+  items.forEach(x=>{ const tb=mblTgt(x); if(tb) tb.loadPlan=JSON.parse(JSON.stringify(p)); });
+  lpRemember(p);
+  if(!lpLogged){ lpLogged=true; const us=[].concat(...lpBoxes(p).map(b=>b.units)), nb=lpBoxes(p).length;
+    [...new Set(items.map(x=>x.r))].forEach(r=>log(r,"装箱规划",`${mbl} · ${us.filter(u=>u.pos).length}/${us.length} 件已排${nb>1?` · ${nb} 柜`:""}`)); }
+  lpStatus("保存中…");
+  const ok=await persist(`${mbl} 装箱规划`);
+  if(!lpPending) lpStatus(ok?"已保存":"保存失败，稍后会重试");
+  return ok;
+}
+window.lpBridge={
+  load(){ const p=mblFirst({items:mblItemsAll(lpMbl)},"loadPlan"), out=p?JSON.parse(JSON.stringify(p)):lpBuild(lpMbl); lpBase=JSON.stringify(out); return out; },
+  cargo(){ return lpCargo(lpMbl); },
+  save(p){ if(isViewer()) return;
+    if(!lpPending&&JSON.stringify(p)===lpBase) return;      // 只是打开看看:不存(工具启动时会调一次 save)
+    lpBase=""; lpPending=p; lpStatus("有改动，自动保存中…"); clearTimeout(lpTimer); lpTimer=setTimeout(lpFlush,1500); },
+  async saveGuide(blob,name,box){
+    if(isViewer()||!ghReady()) return false;
+    const mbl=lpMbl, path=`uploads/${new Date().getFullYear()}/MBL_${mbl.replace(/[^\w\-]+/g,"_")}/lp/${Date.now()}_${upPath(name)}`;
+    const res=await ghPut(path,await blobToB64(blob),`${cfg.name}: 装箱指导 ${mbl}`);
+    const items=mblItemsAll(mbl), cur=(mblFirst({items},"mblDocs")||[]).map(d=>Object.assign({},d));
+    box=box||"c1";                                         // 每个柜各留最新一份
+    const same=d=>d.kind==="lp"&&(d.box||"c1")===box;
+    const old=cur.filter(same), keep=cur.filter(d=>!same(d));
+    keep.push({kind:"lp",box,name:upName(name),path,sha:res.content.sha,size:blob.size,type:"file",by:cfg.name,at:now()});
+    items.forEach(x=>{ x.b.mblDocs=keep.map(d=>Object.assign({},d)); });
+    [...new Set(items.map(x=>x.r))].forEach(r=>log(r,"装箱指导",`${mbl} · ${upName(name)}`));
+    mblSyncAll();
+    const ok=await persist(`${mbl} 装箱指导`);
+    if(ok) for(const d of old){ if(d.path!==path&&!pathInUse(d.path)){ try{ await ghDelete(d.path,d.sha,`${cfg.name}: 替换装箱指导 ${mbl}`); }catch(e){} } }
+    return ok;
+  }
+};
+function openLoadPlan(mbl){
+  lpMbl=mbl; lpPending=null; lpLogged=false;
+  $("#lpTitle").textContent=`装箱规划 · ${mbl}`;
+  lpStatus(isViewer()?"只读账号：可以看，改了不会保存":"自动保存到这一柜");
+  $("#lpFrame").src="loadplan.html?v="+Date.now();
+  openModal("mLp");
+  const m=$("#mLp"), ob=new MutationObserver(async()=>{ if(m.classList.contains("open")) return;
+    ob.disconnect(); await lpFlush(); $("#lpFrame").src="about:blank"; render(); });
+  ob.observe(m,{attributes:true,attributeFilter:["class"]});
+}
 /* ---- 报关单 / 清关文件(定稿,可多个) ---- */
 let docMbl="", docKind="";
 const mblDocs=(g,kind)=>{ const d=mblFirst(g,"mblDocs"); return (Array.isArray(d)?d:[]).filter(x=>x&&x.path&&x.kind===kind); };
@@ -6017,6 +6137,8 @@ function bindShip(){
     if(add) add.addEventListener("click",e=>{ e.stopPropagation(); openMblPick(add.dataset.addto); });
     const cus=sec.querySelector("[data-customs]");
     if(cus) cus.addEventListener("click",e=>{ e.stopPropagation(); openCustoms(cus.dataset.customs); });
+    const lpb=sec.querySelector("[data-lp]");
+    if(lpb) lpb.addEventListener("click",e=>{ e.stopPropagation(); openLoadPlan(lpb.dataset.lp); });
     const zp=sec.querySelector("[data-mblzip]");
     if(zp) zp.addEventListener("click",e=>{ e.stopPropagation();
       if(sec._snap&&mblSnap(sec)!==sec._snap) return toast("这一柜有改动还在保存，稍等一下再导出","err");
