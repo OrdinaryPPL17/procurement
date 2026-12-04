@@ -1390,6 +1390,52 @@ body.dark .md-row .fx{background:#4A555F}
 .nm-ext{font-family:var(--mono);font-size:12px;color:var(--steel);flex:none;width:40px}
 .nm-nop{flex:0 0 240px;font-size:12px;color:var(--steel)}
 .nm-row.off .nm-ctl input{color:var(--steel)}
+/* 数据体检:看板顶部提示条 + 弹窗 */
+.qc-wrap{max-width:1600px;margin:0 auto;width:100%;padding:12px 20px 0;flex-shrink:0}
+.qc-wrap[hidden]{display:none}
+.qc-bar{display:flex;align-items:center;gap:10px;width:100%;min-width:0;text-align:left;background:var(--safety-soft);border:1px solid var(--line);border-left:3px solid var(--safety);border-radius:6px;padding:7px 12px;font:inherit;font-size:13px;line-height:18px;color:var(--ink);cursor:pointer}
+.qc-bar:hover{border-color:var(--safety)}
+.qc-bar .ix{width:14px;height:14px;color:var(--safety);flex:none}
+.qc-bar b{font-weight:600;flex:none}
+.qc-bar-sum{color:var(--ink-soft);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.qc-bar-go{color:var(--safety);font-weight:600;font-size:12px;flex:none}
+#mQc .modal{width:min(780px,100%)}
+.qc-head{font-size:12.5px;color:var(--ink-soft);line-height:1.55;margin-bottom:12px}
+.qc-grp+.qc-grp{margin-top:16px}
+.qc-gh{display:flex;align-items:center;gap:8px;margin-bottom:6px;min-height:26px}
+.qc-gt{font-size:13px;font-weight:700}
+.qc-gn{font-family:var(--mono);font-size:12px;color:var(--steel)}
+.qc-gh .ln{flex:1}
+.qc-row{display:flex;align-items:center;gap:12px;padding:9px 12px}
+.qc-row+.qc-row{border-top:1px solid var(--line-soft)}
+.qc-main{flex:1;min-width:0}
+.qc-l1{display:flex;align-items:baseline;gap:8px;min-width:0;font-size:13px;line-height:18px}
+.qc-po{font-family:var(--mono);font-size:12.5px;font-weight:600;flex:none}
+.qc-ti{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.qc-sp{color:var(--steel);font-size:12px;white-space:nowrap;flex:none}
+.qc-st{font-size:11px;font-weight:600;color:var(--ink-soft);background:var(--line-soft);border-radius:4px;padding:0 6px;line-height:16px;flex:none;margin-left:auto}
+.qc-l2{font-size:12px;color:var(--reject);line-height:16px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qc-row.ok .qc-l2{color:var(--steel);text-decoration:line-through}
+.qc-act{display:flex;gap:6px;flex:none}
+.qc-empty{padding:28px 0;text-align:center;color:var(--approve);font-weight:600;font-size:13px}
+.qc-oktog{display:block;margin:16px 0 4px;background:none;border:none;padding:0;font:inherit;font-size:12px;color:var(--steel);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.qc-oktog:hover{color:var(--ink)}
+.qc-hl{outline:2px solid var(--safety);outline-offset:1px;transition:outline-color .3s}
+/* 补齐供应商简称 */
+#mShort .modal{width:min(680px,100%)}
+.sh-opt{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft);margin-bottom:8px}
+.sh-opt input{width:14px;height:14px;margin:0;accent-color:var(--safety)}
+.sh-row{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:12px;align-items:center;padding:8px 12px}
+.sh-row+.sh-row{border-top:1px solid var(--line-soft)}
+.sh-full{font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-use{font-size:12px;color:var(--steel);line-height:16px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-row input{width:100%;font-size:12.5px;padding:5px 8px}
+.sh-none{padding:24px 0;text-align:center;color:var(--steel);font-size:13px}
+@media (max-width:640px){
+  .qc-row{flex-wrap:wrap}
+  .qc-act{width:100%;justify-content:flex-end}
+  .sh-row{grid-template-columns:1fr}
+}
 .xp-quick{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--steel);margin-bottom:8px}
 .xp-quick .lnk{background:none;border:none;color:var(--ink);font:inherit;font-weight:600;text-decoration:none;cursor:pointer;padding:2px 6px;border-radius:4px}
 .xp-quick .lnk:hover{background:var(--line-soft)}
@@ -1719,6 +1765,7 @@ body.dark .psub .st.报价,body.dark .psub .st.审批{background:#1E2A3C;color:#
   <span class="count-note" id="countNote"></span>
 </div>
 
+<div class="qc-wrap" id="qcWrap" hidden><button class="qc-bar" id="qcBar" type="button"><svg class="ix" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2L14.6 13.6H1.4Z" stroke-linejoin="round"/><path d="M8 6.6v3.2M8 11.7v.1"/></svg><b id="qcBarN"></b><span class="qc-bar-sum" id="qcBarSum"></span><span class="qc-bar-go">查看 ›</span></button></div>
 <main class="board" id="board"></main>
 <main class="cal-wrap" id="calView" style="display:none">
   <div class="cal-bar">
@@ -2377,6 +2424,7 @@ body.dark .psub .st.报价,body.dark .psub .st.审批{background:#1E2A3C;color:#
     <div class="md-bd">
       <div style="display:flex;gap:8px;margin-bottom:12px">
         <input id="supSearch" type="search" placeholder="搜索名称 / 英文名 / 电话…">
+        <button class="btn" id="supShortBtn" style="flex-shrink:0" hidden>补齐简称</button>
         <button class="btn btn-primary" id="supAddBtn" style="flex-shrink:0">＋ 新增</button>
       </div>
       <div id="supList"></div>
@@ -2417,6 +2465,32 @@ body.dark .psub .st.报价,body.dark .psub .st.审批{background:#1E2A3C;color:#
       <button class="btn" id="spDelete" style="margin-right:auto;color:var(--reject);border-color:var(--reject)">删除</button>
       <button class="btn" data-close="mSupEdit">取消</button>
       <button class="btn btn-ink" id="spSave" title="Ctrl+Enter">保存</button>
+    </div>
+  </div>
+</div>
+<!-- 数据体检 -->
+<div class="modal-mask" id="mQc">
+  <div class="modal">
+    <div class="md-hd"><h2>数据体检 <span id="qcCount" style="font-weight:400;font-size:12px;color:var(--steel);letter-spacing:0"></span></h2><button class="btn btn-sm" data-close="mQc"><svg class="ix" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div>
+    <div class="md-bd">
+      <div class="qc-head">只查「下单 / 物流 / 完结」的订单。点「去改」直接打开要改的那一栏，改完自动回到这里；确实没错的点「没问题」，以后不再提示（那一栏的值变了会重新检查）。</div>
+      <div id="qcBody"></div>
+    </div>
+    <div class="md-ft"><button class="btn" data-close="mQc">关闭</button></div>
+  </div>
+</div>
+<!-- 补齐供应商简称 -->
+<div class="modal-mask" id="mShort">
+  <div class="modal">
+    <div class="md-hd"><h2>补齐供应商简称 <span id="shortCount" style="font-weight:400;font-size:12px;color:var(--steel);letter-spacing:0"></span></h2><button class="btn btn-sm" data-close="mShort"><svg class="ix" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div>
+    <div class="md-bd">
+      <div class="nm-head">简称用在合同、请款单、对账单、发票、报价单的文件名里，没填时取全称前 4 个字。下面已按全称预填建议（去掉地名和「有限公司」），可以直接改；清空的这次不保存。</div>
+      <label class="sh-opt"><input type="checkbox" id="shortAll">也列出没下过单的供应商</label>
+      <div class="nm-list" id="shortList"></div>
+    </div>
+    <div class="md-ft">
+      <button class="btn" data-close="mShort">取消</button>
+      <button class="btn btn-primary" id="shortGo">保存</button>
     </div>
   </div>
 </div>
@@ -4156,6 +4230,7 @@ async function bulkDelete(){
 }
 function render(){
   mblSyncAll();   // 整柜附件 → 订单附件的引用,幂等,见 mblSyncAll
+  qcBarRender();
   const showCancel=$("#fDone").checked;
   const cols=showCancel?ALL_STATUS:STAGES;
   const board=$("#board");
@@ -9300,6 +9375,7 @@ function renderSuppliers(){
   const q=($("#supSearch").value||"").trim().toLowerCase();
   const list=supAll().filter(sp=>!q||[sp.name,sp.nameEn,sp.tel,sp.addr,sp.tax,(sp.products||[]).map(x=>x.name+" "+(x.spec||"")).join(" ")].some(v=>(v||"").toLowerCase().includes(q)));
   const box=$("#supList");
+  { const n=shortTodo(true).length, b=$("#supShortBtn"); if(b){ b.hidden=!n; b.textContent=`补齐简称 ${n}`; } }
   const cnt=$("#supCount"); if(cnt) cnt.textContent=`共 ${state.suppliers.length} 家${list.length!==state.suppliers.length?` · 匹配 ${list.length}`:""}`;
   if(!list.length){ box.innerHTML=`<div class="sup-empty">${state.suppliers.length?"没有匹配的供应商":"还没有供应商,点右上角 ＋ 新增"}</div>`; return; }
   box.innerHTML=list.map(sp=>`<div class="sup-item ${openSups.has(sp.id)||q?"open":""}" data-supid="${esc(sp.id)}">
@@ -9938,6 +10014,229 @@ $$("#mRecExp [data-xpq]").forEach(b=>b.addEventListener("click",()=>{
 }));
 function openSupList(){ $("#supSearch").value=""; openSups.clear(); renderSuppliers(); openModal("mSupList"); }
 $("#supAddBtn").addEventListener("click",()=>openSupEdit(null));
+/* ================= 数据体检 =================
+   规则来自 2026-12-04 导出「系统订单信息」时整理的「待核对」表。只查 下单 / 物流 / 完结,已取消不查。
+   提单号一栏在柜子还没订好时常写占位名(「1210 警示柱+玻璃隔断」),这是正常用法,只在「完结」后还没换成 MBL# 时才提示。
+   「没问题」记在 rec.qcOk(数组,键 = 规则|批次|当时的值):那一栏的值变了,键对不上,会重新冒出来。
+   供应商没填简称:只提示订单里用到的,「没问题」记在 sp.shortOk。 */
+const QC_ST=["下单","物流","完结"];
+const QC_GROUPS=[["dest","目的地没填"],["po","没有 PO 号"],["signed","签订日期"],["amt","合同金额"],
+  ["bl","提单号"],["date","船期日期"],["pol","启运港拼写"],["short","供应商没填简称"]];
+const QC_NAME=Object.fromEntries(QC_GROUPS);
+const qcIsMbl=v=>!!v&&(!/[一-鿿]/.test(v)||/^空运报关/.test(v));
+const qcPolBad=v=>/^\s*INGDAO/i.test(v||"")||/QINDAO/i.test(v||"");
+const qcPolFix=v=>String(v||"").replace(/^(\s*)INGDAO/i,"$1QINGDAO").replace(/QINDAO/gi,"QINGDAO");
+/* 供应商名 → 用了几单(下单 / 物流 / 完结) */
+function qcSupUse(){
+  const m=new Map();
+  state.records.forEach(r=>{ if(!QC_ST.includes(r.status)) return; const n=orderInfo(r).supplier; if(n) m.set(n,(m.get(n)||0)+1); });
+  return m;
+}
+function qcIssues(withOk){
+  const out=[], today=todayLocal(), days=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+  state.records.forEach(r=>{
+    if(!QC_ST.includes(r.status)) return;
+    const ok=new Set(Array.isArray(r.qcOk)?r.qcOk:[]);
+    const add=(g,bid,sig,text,f)=>{ const key=`${g}|${bid}|${sig}`, on=ok.has(key); if(on&&!withOk) return; out.push({g,key,id:r.id,bid,text,f,ok:on}); };
+    if(!String(r.dest||"").trim()) add("dest","","","目的地没填","oDest");
+    if(!String(r.po||"").trim()) add("po","","","没有 PO 号","oPo");
+    const sd=isDateStr(r.signed)?r.signed:"";
+    if(!sd) add("signed","",r.signed||"",r.signed?`签订日期格式不对：${r.signed}`:"签订日期没填","oSigned");
+    else if(sd>today) add("signed","",sd,`签订日期 ${sd} 在今天之后`,"oSigned");
+    const a=recAmount(r);
+    if(!a||!a.val) add("amt","",a?String(a.val):"","合同金额为 0 或没填","oPrice");
+    const bs=shBatches(r), multi=bs.length>1, tag=i=>multi?`第 ${i+1} 批 · `:"";
+    if(r.status==="完结"&&!bs.some(b=>qcIsMbl(String(b.bl||"").trim()))){
+      const i=Math.max(0,bs.findIndex(b=>String(b.bl||"").trim())), b=bs[i], v=String(b.bl||"").trim();
+      add("bl",b.bid||"",v,v?`${tag(i)}已完结，提单号一栏还是「${v}」`:"已完结但没有提单号","shBl");
+    }
+    bs.forEach((b,i)=>{
+      const bid=b.bid||"", e1=isDateStr(b.etd)?b.etd:"", e2=isDateStr(b.eta)?b.eta:"";
+      if(e1&&e2&&e2<e1) add("date",bid,e1+">"+e2,`${tag(i)}ETA ${e2} 早于 ETD ${e1}`,"shEta");
+      else if(e1&&e2&&days(e1,e2)>90) add("date",bid,e1+">"+e2,`${tag(i)}ETD ${e1} → ETA ${e2}，相隔 ${days(e1,e2)} 天`,"shEta");
+      if(sd&&e1&&e1<sd) add("date",bid,sd+">"+e1,`${tag(i)}ETD ${e1} 早于签订日期 ${sd}`,"shEtd");
+      if(qcPolBad(b.origin)) add("pol",bid,String(b.origin),`${tag(i)}${b.origin} → ${qcPolFix(b.origin)}`,"shOrigin");
+    });
+  });
+  const use=qcSupUse();
+  (state.suppliers||[]).forEach(sp=>{
+    if(String(sp.short||"").trim()||!use.has(sp.name)) return;
+    if(sp.shortOk&&!withOk) return;
+    out.push({g:"short",key:"short",sp:sp.id,n:use.get(sp.name),text:`${use.get(sp.name)} 单在用 · 文件名现在用「${supShort(sp)}」`,ok:!!sp.shortOk});
+  });
+  const ord=Object.fromEntries(QC_GROUPS.map(([g],i)=>[g,i]));
+  const po=x=>{ if(x.sp){ const sp=state.suppliers.find(s=>s.id===x.sp); return sp?sp.name:""; } const r=getRec(x.id); return r?(r.po||r.job||r.id):""; };
+  return out.sort((a,b)=>(ord[a.g]-ord[b.g])||po(a).localeCompare(po(b),"zh"));
+}
+function qcBarRender(){
+  const w=$("#qcWrap"); if(!w) return;
+  const list=(viewMode==="board"&&state.loaded&&authUser()&&!isViewer())?qcIssues():[];
+  w.hidden=!list.length;
+  if(list.length){
+    const c={}; list.forEach(x=>c[x.g]=(c[x.g]||0)+1);
+    $("#qcBarN").textContent=`${list.length} 处数据待核对`;
+    $("#qcBarSum").textContent=QC_GROUPS.filter(([g])=>c[g]).map(([g,t])=>`${t} ${c[g]}`).join("　·　");
+  }
+  if($("#mQc").classList.contains("open")) qcRender();
+}
+let qcShowOk=false, qcBack=false, qcList=[];
+function openQc(){ qcShowOk=false; qcRender(); openModal("mQc"); }
+function qcRender(){
+  qcList=qcIssues(true);
+  const act=qcList.filter(x=>!x.ok), done=qcList.filter(x=>x.ok);
+  $("#qcCount").textContent=act.length?`${act.length} 处待核对`:"";
+  const row=x=>{
+    const i=qcList.indexOf(x);
+    const btns=x.ok?`<button class="btn btn-sm" data-qcundo="${i}">撤销</button>`
+      :`<button class="btn btn-sm" data-qcgo="${i}">${x.g==="short"?"去填":"去改"}</button><button class="btn btn-sm" data-qcok="${i}">没问题</button>`;
+    let l1;
+    if(x.g==="short"){ const sp=state.suppliers.find(s=>s.id===x.sp)||{}; l1=`<span class="qc-ti">${esc(sp.name||"")}</span>`; }
+    else{ const r=getRec(x.id)||{}, sup=orderInfo(r).supplier, sp=sup?(state.suppliers.find(s=>s.name===sup)||{name:sup}):null;
+      l1=`<span class="qc-po">${esc(r.po||r.job||r.id||"")}</span><span class="qc-ti">${esc(r.title||"")}</span>${sp?`<span class="qc-sp">${esc(supShort(sp))}</span>`:""}<span class="qc-st">${esc(r.status||"")}</span>`; }
+    return `<div class="qc-row${x.ok?" ok":""}"><div class="qc-main"><div class="qc-l1">${l1}</div><div class="qc-l2" title="${esc(x.text)}">${esc(x.text)}</div></div><div class="qc-act">${btns}</div></div>`;
+  };
+  const groups=(xs,live)=>QC_GROUPS.map(([g,t])=>{
+    const ys=xs.filter(x=>x.g===g); if(!ys.length) return "";
+    const extra=!live?"":g==="short"?`<button class="btn btn-sm" data-qcshort>一次填完</button>`:g==="pol"?`<button class="btn btn-sm" data-qcpol>全部改成 QINGDAO</button>`:"";
+    return `<section class="qc-grp"><div class="qc-gh"><span class="qc-gt">${t}</span><span class="qc-gn">${ys.length}</span><span class="ln"></span>${extra}</div><div class="nm-list">${ys.map(row).join("")}</div></section>`;
+  }).join("");
+  $("#qcBody").innerHTML=(act.length?groups(act,true):`<div class="qc-empty">✓ 没有发现要核对的数据</div>`)
+    +(done.length?`<button class="qc-oktog" data-qctog>${qcShowOk?"收起":"查看"}已标记「没问题」的 ${done.length} 处</button>${qcShowOk?groups(done,false):""}`:"");
+  const B=$("#qcBody");
+  B.querySelectorAll("[data-qcgo]").forEach(b=>b.onclick=()=>qcGo(qcList[+b.dataset.qcgo]));
+  B.querySelectorAll("[data-qcok]").forEach(b=>b.onclick=()=>qcMarkOk(qcList[+b.dataset.qcok],true));
+  B.querySelectorAll("[data-qcundo]").forEach(b=>b.onclick=()=>qcMarkOk(qcList[+b.dataset.qcundo],false));
+  B.querySelectorAll("[data-qcshort]").forEach(b=>b.onclick=()=>{ if(isViewer()) return denyRO(); closeModal("mQc"); qcBack=true; openShortFill(); });
+  B.querySelectorAll("[data-qcpol]").forEach(b=>b.onclick=qcPolFixAll);
+  B.querySelectorAll("[data-qctog]").forEach(b=>b.onclick=()=>{ qcShowOk=!qcShowOk; qcRender(); });
+}
+function qcGo(x){
+  if(!x) return;
+  if(isViewer()) return denyRO();
+  closeModal("mQc"); qcBack=true;
+  if(x.g==="short"){ openSupEdit(x.sp); x={f:"spShort"}; }
+  else if(x.f[0]==="o") openEditOrder(x.id);
+  else openEditShip(x.id,x.bid);
+  setTimeout(()=>{ const el=$("#"+x.f); if(!el) return; el.focus(); el.classList.add("qc-hl"); setTimeout(()=>el.classList.remove("qc-hl"),1800); },90);
+}
+async function qcMarkOk(x,on){
+  if(!x) return;
+  if(isViewer()) return denyRO();
+  if(x.g==="short"){
+    const sp=state.suppliers.find(s=>s.id===x.sp); if(!sp) return;
+    if(on) sp.shortOk=true; else delete sp.shortOk;
+    sp.updatedAt=now(); sp.updatedBy=cfg.name;
+    render();
+    if(await persist(`供应商 ${sp.name} 简称${on?"标记没问题":"撤销没问题"}`)) toast(on?"已标记，不再提示":"已撤销","ok");
+    return;
+  }
+  const r=getRec(x.id); if(!r) return;
+  const set=new Set(Array.isArray(r.qcOk)?r.qcOk:[]);
+  on?set.add(x.key):set.delete(x.key);
+  if(set.size) r.qcOk=[...set]; else delete r.qcOk;
+  log(r,on?"数据体检：标记没问题":"数据体检：撤销没问题",`${QC_NAME[x.g]}：${x.text}`);
+  render();
+  if(await persist(`${r.id} 数据体检${on?"标记没问题":"撤销没问题"}`)) toast(on?"已标记，不再提示":"已撤销","ok");
+}
+async function qcPolFixAll(){
+  if(isViewer()) return denyRO();
+  const xs=qcIssues().filter(x=>x.g==="pol"); if(!xs.length) return;
+  if(!confirm(`把这 ${xs.length} 处启运港改成 QINGDAO 的正确拼写？`)) return;
+  const ids=new Set(); let n=0;
+  xs.forEach(x=>{
+    const r=getRec(x.id), b=r&&shGet(r,x.bid); if(!b) return;
+    const o=String(b.origin||""), v=qcPolFix(o); if(v===o) return;
+    b.origin=v; n++; ids.add(r.id);
+    const bs=shBatches(r), k=bs.findIndex(y=>(y.bid||"")===x.bid);
+    log(r,"更新物流信息"+(bs.length>1?` · 第 ${k+1} 批`:""),`ORIGIN:「${o}」→「${v}」（数据体检批量改正）`);
+  });
+  render();
+  if(n&&await persist(`数据体检：改正启运港拼写 ${ids.size} 单`)) toast(`已改正 ${n} 处`,"ok");
+}
+/* 从体检跳去改:改完(保存或取消)那个弹窗一关,就回到体检列表 */
+{
+  const back=["mOrder","mShip","mSupEdit","mShort"];
+  const mo=new MutationObserver(()=>{
+    if(!qcBack||back.some(id=>$("#"+id).classList.contains("open"))) return;
+    qcBack=false;
+    setTimeout(()=>{ if(currentId) closeDrawer(); qcRender(); openModal("mQc"); },0);
+  });
+  back.forEach(id=>mo.observe($("#"+id),{attributes:true,attributeFilter:["class"]}));
+}
+$("#qcBar").addEventListener("click",openQc);
+
+/* ===== 补齐供应商简称 =====
+   建议:去掉括号、开头的「省 / 市 / 区县」和结尾的「有限公司」之类。
+   江阴市苏麦克机械有限公司 → 苏麦克机械;圣奥科技股份有限公司 → 圣奥科技。
+   「上海电气」这种不带「市」的不动,免得把字号削掉 */
+const SUP_PROV="北京|天津|上海|重庆|河北|山西|辽宁|吉林|黑龙江|江苏|浙江|安徽|福建|江西|山东|河南|湖北|湖南|广东|海南|四川|贵州|云南|陕西|甘肃|青海|台湾|内蒙古|广西|西藏|宁夏|新疆|香港|澳门";
+const SUP_PROV_RE=new RegExp(`^(?:${SUP_PROV})(?:省|市|壮族自治区|回族自治区|维吾尔自治区|自治区|特别行政区)`);
+const SUP_TAIL_RE=/(?:股份有限公司|有限责任公司|集团有限公司|有限公司|股份公司|集团公司|集团|公司)$/;
+function supShortGuess(name){
+  let v=String(name||"").trim();
+  if(!v) return "";
+  if(!/[一-鿿]/.test(v)){
+    v=v.replace(/[,.\s]*(?:co\.?\s*,?\s*)?(?:ltd|limited|inc|corp|corporation|llc|gmbh|co)\.?$/i,"").replace(/[,.\s]+$/,"");
+    return v.split(/\s+/).slice(0,2).join(" ");
+  }
+  v=v.replace(/[（(][^）)]*[）)]/g,"").replace(/\s+/g,"");
+  let body=v, m;
+  for(let k=0;k<3&&SUP_TAIL_RE.test(body);k++) body=body.replace(SUP_TAIL_RE,"");
+  const full=body;
+  let cut=false;
+  if((m=body.match(SUP_PROV_RE))&&body.length-m[0].length>=2){ body=body.slice(m[0].length); cut=true; }
+  if((m=body.match(/^[一-鿿]{2,3}?市/))&&body.length-m[0].length>=2){ body=body.slice(m[0].length); cut=true; }
+  if(cut&&(m=body.match(/^[一-鿿]{1,3}?[区县]/))&&body.length-m[0].length>=2) body=body.slice(m[0].length);
+  return body.length>=2?body:full;
+}
+/* 要补简称的供应商。all=true 连没下过单的也算(只排除点过「没问题」的) */
+function shortTodo(all){
+  const use=qcSupUse();
+  return (state.suppliers||[]).filter(sp=>!String(sp.short||"").trim()&&!sp.shortOk&&(all||use.has(sp.name)))
+    .map(sp=>({sp,n:use.get(sp.name)||0}))
+    .sort((a,b)=>(b.n-a.n)||supDisplay(a.sp).localeCompare(supDisplay(b.sp),"zh"));
+}
+let shortDraft={};
+function openShortFill(all){
+  shortDraft={};
+  const inUse=shortTodo(false).length;
+  $("#shortAll").checked=!!all||!inUse;
+  shortRender();
+  openModal("mShort");
+}
+function shortRender(){
+  $$("#shortList [data-short]").forEach(i=>{ shortDraft[i.dataset.short]=i.value; });
+  const list=shortTodo($("#shortAll").checked);
+  $("#shortCount").textContent=list.length?`${list.length} 家`:"";
+  $("#shortList").innerHTML=list.length?list.map(({sp,n})=>{
+    const v=sp.id in shortDraft?shortDraft[sp.id]:supShortGuess(sp.name);
+    return `<div class="sh-row"><div style="min-width:0"><div class="sh-full" title="${esc(sp.name)}">${esc(sp.name)}</div>
+      <div class="sh-use">${n?`${n} 单在用 · `:""}没填时文件名用「${esc(supShort({name:sp.name}))}」</div></div>
+      <input data-short="${esc(sp.id)}" value="${esc(v)}" placeholder="留空 = 这次不填" maxlength="20"></div>`;
+  }).join(""):`<div class="sh-none">${$("#shortAll").checked?"所有供应商都填了简称":"订单里用到的供应商都填了简称"}</div>`;
+  $("#shortList").style.border=list.length?"":"none";
+  $("#shortGo").disabled=!list.length;
+}
+async function saveShortFill(){
+  if(isViewer()) return denyRO();
+  const names=[];
+  $$("#shortList [data-short]").forEach(inp=>{
+    const v=inp.value.trim(); if(!v) return;
+    const sp=state.suppliers.find(s=>s.id===inp.dataset.short);
+    if(!sp||String(sp.short||"").trim()) return;
+    sp.short=v; delete sp.shortOk; sp.updatedAt=now(); sp.updatedBy=cfg.name; names.push(sp.name);
+  });
+  closeModal("mShort");
+  if(!names.length) return toast("没有要保存的简称");
+  render();
+  if($("#mSupList").classList.contains("open")) renderSuppliers();
+  refreshSupDatalist();
+  if(await persist(`补齐供应商简称 ${names.length} 家`)) toast(`已保存 ${names.length} 家供应商的简称`,"ok");
+}
+$("#shortAll").addEventListener("change",shortRender);
+$("#shortGo").addEventListener("click",saveShortFill);
+$("#supShortBtn").addEventListener("click",()=>{ if(isViewer()) return denyRO(); openShortFill(); });
+
 $("#supSearch").addEventListener("input",renderSuppliers);
 $("#spProdAdd").addEventListener("click",addDraftProd);
 ["spProdName","spProdSpec"].forEach(id=>$("#"+id).addEventListener("keydown",e=>{ if(e.key==="Enter"){e.preventDefault();addDraftProd();} }));
