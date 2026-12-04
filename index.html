@@ -5350,11 +5350,10 @@ async function mblDeleteShared(a){
 }
 
 /* ── 装箱规划 ──
-   用户:把单独做的「集装箱装箱规划 3D」并进系统 —— 发货卡片每柜一个按钮;货物按这一柜的货物明细带入,
-   长宽高 / 能不能叠第一次手填后记在 settings.pack(按货物英文名),下次同样的货自动带出;方案存进这一柜(loadPlan,整柜同步)。
+   用户:把单独做的「集装箱装箱规划 3D」并进系统 —— 发货卡片每柜一个按钮;方案存进这一柜(loadPlan,整柜同步)。
+   货物不从货物明细带入,自己在工具里添加(用户 2026-12-04:「不带入产品信息，自己手填」—— 带入的是一件件小货,实际是打托装的)。
    工具本身是仓库里单独的 loadplan.html,嵌在 #mLp 的 iframe 里,通过 window.lpBridge 读写(同源) */
 const LP_CT={"20GP":[5898,2352,2393,28200],"40GP":[12032,2352,2393,26700],"40HQ":[12032,2352,2698,26500],"45HQ":[13556,2352,2698,25600]};
-const lpKey=s=>String(s||"").trim().toUpperCase().replace(/\s+/g," ");
 let lpMbl="", lpPending=null, lpTimer=null, lpLogged=false, lpBase="";
 /* 方案可能是单柜(老格式 {lines,units})或多柜 {v:2,boxes:[…]} */
 function lpBoxes(p){
@@ -5365,43 +5364,12 @@ function lpBoxes(p){
 function lpBtnHTML(g){
   const p=mblFirst(g,"loadPlan"), bs=lpBoxes(p), us=[].concat(...bs.map(b=>b.units)), n=us.length, k=us.filter(u=>u&&u.pos).length;
   if(!p&&isViewer()) return `<span class="btn btn-sm doc-miss is-ro">装箱规划<span class="doc-sub">未做</span></span>`;
-  return `<button class="btn btn-sm" data-lp="${esc(g.mbl)}" title="3D 装箱规划：按这一柜的货物明细带入货物，排好后导出装箱指导 PDF">装箱规划<span class="doc-sub">${p?`<b class="ph-n">${k}</b>/${n} 件${bs.length>1?` · ${bs.length} 柜`:""}`:"3D"}</span></button>`;
-}
-/* 这一柜的货物明细 → 装箱清单的行。件数 = 件数(包装数),没填用数量;单件重 = 毛重 ÷ 件数;
-   尺寸先查记过的,没有就按体积估成正方体(标出来让人改) */
-function lpCargo(mbl){
-  const mem=(state.settings&&state.settings.pack)||{}, out=[];
-  mblItemsAll(mbl).forEach(x=>cargoOf(x.b).forEach(l=>{
-    const m=goodsFind(l.desc), cn=String(cgEff(l,"cn",m).v||"").trim(), en=String(l.desc||"").trim();
-    const key=lpKey(en||cn); if(!key) return;
-    const qty=Math.max(1,Math.round(cnum(l.pkgs)||cnum(l.pcs)||1));
-    const gw=cnum(l.gw), mm=mem[key];
-    const kg=gw?Math.round(gw/qty*10)/10:(mm&&mm.kg)||0;
-    let L=1000,W=1000,H=1000,est=null,note=poShortNo(x.r);
-    if(mm){ L=mm.L; W=mm.W; H=mm.H; }
-    else{ const cbm=cnum(l.cbm);
-      if(cbm>0){ const sd=Math.max(100,Math.round(Math.cbrt(cbm/qty)*1000/10)*10); L=W=H=sd; note+=" · 尺寸按体积估算，请改"; }
-      else note+=" · 尺寸未知，请填";
-      est=[L,W,H]; }
-    out.push({src:x.r.id+"|"+key,name:cn||en,L,W,H,kg,qty,stack:mm?mm.stack!==false:true,floor:mm?!!mm.floor:false,rot:mm?mm.rot!==false:true,note,est});
-  }));
-  return out;
+  return `<button class="btn btn-sm" data-lp="${esc(g.mbl)}" title="3D 装箱规划：自己添加货物，排好后导出装箱指导 PDF">装箱规划<span class="doc-sub">${p?`<b class="ph-n">${k}</b>/${n} 件${bs.length>1?` · ${bs.length} 柜`:""}`:"3D"}</span></button>`;
 }
 function lpBuild(mbl){
   const items=mblItemsAll(mbl), c=items.length?lgCtx(items[0].r,items[0].bid):{titles:""};
   const ct=(mblCtnList({items})[0]||{}).type||"", t=LP_CT[String(ct).replace(/[^0-9A-Z]/gi,"").toUpperCase()]?String(ct).replace(/[^0-9A-Z]/gi,"").toUpperCase():"20GP", d=LP_CT[t];
-  const lines=lpCargo(mbl).map((s,i)=>Object.assign({id:"l"+(i+1),color:i},s)), units=[];
-  lines.forEach(l=>{ for(let k=0;k<l.qty;k++) units.push({id:"u"+(units.length+1),line:l.id,rot:false,pos:null}); });
-  return {name:[c.titles,mbl].filter(Boolean).join(" · "),ctype:t,C:{L:d[0],W:d[1],H:d[2],pay:d[3]},gap:50,support:0.75,strategy:"compact",avoid:true,preferStack:true,lines,units,zones:[]};
-}
-/* 尺寸记下来:手改过(跟估算的不一样)的才记 */
-function lpRemember(p){
-  if(!state.settings) state.settings={};
-  const mem=state.settings.pack||(state.settings.pack={});
-  lpBoxes(p).forEach(b=>(b.lines||[]).forEach(l=>{ if(!l||!l.src) return;
-    if(l.est&&l.L===l.est[0]&&l.W===l.est[1]&&l.H===l.est[2]) return;
-    const key=String(l.src).split("|").slice(1).join("|"); if(!key) return;
-    mem[key]={L:l.L,W:l.W,H:l.H,kg:l.kg,stack:!!l.stack,floor:!!l.floor,rot:l.rot!==false}; }));
+  return {name:[c.titles,mbl].filter(Boolean).join(" · "),ctype:t,C:{L:d[0],W:d[1],H:d[2],pay:d[3]},gap:50,support:0.75,strategy:"compact",avoid:true,preferStack:true,lines:[],units:[],zones:[]};
 }
 function lpStatus(t){ const el=$("#lpSt"); if(el) el.textContent=t; }
 async function lpFlush(){
@@ -5410,7 +5378,6 @@ async function lpFlush(){
   lpPending=null;
   const items=mblItemsAll(mbl);
   items.forEach(x=>{ const tb=mblTgt(x); if(tb) tb.loadPlan=JSON.parse(JSON.stringify(p)); });
-  lpRemember(p);
   if(!lpLogged){ lpLogged=true; const us=[].concat(...lpBoxes(p).map(b=>b.units)), nb=lpBoxes(p).length;
     [...new Set(items.map(x=>x.r))].forEach(r=>log(r,"装箱规划",`${mbl} · ${us.filter(u=>u.pos).length}/${us.length} 件已排${nb>1?` · ${nb} 柜`:""}`)); }
   lpStatus("保存中…");
@@ -5420,7 +5387,6 @@ async function lpFlush(){
 }
 window.lpBridge={
   load(){ const p=mblFirst({items:mblItemsAll(lpMbl)},"loadPlan"), out=p?JSON.parse(JSON.stringify(p)):lpBuild(lpMbl); lpBase=JSON.stringify(out); return out; },
-  cargo(){ return lpCargo(lpMbl); },
   save(p){ if(isViewer()) return;
     if(!lpPending&&JSON.stringify(p)===lpBase) return;      // 只是打开看看:不存(工具启动时会调一次 save)
     lpBase=""; lpPending=p; lpStatus("有改动，自动保存中…"); clearTimeout(lpTimer); lpTimer=setTimeout(lpFlush,1500); },
