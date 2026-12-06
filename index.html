@@ -724,20 +724,36 @@ body.dark .ack-row{background:#232A32}
 .cg-ft{display:flex;align-items:center;gap:12px;margin-top:2px}
 /* ✕ 用 SVG 画,不走字体 —— 字形在 Windows 上会被 ClearType 镶红蓝边。尺寸跟随按钮字号 */
 .ix{width:.78em;height:.78em;vertical-align:-.04em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.ico{width:1.1em;height:1.1em;vertical-align:-.2em;flex:none}
+.btn .ico{width:1.15em;height:1.15em;margin:-1px 0}
+.user-menu button .ic .ico{width:15px;height:15px;vertical-align:0}
+.card .foot .att{display:inline-flex;align-items:center;gap:10px}
+.card .foot .cnt{display:inline-flex;align-items:center;gap:3px}
+.card .foot .cnt .ico{width:12px;height:12px;vertical-align:0;opacity:.85}
 .cg-tot{font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-left:auto;text-align:right}
 body.dark .cg-ed{background:rgba(0,0,0,.15)}
 /* ===== 财务:付款总览 ===== */
-.fin-wrap{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:1560px;margin:0 auto;padding:16px 24px 60px;display:flex;flex-direction:column;gap:18px}
+.fin-wrap{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:1600px;margin:0 auto;padding:14px 20px 60px;display:flex;flex-direction:column;gap:18px}
 /* 三个纵向滚动视图:内容块一律不许被压缩,超高让外层滚动。
    否则块被压扁后,带 overflow-x 的表格容器会变成能上下滚的嵌套小窗口 */
 .fin-wrap>*,.proj-wrap>*,.cal-wrap>*{flex:none}
 .fin-bar .hint{font-size:12px;color:var(--steel)}
 .fin-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.fin-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.fin-cards{display:grid;grid-template-columns:1fr;gap:14px}
 .fin-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 12px;box-shadow:var(--shadow);min-width:0}
 .fc-hd{font-family:var(--mono);font-size:16px;color:var(--ink);display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
 .fc-hd span{font-family:var(--sans);font-size:11px;color:var(--steel)}
 .fin-card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;margin:0}
+/* 汇总:一排四个数字卡,中间细线分隔 */
+.fc-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line-soft);border-radius:6px}
+.fc-k{padding:10px 14px;min-width:0}
+.fc-k+.fc-k{border-left:1px solid var(--line-soft)}
+.fc-l{font-size:12px;color:var(--steel);line-height:16px}
+.fc-v{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--ink);line-height:28px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-v.ok{color:var(--approve)}
+.fc-s{font-size:11px;color:var(--steel);line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fin-tb .due-od,.fc-s .due-od{color:var(--reject);font-weight:700}
+.fin-tb .due-soon{color:var(--safety);font-weight:700}
 .fin-card dt{color:var(--steel)}
 .fin-card dd{margin:0}
 .fin-card dd.ok{color:var(--approve)}
@@ -790,6 +806,10 @@ body.dark .cg-ed{background:rgba(0,0,0,.15)}
 @media(max-width:820px){
   .fin-wrap{padding:12px 10px 40px;gap:12px}
   .fin-cards{grid-template-columns:1fr}
+  .fc-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fc-k:nth-child(3){border-left:none}
+  .fc-k:nth-child(n+3){border-top:1px solid var(--line-soft)}
+  .fc-v{font-size:16px;line-height:22px}
   .fin-tb-wrap{overflow-x:auto;overflow-y:hidden}
   .fin-tb{min-width:1000px}   /* 9 列共用列宽,1000 下日期列(9%)才放得下 08/07/2026、「逾期 51 天」 */
   .fin-sec h3{flex-wrap:wrap;row-gap:4px}
@@ -814,7 +834,7 @@ body.dark .cg-ed{background:rgba(0,0,0,.15)}
 .afd:hover .afd-h{color:var(--steel)}
 .afd[draggable=true]:active{cursor:grabbing}
 .afd.up{background:transparent;border-style:dashed}
-.afd-ic{font-size:13px;line-height:1;flex-shrink:0}
+.afd-ic{font-size:13px;line-height:1;flex-shrink:0;display:inline-flex;color:var(--steel)}
 .afd-nm{font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .afd-cnt{font-size:11px;color:var(--steel);font-family:var(--mono);white-space:nowrap}
 .afd-b{margin-left:auto;display:flex;gap:3px;flex-shrink:0}
@@ -1125,9 +1145,9 @@ body.entering>main{animation:appIn .55s cubic-bezier(.22,.61,.36,1) .13s both}
 .sup-prods span{font-size:12px;background:var(--safety-soft);color:var(--safety);border-radius:4px;padding:2px 8px}
 @media(max-width:560px){.prod-add{grid-template-columns:1fr}}
 /* ===== 发货(MBL 拼柜)视图 ===== */
-/* 跟日历/财务完全同宽同边距:1560px 居中 */
-.ship-wrap{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:1560px;margin:0 auto;
-  padding:16px 24px 60px;display:flex;flex-direction:column;gap:10px}
+/* 五个页面同宽同边距:跟看板、筛选条一样 1600px、左右 20px,切换时内容左边缘不跳 */
+.ship-wrap{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:1600px;margin:0 auto;
+  padding:14px 20px 60px;display:flex;flex-direction:column;gap:10px}
 .ship-wrap>*{flex:none;width:100%}
 .ship-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .ship-only{font-size:12px;color:var(--steel);display:flex;align-items:center;gap:6px;white-space:nowrap}
@@ -1555,6 +1575,10 @@ body.dark .md-row .fx{background:#4A555F}
 .view-tabs button.on{background:var(--ink);color:#fff}
 .proj-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .proj-bar .hint{font-size:12px;color:var(--steel)}
+/* 各页顶部一行:左边灰字说明,右边操作(主按钮一律 btn-sm)。高度对齐日历的翻月条 */
+.view-bar{display:flex;align-items:center;justify-content:space-between;gap:10px 12px;flex-wrap:wrap;min-height:30px}
+.view-bar .hint{font-size:12px;color:var(--steel);line-height:1.5}
+.cal-cnt{font-size:12px;color:var(--steel)}
 .proj-hd .addbtn{font-size:11px;padding:3px 8px;border:1px solid var(--line);border-radius:5px;color:var(--ink-soft);background:#fff;flex-shrink:0}
 .proj-hd .addbtn:hover{border-color:var(--safety);color:var(--safety)}
 .brow{display:grid;grid-template-columns:92px 1fr 1fr 148px 30px;gap:6px;align-items:center;margin-bottom:6px}
@@ -1577,11 +1601,11 @@ body.dark .md-row .fx{background:#4A555F}
 .year-hd .yline{flex:1;height:1px;background:var(--line)}
 .year-group{display:flex;flex-direction:column;gap:14px;animation:secIn .22s ease-out}
 .year-group.hidden{display:none}
-.proj-wrap{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:1200px;margin:0 auto;padding:14px 20px 60px;display:flex;flex-direction:column;gap:14px}
+.proj-wrap{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:1600px;margin:0 auto;padding:14px 20px 60px;display:flex;flex-direction:column;gap:14px}
 .lnk{color:var(--safety);text-decoration:underline;text-underline-offset:2px;word-break:break-all}
 .lnk:hover{opacity:.75}
 body.dark .lnk{color:#FF9B4D}
-.cal-wrap{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:1560px;margin:0 auto;padding:16px 24px 60px;display:flex;flex-direction:column;gap:12px}
+.cal-wrap{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:1600px;margin:0 auto;padding:14px 20px 60px;display:flex;flex-direction:column;gap:12px}
 .cal-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .cal-nav{display:inline-flex;gap:5px}
 .cal-mon{font-family:var(--mono);font-size:21px;font-weight:800;letter-spacing:.02em;color:var(--ink)}
@@ -1749,14 +1773,14 @@ body.dark .psub .st.报价,body.dark .psub .st.审批{background:#1E2A3C;color:#
       <div class="hd-acct">
         <button class="sync-chip" id="btnRefresh" title="点击刷新数据"><span class="dot" id="connDot"></span><span id="connText">未连接</span></button>
         <span class="user-wrap">
-          <button class="chip" id="userChip" title="账户菜单">👤 未设置 <span class="cv">▾</span></button>
+          <button class="chip" id="userChip" title="账户菜单"><svg class="ico" viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.4" r="2.7"/><path d="M2.8 14c.6-2.8 2.7-4.3 5.2-4.3s4.6 1.5 5.2 4.3"/></svg> 未设置 <span class="cv">▾</span></button>
           <div class="user-menu" id="userMenu">
-            <button data-um="suppliers" title="供应商名称、银行信息、产品清单"><span class="ic">🏢</span>供应商库</button>
-            <button data-um="goods" title="英文品名 → HS 编码 / 中文报关名 / 申报要素 / 货源地，生成报关资料时自动套"><span class="ic">📦</span>报关商品库</button>
-          <button data-um="backfill" title="一屏录入历史采购，直接生成到指定状态"><span class="ic">⤓</span>补录历史采购</button>
-          <button data-um="theme" id="umTheme"><span class="ic">🌙</span>深色模式</button>
-          <button data-um="settings"><span class="ic">⚙</span>数据仓库设置</button>
-            <button data-um="logout"><span class="ic">⇥</span>退出登录</button>
+            <button data-um="suppliers" title="供应商名称、银行信息、产品清单"><span class="ic"><svg class="ico" viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14V2.5h7V14M10 6h3v8M1.8 14h12.4M5.3 5h2.4M5.3 7.8h2.4M5.3 10.6h2.4"/></svg></span>供应商库</button>
+            <button data-um="goods" title="英文品名 → HS 编码 / 中文报关名 / 申报要素 / 货源地，生成报关资料时自动套"><span class="ic"><svg class="ico" viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8l5.6 3v6.4L8 14.2l-5.6-3V4.8zM2.4 4.8L8 7.8l5.6-3M8 7.8v6.4M5.2 3.3l5.6 3"/></svg></span>报关商品库</button>
+          <button data-um="backfill" title="一屏录入历史采购，直接生成到指定状态"><span class="ic"><svg class="ico" viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.8 6.8L8 10l3.2-3.2M2.5 13.5h11"/></svg></span>补录历史采购</button>
+          <button data-um="theme" id="umTheme"><span class="ic"><svg class="ico" viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 9.7A5.6 5.6 0 0 1 6.3 2.6a5.6 5.6 0 1 0 7.1 7.1z"/></svg></span>深色模式</button>
+          <button data-um="settings"><span class="ic"><svg class="ico" viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="8" cy="3.8" rx="5.2" ry="2"/><path d="M2.8 3.8v8.4c0 1.1 2.3 2 5.2 2s5.2-.9 5.2-2V3.8M2.8 8c0 1.1 2.3 2 5.2 2s5.2-.9 5.2-2"/></svg></span>数据仓库设置</button>
+            <button data-um="logout"><span class="ic"><svg class="ico" viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 2.5H3.2a.7.7 0 0 0-.7.7v9.6c0 .4.3.7.7.7h3M10.5 5l3 3-3 3M13.5 8H6"/></svg></span>退出登录</button>
           </div>
         </span>
       </div>
@@ -1778,13 +1802,13 @@ body.dark .psub .st.报价,body.dark .psub .st.审批{background:#1E2A3C;color:#
   <div class="cal-bar">
     <span class="cal-nav"><button class="btn btn-sm" id="calPrev" title="上个月">‹</button><button class="btn btn-sm" id="calToday">今天</button><button class="btn btn-sm" id="calNext" title="下个月">›</button></span>
     <span class="cal-mon" id="calMonLab"></span>
-    <span class="hint" id="calCount"></span>
+    <span class="hint cal-cnt" id="calCount"></span>
     <span class="cal-lg" id="calLegend"></span>
   </div>
   <div class="cal-grid" id="calGrid"></div>
 </main>
 <main class="fin-wrap" id="finView" style="display:none">
-  <div class="fin-bar"><span class="hint">只统计已下单及之后(已签合同)的记录 · 人民币和美元分开计,不换算</span></div>
+  <div class="fin-bar view-bar"><span class="hint">只统计已下单及之后(已签合同)的记录 · 人民币和美元分开计,不换算</span></div>
   <div class="fin-cards" id="finCards"></div>
   <section class="fin-sec" data-fs="plan"><h3><span class="fold">▼</span>付款计划<span class="sub" id="finPlanNote"></span><button type="button" class="btn btn-sm fin-h3-btn" id="btnWeekPay" title="逾期未付 + 本周（周一到周日）应付，按你之前那张 Excel 的格式导出">↓ 本周付款计划</button></h3><div class="fin-bd"><div id="finPlan"></div></div></section>
   <section class="fin-sec" data-fs="list"><h3><span class="fold">▼</span>未付明细<span class="sub" id="finListNote"></span><button type="button" class="btn btn-sm fin-h3-btn" id="btnUnpaidX" title="把下面这张未付明细（全部，不只是屏幕上展开的）导出成 Excel，按项目号排列，带各币种合计">↓ 导出 Excel</button></h3><div class="fin-bd"><div id="finList"></div></div></section>
@@ -1792,7 +1816,7 @@ body.dark .psub .st.报价,body.dark .psub .st.审批{background:#1E2A3C;color:#
   <section class="fin-sec" data-fs="proj"><h3><span class="fold">▼</span>按项目付款进度<span class="sub" id="finProjNote"></span></h3><div class="fin-bd"><div id="finProj"></div></div></section>
 </main>
 <main class="ship-wrap" id="shipView" style="display:none">
-  <div class="ship-bar"><span class="hint">按 MBL# 把拼在一个柜里的订单归到一起。同一个柜的船名/ETD/ETA/柜号填一次同步给全部，货物明细每个订单分开填。</span>
+  <div class="ship-bar view-bar"><span class="hint">按 MBL# 把拼在一个柜里的订单归到一起。同一个柜的船名/ETD/ETA/柜号填一次同步给全部，货物明细每个订单分开填。</span>
     <span style="display:flex;gap:10px;align-items:center">
       <label class="ship-only"><input type="checkbox" id="shipHideDone"> 只看未到货</label>
       <button class="btn btn-primary btn-sm" id="btnNewMbl">＋ 新建 MBL#</button>
@@ -1802,7 +1826,7 @@ body.dark .psub .st.报价,body.dark .psub .st.审批{background:#1E2A3C;color:#
     <span style="text-align:right">件数</span><span style="text-align:right">ETD</span><span style="text-align:right">ETA</span><span></span></div>
   <div id="shipList"></div>
 </main>
-<main class="proj-wrap" id="projView" style="display:none"><div class="proj-bar"><span class="hint">按项目号分组 · 可批量新建采购需求，之后在看板补细节</span><button class="btn btn-primary" id="btnBulk">＋ 新建项目 / 批量加需求</button></div><div id="projList"></div></main>
+<main class="proj-wrap" id="projView" style="display:none"><div class="proj-bar view-bar"><span class="hint">按项目号分组 · 可批量新建采购需求，之后在看板补细节</span><button class="btn btn-primary btn-sm" id="btnBulk">＋ 新建项目 / 批量加需求</button></div><div id="projList"></div></main>
 
 <!-- 抽屉 -->
 <div class="drawer-mask" id="drawerMask"></div>
@@ -1814,8 +1838,8 @@ body.dark .psub .st.报价,body.dark .psub .st.审批{background:#1E2A3C;color:#
     </div>
     <div class="dw-tools">
       <span class="stamp" id="dwStamp"></span>
-      <button class="btn btn-sm" id="dwPrint" title="打印 / 导出PDF">🖨 打印</button>
-      <button class="btn btn-sm" id="dwZip" title="打包成 zip：一份 PDF + 全部附件">📦 导出</button>
+      <button class="btn btn-sm" id="dwPrint" title="打印 / 导出PDF"><svg class="ico" viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 5.8V2h7v3.8M4.5 11.5H2.8a1 1 0 0 1-1-1V6.8a1 1 0 0 1 1-1h10.4a1 1 0 0 1 1 1v3.7a1 1 0 0 1-1 1h-1.7M4.5 9.3h7V14h-7z"/></svg> 打印</button>
+      <button class="btn btn-sm" id="dwZip" title="打包成 zip：一份 PDF + 全部附件"><svg class="ico" viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8l5.6 3v6.4L8 14.2l-5.6-3V4.8zM2.4 4.8L8 7.8l5.6-3M8 7.8v6.4M5.2 3.3l5.6 3"/></svg> 导出</button>
       <button class="btn btn-sm" id="dwClose"><svg class="ix" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg> 关闭</button>
     </div>
   </div>
@@ -1899,7 +1923,7 @@ body.dark .psub .st.报价,body.dark .psub .st.审批{background:#1E2A3C;color:#
           <div class="fld"><label>邮寄地址</label><input id="sInvMail"></div>
           <div class="fld"><label>收件人及电话</label><input id="sInvWho"></div>
         </div>
-        <div class="hint st-hint">物流信息里有了出口报关单之后，点「🧾 开票资料」生成 Word 发给厂商，上面这些会印在开头和结尾。</div>
+        <div class="hint st-hint">物流信息里有了出口报关单之后，点「开票资料」生成 Word 发给厂商，上面这些会印在开头和结尾。</div>
       </section>
       <section class="st-sec">
         <div class="st-h">我的账号<span>只影响 <b id="sMeWho">当前账号</b></span></div>
@@ -2391,7 +2415,7 @@ body.dark .psub .st.报价,body.dark .psub .st.审批{background:#1E2A3C;color:#
     </div>
     <div class="md-ft">
       <button class="btn" data-close="mRecExp">取消</button>
-      <button class="btn btn-primary" id="xpGo">📦 导出</button>
+      <button class="btn btn-primary" id="xpGo"><svg class="ico" viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8l5.6 3v6.4L8 14.2l-5.6-3V4.8zM2.4 4.8L8 7.8l5.6-3M8 7.8v6.4M5.2 3.3l5.6 3"/></svg> 导出</button>
     </div>
   </div>
 </div>
@@ -2524,6 +2548,9 @@ body.dark .psub .st.报价,body.dark .psub .st.审批{background:#1E2A3C;color:#
 
 <script>
 "use strict";
+const ICO_P={user:'<circle cx="8" cy="5.4" r="2.7"/><path d="M2.8 14c.6-2.8 2.7-4.3 5.2-4.3s4.6 1.5 5.2 4.3"/>',building:'<path d="M3 14V2.5h7V14M10 6h3v8M1.8 14h12.4M5.3 5h2.4M5.3 7.8h2.4M5.3 10.6h2.4"/>',package:'<path d="M8 1.8l5.6 3v6.4L8 14.2l-5.6-3V4.8zM2.4 4.8L8 7.8l5.6-3M8 7.8v6.4M5.2 3.3l5.6 3"/>',import:'<path d="M8 2v8M4.8 6.8L8 10l3.2-3.2M2.5 13.5h11"/>',moon:'<path d="M13.4 9.7A5.6 5.6 0 0 1 6.3 2.6a5.6 5.6 0 1 0 7.1 7.1z"/>',sun:'<circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/>',db:'<ellipse cx="8" cy="3.8" rx="5.2" ry="2"/><path d="M2.8 3.8v8.4c0 1.1 2.3 2 5.2 2s5.2-.9 5.2-2V3.8M2.8 8c0 1.1 2.3 2 5.2 2s5.2-.9 5.2-2"/>',logout:'<path d="M6.2 2.5H3.2a.7.7 0 0 0-.7.7v9.6c0 .4.3.7.7.7h3M10.5 5l3 3-3 3M13.5 8H6"/>',printer:'<path d="M4.5 5.8V2h7v3.8M4.5 11.5H2.8a1 1 0 0 1-1-1V6.8a1 1 0 0 1 1-1h10.4a1 1 0 0 1 1 1v3.7a1 1 0 0 1-1 1h-1.7M4.5 9.3h7V14h-7z"/>',receipt:'<path d="M3.5 1.8h9v12.4l-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-1.5 1zM5.8 5h4.4M5.8 7.6h4.4M5.8 10.2h2.6"/>',folder:'<path d="M1.8 4.2a1 1 0 0 1 1-1h3.4l1.5 1.6h5.5a1 1 0 0 1 1 1v6.8a1 1 0 0 1-1 1H2.8a1 1 0 0 1-1-1z"/>',file:'<path d="M4 1.8h5.2L12.5 5v9.2H4zM9 1.8v3.4h3.5"/>',back:'<path d="M6 3.5L2.5 7 6 10.5M2.5 7h7a4 4 0 0 1 4 4v1.5"/>',clip:'<path d="M13 7.4l-5.3 5.3a3.1 3.1 0 0 1-4.4-4.4l5.6-5.6a2 2 0 0 1 2.9 2.9L6.2 11.2a1 1 0 0 1-1.5-1.5l4.9-4.9"/>',tag:'<path d="M1.8 7.3V2.6a.8.8 0 0 1 .8-.8h4.7l6.9 6.9-5.5 5.5z"/><circle cx="4.9" cy="4.9" r="1"/>',camera:'<path d="M2 5.2a1 1 0 0 1 1-1h2l1.2-1.6h3.6L11 4.2h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/><circle cx="8" cy="8.6" r="2.3"/>',trash:'<path d="M2.5 4h11M6 4V2.4h4V4M3.8 4l.7 9.6h7l.7-9.6M6.6 6.6v4.6M9.4 6.6v4.6"/>',send:'<path d="M14.2 1.8L7 9M14.2 1.8L9.6 14.2 7 9 1.8 6.4z"/>',copy:'<rect x="5.5" y="5.5" width="8.5" height="8.5" rx="1"/><path d="M10.5 5.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v6.5a1 1 0 0 0 1 1h2.5"/>',hourglass:'<path d="M4 1.8h8M4 14.2h8M4.8 1.8c0 3.2 3.2 3.9 3.2 6.2s-3.2 3-3.2 6.2M11.2 1.8c0 3.2-3.2 3.9-3.2 6.2s3.2 3 3.2 6.2"/>',alert:'<path d="M8 2.2l6.6 11.4H1.4z"/><path d="M8 6.6v3.2M8 11.7v.1"/>',pencil:'<path d="M10.8 2.4l2.8 2.8-8 8H2.8v-2.8zM9.2 4l2.8 2.8"/>',image:'<rect x="2" y="2.5" width="12" height="11" rx="1"/><circle cx="5.6" cy="6" r="1.2"/><path d="M14 10.6l-3.4-3.4-7.1 6.3"/>'};
+/* 线条图标:16×16、描边 1.5、跟随文字颜色。属性写在 svg 上,弹出的新窗口(询价单)里没有本页 CSS 也能正常显示 */
+function ico(n){ return `<svg class="ico" viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO_P[n]||""}</svg>`; }
 /* ================= 基础 ================= */
 const STAGES = ["需求","报价","审批","下单","物流"];
 const ALL_STATUS = [...STAGES,"完结","已取消"];
@@ -3516,11 +3543,11 @@ function attGroupsOf(rec){
 function mvPickerHTML(rec,head,curGroup,curFid,skip){
   const bad=new Set(skip||[]);
   const rowsFor=(group,parent,depth)=>afList(rec,group,parent).filter(f=>!bad.has(f.fid)).map(f=>
-    `<div class="mv-row${(curGroup===group&&(curFid||"")===f.fid)?" on":""}" data-mvg="${esc(group)}" data-mvto="${f.fid}" style="padding-left:${14+depth*18}px">📁 ${esc(f.name)}<span class="mv-c">${afCount(rec,group,f.fid)} 个文件</span></div>`
+    `<div class="mv-row${(curGroup===group&&(curFid||"")===f.fid)?" on":""}" data-mvg="${esc(group)}" data-mvto="${f.fid}" style="padding-left:${14+depth*18}px">${ico("folder")} ${esc(f.name)}<span class="mv-c">${afCount(rec,group,f.fid)} 个文件</span></div>`
     +rowsFor(group,f.fid,depth+1)).join("");
   return `<div class="mv-file">${head}</div>`+attGroupsOf(rec).map(([g,label])=>
     `<div class="mv-grp">${esc(label)}</div>`
-    +`<div class="mv-row${(curGroup===g&&!curFid)?" on":""}" data-mvg="${esc(g)}" data-mvto="" style="padding-left:14px">📂 根层<span class="mv-c">${afCount(rec,g,"")} 个文件</span></div>`
+    +`<div class="mv-row${(curGroup===g&&!curFid)?" on":""}" data-mvg="${esc(g)}" data-mvto="" style="padding-left:14px">${ico("folder")} 根层<span class="mv-c">${afCount(rec,g,"")} 个文件</span></div>`
     +rowsFor(g,"",1)).join("");
 }
 function openAttMove(id,idx){
@@ -3528,7 +3555,7 @@ function openAttMove(id,idx){
   const rec=getRec(id); if(!rec)return;
   const a=rec.attachments[idx]; if(!a)return;
   mvCtx={id,idx,kind:"file"};
-  $("#amvList").innerHTML=mvPickerHTML(rec,`📄 ${esc(a.name)}`,a.group||"需求",a.fid||"",null);
+  $("#amvList").innerHTML=mvPickerHTML(rec,`${ico("file")} ${esc(a.name)}`,a.group||"需求",a.fid||"",null);
   openModal("mAttMove");
 }
 function openFolderMove(id,fid){
@@ -3537,7 +3564,7 @@ function openFolderMove(id,fid){
   const f=afGet(rec,fid); if(!f)return;
   mvCtx={id,fid,kind:"folder"};
   const n=afCount(rec,f.group,fid), sub=afSubCount(rec,fid);
-  $("#amvList").innerHTML=mvPickerHTML(rec,`📁 ${esc(f.name)}（${n} 个文件${sub?` · ${sub} 个子文件夹`:""}）`,f.group,f.parent||"",[fid,...afDesc(rec,fid)]);
+  $("#amvList").innerHTML=mvPickerHTML(rec,`${ico("folder")} ${esc(f.name)}（${n} 个文件${sub?` · ${sub} 个子文件夹`:""}）`,f.group,f.parent||"",[fid,...afDesc(rec,fid)]);
   openModal("mAttMove");
 }
 async function afReorder(id,fid,tid,after){
@@ -3742,7 +3769,7 @@ function renderProjects(){
       <div class="proj-hd">
         <span class="chev">▸</span>
         <span class="pj">${esc(k)}</span>
-        <span class="pinfo"><span class="cnt">${narrowUI()?`${list.length}项${done?` ✓${done}`:""}`:`${list.length} 项${done?` · 完成 ${done}`:""}${closed?`(完结 ${closed})`:""}${cancelled?` · 取消 ${cancelled}`:""}`}</span>${late?`<span class="warn">⚠ ${late}${narrowUI()?"":" 项逾期"}</span>`:""}</span>
+        <span class="pinfo"><span class="cnt">${narrowUI()?`${list.length}项${done?` ✓${done}`:""}`:`${list.length} 项${done?` · 完成 ${done}`:""}${closed?`(完结 ${closed})`:""}${cancelled?` · 取消 ${cancelled}`:""}`}</span>${late?`<span class="warn">${ico("alert")} ${late}${narrowUI()?"":" 项逾期"}</span>`:""}</span>
         <span class="bar"><i class="${pct===100?"done":"prog"}" style="width:${pct}%"></i></span>
         <span class="pct">${pct}%</span>
         <button class="addbtn" data-addto="${esc(k)}" title="向该项目添加采购需求">＋<span class="ab-t"> 加需求</span></button>
@@ -3801,7 +3828,7 @@ function renderProjects(){
     const closed=closedYears.has(y);
     return `<div class="year-hd ${closed?"closed":""}" data-year="${esc(y)}">
         <span class="ycv">▼</span><span class="yr">${esc(y)}${y==="其他"?"":" 年"}</span>
-        <span class="yinfo">${narrowUI()?`${ks.length}个项目 · ${recs.length}项${done?` ✓${done}`:""}${late?` · <span style="color:var(--reject);font-weight:700">⚠${late}</span>`:""}`:`${ks.length} 个项目 · ${recs.length} 项采购${done?` · 完成 ${done}`:""}${late?` · <span style="color:var(--reject);font-weight:700">⚠ ${late} 逾期</span>`:""}`}</span>
+        <span class="yinfo">${narrowUI()?`${ks.length}个项目 · ${recs.length}项${done?` ✓${done}`:""}${late?` · <span style="color:var(--reject);font-weight:700">${ico("alert")}${late}</span>`:""}`:`${ks.length} 个项目 · ${recs.length} 项采购${done?` · 完成 ${done}`:""}${late?` · <span style="color:var(--reject);font-weight:700">${ico("alert")} ${late} 逾期</span>`:""}`}</span>
         <span class="yline"></span>
       </div>
       <div class="year-group ${closed?"hidden":""}" data-yeargroup="${esc(y)}">${ks.map(projHTML).join("")}</div>`;
@@ -3918,17 +3945,24 @@ function renderFin(){
     (x.r.payments||[]).forEach(p=>{ if(String(p.date||"").slice(0,7)===mon && (p.cur||x.cur)===x.cur && payDone(x.r,p)){ t.mAmt+=Number(p.amount)||0; t.mN++; } });
   });
   const cs=[...cur.values()].sort((a,b)=>b.total-a.total);
-  box.innerHTML=cs.length?cs.map(t=>`<div class="fin-card">
+  /* 红色只给逾期、橙色只给 3 天内到期(2026-12-06 用户定)。其余金额一律正常字色 */
+  const plan=payPlan(rows), due=new Map(plan.map(p=>[p.r.id,p]));
+  const dueCls=p=>!p?"":p.late?"due-od":p.days<=3?"due-soon":"";
+  box.innerHTML=cs.length?cs.map(t=>{
+    const pct=t.total>0?Math.max(0,Math.min(100,Math.round(t.paid/t.total*100))):0;
+    const od=plan.filter(p=>p.late&&p.cur===t.cur), odAmt=od.reduce((a,p)=>a+p.unpaid,0);
+    const k=(lab,val,cls,sub)=>`<div class="fc-k"><div class="fc-l">${lab}</div><div class="fc-v ${cls||""}">${esc(t.cur)}${money(val)}</div><div class="fc-s">${sub||"&nbsp;"}</div></div>`;
+    return `<div class="fin-card">
       <div class="fc-hd">${esc(t.cur)} <span>${t.n} 笔合同 · ${t.open} 笔未结清</span></div>
-      <dl>
-        <dt>合同总额</dt><dd class="mono">${esc(t.cur)}${money(t.total)}</dd>
-        <dt>已付</dt><dd class="mono ok">${esc(t.cur)}${money(t.paid)}</dd>
-        <dt>未付</dt><dd class="mono ${t.unpaid>0.01?"left":"ok"}">${esc(t.cur)}${money(t.unpaid)}</dd>
-        <dt>本月已付</dt><dd class="mono">${esc(t.cur)}${money(t.mAmt)}<span class="tiny"> · ${t.mN} 笔</span></dd>
-      </dl>
-      <div class="fc-bar"><i style="width:${t.total>0?Math.min(100,Math.round(t.paid/t.total*100)):0}%"></i></div>
-      <div class="fc-ft">已付 ${t.total>0?Math.round(t.paid/t.total*100):0}%</div>
-    </div>`).join(""):`<div class="fin-empty">当前筛选下没有已下单的记录</div>`;
+      <div class="fc-kpis">
+        ${k("合同总额",t.total)}
+        ${k("已付",t.paid,t.paid>0?"ok":"")}
+        ${k("未付",t.unpaid,"",od.length?`<span class="due-od">其中逾期 ${od.length} 笔 · ${esc(t.cur)}${money(odAmt)}</span>`:"")}
+        ${k("本月已付",t.mAmt,"",`${t.mN} 笔`)}
+      </div>
+      <div class="fc-bar"><i style="width:${pct}%"></i></div>
+      <div class="fc-ft">已付 ${pct}%</div>
+    </div>`; }).join(""):`<div class="fin-empty">当前筛选下没有已下单的记录</div>`;
 
   // 按供应商未付排名
   const sup=finGroup(rows,x=>orderInfo(x.r).supplier).filter(g=>g.unpaid>0.01).sort((a,b)=>b.unpaid-a.unpaid);
@@ -3939,7 +3973,7 @@ function renderFin(){
       <td class="nm" colspan="5">${esc(g.name)}</td>
       <td class="mono">${esc(g.cur)}${money(g.total)}</td>
       <td class="mono ok">${g.paid>0?esc(g.cur)+money(g.paid):FIN_NA}</td>
-      <td class="mono left">${esc(g.cur)}${money(g.unpaid)}</td>
+      <td class="mono">${esc(g.cur)}${money(g.unpaid)}</td>
       <td class="mono" title="未结清 / 全部">${g.open}/${g.n}</td></tr>`).join("")}</tbody>
   </table></div>${finMoreHTML(sup,"sup")}`:`<div class="fin-empty">没有未付款项</div>`;
 
@@ -3952,27 +3986,26 @@ function renderFin(){
       <td class="nm mono" colspan="5">${esc(g.name)}<span class="tiny"> · ${g.n} 项</span></td>
       <td class="mono">${esc(g.cur)}${money(g.total)}</td>
       <td class="mono ok">${g.paid>0?esc(g.cur)+money(g.paid):FIN_NA}</td>
-      <td class="mono ${g.unpaid>0.01?"left":"ok"}">${esc(g.cur)}${money(g.unpaid)}</td>
+      <td class="mono ${g.unpaid>0.01?"":"ok"}">${esc(g.cur)}${money(g.unpaid)}</td>
       <td><span class="fin-bar2"><i class="${finPct(g)>=100?"done":""}" style="width:${finPct(g)}%"></i></span><span class="tiny">${finPct(g)}%</span></td>
     </tr>`).join("")}</tbody>
   </table></div>${finMoreHTML(pj,"proj")}`:`<div class="fin-empty">暂无数据</div>`;
 
   // 付款计划(交期前 N 天应付)
-  const plan=payPlan(rows);
   const lateN=plan.filter(p=>p.late).length, soonN=plan.filter(p=>!p.late&&p.days<=14).length;
   $("#finPlanNote").textContent=plan.length
     ? `交期前 ${payLead()} 天应付 · 共 ${plan.length} 笔${lateN?` · 已过期 ${lateN}`:""}${soonN?` · 14 天内 ${soonN}`:""}`
     : `交期前 ${payLead()} 天应付`;
   $("#finPlan").innerHTML=plan.length?`<div class="fin-tb-wrap"><table class="fin-tb f-plan">${FIN_COLS}
     <thead><tr><th>应付日</th><th>还有</th><th>编号</th><th>品名</th><th>供应商</th><th colspan="2"></th><th>应付金额</th><th>交期</th></tr></thead>
-    <tbody>${finCut(plan,"plan").map(p=>`<tr data-finrec="${p.r.id}" class="${p.late?"od":(p.days<=14?"soon":"")}">
+    <tbody>${finCut(plan,"plan").map(p=>`<tr data-finrec="${p.r.id}" class="${p.late?"od":(p.days<=3?"soon":"")}">
       <td class="mono">${fmtD(p.due)}</td>
-      <td class="mono ${p.late?"left":""}">${p.late?`逾期 ${Math.abs(p.days)} 天`:(p.days===0?"今天":`${p.days} 天`)}</td>
+      <td class="mono ${dueCls(p)}">${p.late?`逾期 ${Math.abs(p.days)} 天`:(p.days===0?"今天":`${p.days} 天`)}</td>
       <td class="mono">${p.r.po||p.r.sub?esc(p.r.po||p.r.sub):FIN_NA}</td>
       <td class="nm">${esc(p.r.title)}</td>
       <td class="nm">${orderInfo(p.r).supplier?esc(orderInfo(p.r).supplier):FIN_NA}</td>
       <td colspan="2"></td>
-      <td class="mono left">${esc(p.cur)}${money(p.unpaid)}</td>
+      <td class="mono ${dueCls(p)}">${esc(p.cur)}${money(p.unpaid)}</td>
       <td class="mono">${finDate(p.r.eta)}</td>
     </tr>`).join("")}</tbody>
   </table></div>${finMoreHTML(plan,"plan")}`:`<div class="fin-empty">没有待付款项，或未付的记录还没填交期</div>`;
@@ -3991,7 +4024,7 @@ function renderFin(){
       <td class="nm">${orderInfo(x.r).supplier?esc(orderInfo(x.r).supplier):FIN_NA}</td>
       <td class="mono">${esc(x.cur)}${money(x.total)}</td>
       <td class="mono ok">${x.paid>0?esc(x.cur)+money(x.paid):FIN_NA}</td>
-      <td class="mono left">${esc(x.cur)}${money(x.unpaid)}</td>
+      <td class="mono ${dueCls(due.get(x.r.id))}">${esc(x.cur)}${money(x.unpaid)}</td>
       <td></td>
     </tr>`).join("")}</tbody>
   </table></div>${finMoreHTML(open,"list")}`:`<div class="fin-empty">全部结清 ✓</div>`;
@@ -4156,7 +4189,7 @@ function cardHTML(r){
     <div class="ttl"><h3>${hl(r.title)}</h3>${r.dest?`<span class="tag dest" title="目的地 ${esc(r.dest)}">${hl(r.dest)}</span>`:""}</div>
     <div class="ten-sm">${r.titleEn?hl(r.titleEn):""}</div>
     ${railHTML(r)}
-    <div class="foot"><span class="who">${avatarHTML(r.requester||"—")}<span class="rno">${hl(r.id)}</span></span><span class="att">${ackBadgeHTML(r)}${(r.attachments||[]).length?"📎"+r.attachments.length:""} ${(r.quotes||[]).length?"💰"+r.quotes.length:""}</span></div>
+    <div class="foot"><span class="who">${avatarHTML(r.requester||"—")}<span class="rno">${hl(r.id)}</span></span><span class="att">${ackBadgeHTML(r)}${(r.attachments||[]).length?`<span class="cnt" title="附件 ${r.attachments.length} 个">${ico("clip")}${r.attachments.length}</span>`:""}${(r.quotes||[]).length?`<span class="cnt" title="报价 ${r.quotes.length} 家">${ico("tag")}${r.quotes.length}</span>`:""}</span></div>
   </article>`;
 }
 const SORT_LABEL={default:"排序 ⇅",need:"按日期",job:"按项目号",title:"按名称"};
@@ -4515,7 +4548,7 @@ let shbFold=new Set();   // 折叠的批次:rec.id+"|"+bid
 const CG_NA=`<span class="cg-na">—</span>`;
 function cargoTableHTML(b){
   const lines=cargoOf(b);
-  if(!lines.length) return `<div class="afd-empty">还没有货物明细，点「✎ 编辑」按行填写</div>`;
+  if(!lines.length) return `<div class="afd-empty">还没有货物明细，点「编辑」按行填写</div>`;
   const t=cargoTotals(lines), multi=lines.length>1;
   /* 灰字 = 来自报关商品库(没在这一票单独填过) */
   const gcell=(l,k)=>{ const e=cgEff(l,k);
@@ -4555,7 +4588,7 @@ function shipKvHTML(b,late){
       ?`<button type="button" class="kv-mbl" data-gombl="${esc(String(b.bl).trim())}" title="去「发货」面板，展开这一柜">${esc(b.bl)}<span class="kv-mbl-ic" aria-hidden="true">↗</span></button>`
       :"—"}</dd>
     ${b.blDoc&&b.blDoc.path?`<dt>提单</dt><dd><button type="button" class="kv-bl" data-bldoc="${esc(b.blDoc.path)}" data-bldocn="${esc(b.blDoc.name)}" data-bldoct="${esc(b.blDoc.type||"")}" title="打开提单">${blTagHTML(b.blDoc)}<span class="bl-nm">${esc(b.blDoc.name)}</span></button></dd>`:""}
-    ${String(b.bl||"").trim()&&Array.isArray(b.photos)&&b.photos.length?`<dt>装箱照片</dt><dd><button type="button" class="kv-mbl kv-ph" data-phmbl="${esc(String(b.bl).trim())}" title="看这一柜的装箱照片">📷 ${b.photos.length} 张<span class="kv-mbl-ic" aria-hidden="true">↗</span></button></dd>`:""}
+    ${String(b.bl||"").trim()&&Array.isArray(b.photos)&&b.photos.length?`<dt>装箱照片</dt><dd><button type="button" class="kv-mbl kv-ph" data-phmbl="${esc(String(b.bl).trim())}" title="看这一柜的装箱照片">${ico("camera")} ${b.photos.length} 张<span class="kv-mbl-ic" aria-hidden="true">↗</span></button></dd>`:""}
     <dt>ORIGIN</dt><dd>${esc(b.origin||"—")}</dd>
     <dt>DESTINATION</dt><dd>${esc(b.dest||"—")}</dd>
     <dt>ETD</dt><dd class="mono">${b.etd?fmtD(b.etd):"—"}</dd>
@@ -4574,7 +4607,7 @@ function shipSecHTML(rec){
   const bLate=b=>!!(b.eta&&!arrivedEff(b)&&!dead&&b.eta<today);
   const bState=b=>arrivedEff(b)?["已到货","ok"]:(bLate(b)?["已超期","late"]:(b.etd?["在途","go"]:["待发","idle"]));
   const addBtn=isViewer()?"":`<button class="btn btn-sm" id="btnAddShipB" title="再加一批发货记录">＋ 加一批</button>`;
-  const invBtn=b=>hasExpDecl(rec,shGroup(b.bid),b)?`<button class="btn btn-sm" data-invgen="${esc(b.bid||"")}" title="按货物明细生成开票资料（Word），发给厂商开增值税发票">🧾 开票资料</button>`:"";
+  const invBtn=b=>hasExpDecl(rec,shGroup(b.bid),b)?`<button class="btn btn-sm" data-invgen="${esc(b.bid||"")}" title="按货物明细生成开票资料（Word），发给厂商开增值税发票">${ico("receipt")} 开票资料</button>`:"";
   const sum=multi
     ? `${bs.length} 批 · 已到货 ${bs.filter(arrivedEff).length}/${bs.length}${bs[0].eta?` · 首批 ETA ${fmtD(bs[0].eta)}`:""}`
     : `${esc(bs[0].bl||"")}${bs[0].eta?` · ETA ${fmtD(bs[0].eta)}`:""}${bs[0].arrived?` · 到货 ${fmtD(bs[0].arrived)}`:(arrByEta(bs[0])?" · 已到货（按 ETA）":"")}`;
@@ -4592,7 +4625,7 @@ function shipSecHTML(rec){
         <div class="shb-hd"><span class="fold">▼</span><span class="shb-n">第 ${i+1} 批</span>
           <span class="shb-st ${st[1]}">${st[0]}</span>
           <span class="shb-sum">${esc(b.bl||"")}${b.eta?` · ETA ${fmtD(b.eta)}`:""}${b.arrived?` · 到货 ${fmtD(b.arrived)}`:(arrByEta(b)?" · 按 ETA 已到货":"")}</span>
-          <span class="hdbtns">${invBtn(b)}${isViewer()?"":`<button class="btn btn-sm" data-shedit="${esc(b.bid||"")}">✎ 编辑</button><button class="btn btn-sm" data-shdel="${esc(b.bid||"__first__")}" title="${i?"删除这一批":"删除第 1 批，后面的批次往前顺延"}">🗑</button>`}</span>
+          <span class="hdbtns">${invBtn(b)}${isViewer()?"":`<button class="btn btn-sm" data-shedit="${esc(b.bid||"")}">${ico("pencil")} 编辑</button><button class="btn btn-sm" data-shdel="${esc(b.bid||"__first__")}" title="${i?"删除这一批":"删除第 1 批，后面的批次往前顺延"}">${ico("trash")}</button>`}</span>
         </div>
         <div class="shb-bd">${shipKvHTML(b,bLate(b))}
           <div class="att-sub"><span>货物信息</span><span class="tip">按明细行填，合计自动算</span></div>
@@ -4602,7 +4635,7 @@ function shipSecHTML(rec){
         </div></section>`;
     }).join("");
   }
-  return `<div class="sec" data-sec="物流信息"><div class="sec-hd"><span class="fold">▼</span>物流信息<span class="hdbtns">${multi?"":invBtn(bs[0])}${multi||isViewer()?"":`<button class="btn btn-sm" id="btnEditShip">✎ 编辑</button>`}${addBtn}</span></div><div class="sec-bd">${body}</div></div>`;
+  return `<div class="sec" data-sec="物流信息"><div class="sec-hd"><span class="fold">▼</span>物流信息<span class="hdbtns">${multi?"":invBtn(bs[0])}${multi||isViewer()?"":`<button class="btn btn-sm" id="btnEditShip">${ico("pencil")} 编辑</button>`}${addBtn}</span></div><div class="sec-bd">${body}</div></div>`;
 }
 /* ================= 报关资料:商品库 + 买方 =================
    报关资料要的 HS 编码 / 中文报关名 / 申报要素 / 境内货源地,系统里原本没有。
@@ -4822,7 +4855,7 @@ function mblBodyHTML(g){
           ${phBtnHTML(g)}${docBtnHTML(g,"cd")}${blActHTML(g)}${docBtnHTML(g,"cc")}
         </div>
         <div class="mbl-docs-g mbl-docs-exp">
-          <button class="btn btn-sm" data-mblzip="${esc(g.mbl)}" title="打包成 zip：装柜清单 PDF（这一柜装了哪些订单、每单明细）+ 装箱照片 / 报关单 / 提单 / 清关文件">📦 导出</button>
+          <button class="btn btn-sm" data-mblzip="${esc(g.mbl)}" title="打包成 zip：装柜清单 PDF（这一柜装了哪些订单、每单明细）+ 装箱照片 / 报关单 / 提单 / 清关文件">${ico("package")} 导出</button>
         </div>
       </div>`:""}
     </div>
@@ -6451,7 +6484,7 @@ function sfOpenDiff(ctx){
   sfCtx=ctx;
   const {data,diff,x}=ctx, m=data.meta;
   $("#sfHead").innerHTML=`<b>${esc(m.po||"")}</b>　${esc(m.sup||"")}　·　填写表生成于 ${esc(m.at||"—")}　·　文件 ${esc(ctx.fileName)}`
-    +(m.rid!==x.r.id||String(m.bid||"")!==String(x.bid||"")?`<br><span style="color:var(--reject)">⚠ 这份填写表原本是 ${esc(m.po||"另一个订单")} 的，现在导入到 ${esc(poFullNo(x.r))}</span>`:"");
+    +(m.rid!==x.r.id||String(m.bid||"")!==String(x.bid||"")?`<br><span style="color:var(--reject)">${ico("alert")} 这份填写表原本是 ${esc(m.po||"另一个订单")} 的，现在导入到 ${esc(poFullNo(x.r))}</span>`:"");
   $("#sfWarn").innerHTML=diff.warns.length?`<div class="sf-warn">${diff.warns.map(esc).join("<br>")}</div>`:"";
   const cur=ctx.cur, groups=new Map();
   diff.items.forEach((it,n)=>{ const key=it.kind==="new"?"new"+n:"r"+it.idx; if(!groups.has(key)) groups.set(key,[]); groups.get(key).push([it,n]); });
@@ -6608,7 +6641,7 @@ async function saveShipGroup(key,opt){
     if(!newNo){ noInp.value=g.mbl; return toast("MBL# 不能清空。要把订单拿出这个柜，用右边的「移出」","err"); }
     const dup=shipGroups().some(x=>x.mbl&&x.mbl===newNo);
     if(!confirm(`把这一柜 ${g.recN} 个订单的 MBL# 改掉？\n\n${g.mbl}\n  ↓\n${newNo}`
-      +(dup?`\n\n⚠️ 已经有一个柜是 ${newNo}，改完会跟它合并成一柜。`:""))){ noInp.value=g.mbl; return; }
+      +(dup?`\n\n注意：已经有一个柜是 ${newNo}，改完会跟它合并成一柜。`:""))){ noInp.value=g.mbl; return; }
     renamed=true;
   }
   const touched=new Map();   // recId -> rec
@@ -7281,7 +7314,7 @@ function genRfq(){
   const txt=rfqText(d);
   w.document.write(`<html><head><meta charset="utf-8"><title>${esc(rfqFileName(d)||("询价单 "+d.id))}</title>
 <style>${RFQ_CSS}</style></head><body>
-<div class="rq-bar"><button id="bp">🖨 打印 / 存为 PDF</button><button id="bc">📋 复制文本</button>
+<div class="rq-bar"><button id="bp">${ico("printer")} 打印 / 存为 PDF</button><button id="bc">${ico("copy")} 复制文本</button>
   <span class="tip" id="tip">复制的是纯文本，可直接粘到微信或邮件</span></div>
 <textarea id="tx" style="position:fixed;left:-9999px;top:0">${esc(txt)}</textarea>
 <div class="rq-wrap">${rfqHTML(d)}</div>
@@ -7310,7 +7343,7 @@ function payHTML(rec){
   /* 用含变更项的总额,不然有变更项时未付会算成负数 */
   const total=(oi.price===null||oi.price===undefined||isNaN(oi.price))?(recAdjust(rec)?recTotal(rec):null):recTotal(rec);
   const left=(total===null)?null:total-paid;
-  if(!ps.length) return `<div style="font-size:12px;color:var(--steel);padding:6px 0">还没有付款记录，点右上角「✎ 编辑」添加</div>`;
+  if(!ps.length) return `<div style="font-size:12px;color:var(--steel);padding:6px 0">还没有付款记录，点右上角「编辑」添加</div>`;
   return `<table class="pay-tb">
     <thead><tr><th>类型</th><th>付款日期</th><th>金额</th><th>备注</th><th class="pst">状态</th><th class="prq"></th></tr></thead>
     <tbody>${ps.map((p,i)=>{ const ok=payDone(rec,p); return `<tr class="${ok?"":"unpaid"}">
@@ -7319,7 +7352,7 @@ function payHTML(rec){
       <td class="amt">${esc(p.cur||cur)}${money(p.amount)}</td>
       <td>${esc(p.note||"")}</td>
       <td class="pst">${ok?`<button type="button" class="pay-ok" onclick="slipView('${rec.id}',${i})" title="已传水单：${esc(paySlips(rec,p).map(a=>a.name).join("、"))} · 点开查看">✓ 已付</button>`:`<span class="pay-wait" title="还没传水单，不算已付">待付</span>`}</td>
-      <td class="prq">${isViewer()?"":`<button class="btn btn-xs" onclick="openPayReq('${rec.id}',${i})" title="内部走流程用。生成后打印，目标选 Chrome 的「另存为 PDF」">请款单</button><button class="btn btn-xs" onclick="openStmt('${rec.id}',${i})" title="发给供应商的对账单">对账单</button><button class="btn btn-xs" onclick="slipUpload('${rec.id}',${i})" title="上传这一笔的水单（汇款凭证），传了才算已付">📎 水单</button>`}</td></tr>`; }).join("")}</tbody>
+      <td class="prq">${isViewer()?"":`<button class="btn btn-xs" onclick="openPayReq('${rec.id}',${i})" title="内部走流程用。生成后打印，目标选 Chrome 的「另存为 PDF」">请款单</button><button class="btn btn-xs" onclick="openStmt('${rec.id}',${i})" title="发给供应商的对账单">对账单</button><button class="btn btn-xs" onclick="slipUpload('${rec.id}',${i})" title="上传这一笔的水单（汇款凭证），传了才算已付">${ico("clip")} 水单</button>`}</td></tr>`; }).join("")}</tbody>
     <tfoot>
       <tr><td class="kind">已付 ${nDone}/${ps.length} 笔</td><td></td><td class="amt done">${cur}${money(paid)}</td><td></td><td class="pst"></td><td class="prq"></td></tr>
       ${total!==null?`<tr><td class="kind">${recAdjust(rec)?"合同总额":"订单金额"}</td><td></td><td class="amt">${cur}${money(total)}</td><td>${recAdjust(rec)?`<span style="font-size:11px;color:var(--steel)">含变更项 ${cur}${money(recAdjust(rec))}</span>`:""}</td><td class="pst"></td><td class="prq"></td></tr>
@@ -7428,7 +7461,7 @@ function attItemHTML(rec,a,i,movable){
       ${a.type==="image"?`<img alt="" loading="lazy">`:`<span class="fx">${esc(a.name.split(".").pop().toUpperCase().slice(0,4))}</span>`}
       <span class="nm" title="${esc(a.name)} · ${fmtSize(a.size)} · ${esc(a.by||"")} · 点击${a.type==="image"?"查看大图":(canPreview(a.name)?"在线预览":"下载")}">${esc(a.name)}</span>
       ${a.share?`<span class="att-share" title="整柜共享（${esc(a.share.mbl||"")}）：在发货面板传的，这一柜每个订单都有这一份">整柜</span>`:""}
-      ${isViewer()?"":`<button class="ren" onclick="event.stopPropagation();renameAttachment('${rec.id}',${i})" title="重命名">✎</button>`}
+      ${isViewer()?"":`<button class="ren" onclick="event.stopPropagation();renameAttachment('${rec.id}',${i})" title="重命名">${ico("pencil")}</button>`}
       ${mv?`<button class="mv" onclick="event.stopPropagation();openAttMove('${rec.id}',${i})" title="移动到文件夹">⤴</button>`:""}
       <button class="del" onclick="event.stopPropagation();removeAttachment('${rec.id}',${i})" title="删除"><svg class="ix" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
     </div>`;
@@ -7453,14 +7486,14 @@ function attFolderBlockHTML(rec,group){
   const cur=cwd?afGet(rec,cwd):null;
   const crumb=`<div class="afd-bar">
     <span class="afd-crumb"><a data-afgo="" class="${cwd?"":"on"}" title="回到根层">${esc(attLabel(group))}</a>${path.map((f,i)=>` <span class="sep">/</span> <a data-afgo="${f.fid}" class="${i===path.length-1?"on":""}">${esc(f.name)}</a>`).join("")}</span>
-    ${isViewer()?"":`<span class="afd-acts">${(!cwd&&tplMissing(rec,group))?`<button class="btn btn-sm" data-aftpl="${esc(group)}" title="按模板补建：${esc((tplFor(group)||[]).join("、"))}">⇩ 套用模板</button>`:""}<button class="btn btn-sm" data-afnew="${cwd}">＋ 新建文件夹</button>${((group==="合同与付款"&&nmHasFiles(rec))||(/^物流/.test(group)&&lgHasFiles(rec,group))||(group==="报价"&&qtSups(rec).length&&(rec.attachments||[]).some(a=>a.group==="报价")))?`<button class="btn btn-sm" data-afnorm="${esc(group)}" title="${group==="合同与付款"?"采购合同、对账单、请款单、发票按「合同号 供应商简称 产品名称」":group==="报价"?"报价单按供应商分文件夹、按「供应商简称 产品 报价单」":"出口报关、进口清关文件按物流命名规范"}统一改名，先核对再改">✎ 规范命名</button>`:""}${items.length>1?`<button class="btn btn-sm" data-afbulk="${cwd}" title="把这一层的文件统一改成「前缀_01」这样">✎ 批量改名</button>`:""}${cwd?`<button class="btn btn-sm" data-afren="${cwd}" title="重命名当前文件夹">✎ 改名</button><button class="btn btn-sm" data-afmv="${cwd}" title="把当前文件夹移到别的分类/文件夹">⤴ 移动</button><button class="btn btn-sm" data-afdel="${cwd}" title="删除当前文件夹">🗑</button>`:""}</span>`}
+    ${isViewer()?"":`<span class="afd-acts">${(!cwd&&tplMissing(rec,group))?`<button class="btn btn-sm" data-aftpl="${esc(group)}" title="按模板补建：${esc((tplFor(group)||[]).join("、"))}">⇩ 套用模板</button>`:""}<button class="btn btn-sm" data-afnew="${cwd}">＋ 新建文件夹</button>${((group==="合同与付款"&&nmHasFiles(rec))||(/^物流/.test(group)&&lgHasFiles(rec,group))||(group==="报价"&&qtSups(rec).length&&(rec.attachments||[]).some(a=>a.group==="报价")))?`<button class="btn btn-sm" data-afnorm="${esc(group)}" title="${group==="合同与付款"?"采购合同、对账单、请款单、发票按「合同号 供应商简称 产品名称」":group==="报价"?"报价单按供应商分文件夹、按「供应商简称 产品 报价单」":"出口报关、进口清关文件按物流命名规范"}统一改名，先核对再改">${ico("pencil")} 规范命名</button>`:""}${items.length>1?`<button class="btn btn-sm" data-afbulk="${cwd}" title="把这一层的文件统一改成「前缀_01」这样">${ico("pencil")} 批量改名</button>`:""}${cwd?`<button class="btn btn-sm" data-afren="${cwd}" title="重命名当前文件夹">${ico("pencil")} 改名</button><button class="btn btn-sm" data-afmv="${cwd}" title="把当前文件夹移到别的分类/文件夹">⤴ 移动</button><button class="btn btn-sm" data-afdel="${cwd}" title="删除当前文件夹">${ico("trash")}</button>`:""}</span>`}
   </div>`;
   const rows=subs.map(f=>`<div class="afd" data-afgo="${f.fid}"${isViewer()?"":` data-afdrop="${f.fid}" data-afdrag="${f.fid}" draggable="true"`}>
-      ${isViewer()?"":`<span class="afd-h" title="拖动调整顺序">⠿</span>`}<span class="afd-ic">📁</span><span class="afd-nm">${esc(f.name)}</span>
+      ${isViewer()?"":`<span class="afd-h" title="拖动调整顺序">⠿</span>`}<span class="afd-ic">${ico("folder")}</span><span class="afd-nm">${esc(f.name)}</span>
       <span class="afd-cnt">${afCount(rec,group,f.fid)} 个文件${afSubCount(rec,f.fid)?` · ${afSubCount(rec,f.fid)} 个子文件夹`:""}</span>
-      ${isViewer()?"":`<span class="afd-b"><button class="btn btn-sm" data-afren="${f.fid}" title="重命名">✎</button><button class="btn btn-sm" data-afmv="${f.fid}" title="移动到别的分类/文件夹">⤴</button><button class="btn btn-sm" data-afdel="${f.fid}" title="删除">🗑</button></span>`}
+      ${isViewer()?"":`<span class="afd-b"><button class="btn btn-sm" data-afren="${f.fid}" title="重命名">${ico("pencil")}</button><button class="btn btn-sm" data-afmv="${f.fid}" title="移动到别的分类/文件夹">⤴</button><button class="btn btn-sm" data-afdel="${f.fid}" title="删除">${ico("trash")}</button></span>`}
     </div>`).join("");
-  const upRow=cwd?`<div class="afd up" data-afgo="${esc(cur.parent||"")}"${isViewer()?"":` data-afdrop="${esc(cur.parent||"")}"`}><span class="afd-ic">⬅</span><span class="afd-nm">上一层</span></div>`:"";
+  const upRow=cwd?`<div class="afd up" data-afgo="${esc(cur.parent||"")}"${isViewer()?"":` data-afdrop="${esc(cur.parent||"")}"`}><span class="afd-ic">${ico("back")}</span><span class="afd-nm">上一层</span></div>`:"";
   const compact=(rec.status==="完结"||rec.status==="已取消")&&!openAttZones.has(key)&&!isViewer();
   return `<div class="att-box">${crumb}${upRow}${rows}
     ${items.length?`<div class="att-grid" data-attgrid="${group}">${items.map(({a,i})=>attItemHTML(rec,a,i,true)).join("")}</div>`
@@ -7493,7 +7526,7 @@ function openDrawer(id,keep){
   const sel=(rec.quotes||[]).find(q=>q.selected);
   $("#dwActions").innerHTML=actionsHTML(rec);
   $("#dwBody").innerHTML=`
-    <div class="sec" data-sec="基本信息"><div class="sec-hd"><span class="fold">▼</span>基本信息<span class="hdbtns"><button class="btn btn-sm" id="btnRfq" title="生成一份可以直接发给厂商的询价单">📤 询价单</button><button class="btn btn-sm" id="btnEditInfo">✎ 编辑</button><button class="btn btn-sm btn-danger" id="btnDelRec" title="删除这条采购记录">🗑 删除</button></span></div><div class="sec-bd">
+    <div class="sec" data-sec="基本信息"><div class="sec-hd"><span class="fold">▼</span>基本信息<span class="hdbtns"><button class="btn btn-sm" id="btnRfq" title="生成一份可以直接发给厂商的询价单">${ico("send")} 询价单</button><button class="btn btn-sm" id="btnEditInfo">${ico("pencil")} 编辑</button><button class="btn btn-sm btn-danger" id="btnDelRec" title="删除这条采购记录">${ico("trash")} 删除</button></span></div><div class="sec-bd">
       <dl class="kv">
         <dt>项目号</dt><dd class="mono">${esc(fullJob(rec)||"—")}</dd>
         <dt>目的地</dt><dd>${esc(rec.dest||"—")}</dd>
@@ -7517,7 +7550,7 @@ function openDrawer(id,keep){
           <td data-lb="备注">${linkify(q.note||"")}</td>
           <td class="qt-act" style="white-space:nowrap">
             ${!q.selected?`<button class="btn btn-sm" onclick="pickQuote('${rec.id}',${i})">选定</button>`:`<button class="btn btn-sm" onclick="unpickQuote('${rec.id}',${i})">取消选定</button>`}
-            ${(canQuote(rec)&&!isViewer()&&q.supplier)?`<button class="btn btn-sm" onclick="qtUpload('${rec.id}',${i})" title="上传「${esc(q.supplier)}」的报价单，放进这家的文件夹并自动命名">📎 报价单${qtCount(rec,String(q.supplier).trim())?` <span class="cnum">${qtCount(rec,String(q.supplier).trim())}</span>`:""}</button>`:""}
+            ${(canQuote(rec)&&!isViewer()&&q.supplier)?`<button class="btn btn-sm" onclick="qtUpload('${rec.id}',${i})" title="上传「${esc(q.supplier)}」的报价单，放进这家的文件夹并自动命名">${ico("clip")} 报价单${qtCount(rec,String(q.supplier).trim())?` <span class="cnum">${qtCount(rec,String(q.supplier).trim())}</span>`:""}</button>`:""}
             <button class="btn btn-sm" onclick="openEditQuote('${rec.id}',${i})">改</button>
             <button class="btn btn-sm btn-danger" onclick="delQuote('${rec.id}',${i})">删</button>
           </td></tr>`).join("")}
@@ -7538,7 +7571,7 @@ function openDrawer(id,keep){
       ${canQuote(rec)?`<div class="att-sub"><span>报价单 / 附件</span><span class="tip">报价单、规格书、形式发票…</span></div>${attBlockHTML(rec,"报价")}`:""}
     </div></div>`:""}
 
-    ${isOrdered(rec)?`<div class="sec" data-sec="订单信息"><div class="sec-hd"><span class="fold">▼</span>订单信息<span class="hdbtns"><button class="btn btn-sm" id="btnEditOrder">✎ 编辑</button></span></div><div class="sec-bd">
+    ${isOrdered(rec)?`<div class="sec" data-sec="订单信息"><div class="sec-hd"><span class="fold">▼</span>订单信息<span class="hdbtns"><button class="btn btn-sm" id="btnEditOrder">${ico("pencil")} 编辑</button></span></div><div class="sec-bd">
       <dl class="kv">
         <dt>供应商</dt><dd>${esc(orderInfo(rec).supplier||"—")}${orderInfo(rec).overridden?' <span style="font-size:11px;color:var(--steel)">(已手工调整)</span>':""}</dd>
         <dt>金额</dt><dd class="mono">${orderInfo(rec).amount||"—"}</dd>
@@ -7724,7 +7757,7 @@ function ackRowHTML(r){
   if(r.ack) return `<div class="ack-row ok">✓ ${esc(r.ack.by)} 已确认收到 · ${fmtDT(r.ack.at)}</div>`;
   const h=Math.floor(ackHours(r));
   const who=r.requester?`${esc(r.requester)} 之外的账号`:"另一个账号";
-  return `<div class="ack-row ${ackLate(r)?"late":""}">⏳ 等 ${who} 确认收到${h>=1?` · 已等 ${h} 小时`:""}${ackLate(r)?`（超过 ${ACK_HOURS} 小时）`:""}
+  return `<div class="ack-row ${ackLate(r)?"late":""}">${ico("hourglass")} 等 ${who} 确认收到${h>=1?` · 已等 ${h} 小时`:""}${ackLate(r)?`（超过 ${ACK_HOURS} 小时）`:""}
     ${canAck(r)?"":`<span class="tip">${isViewer()?"只读账号不能确认":(authUser()===(r.requester||"")?"需求是你发的，得由对方确认":"")}</span>`}</div>`;
 }
 function actionsHTML(r){
@@ -7817,9 +7850,9 @@ function renderAlert(){
   if(!list.length&&!waits.length){ el.style.display="none"; alertOnly=false; el.classList.remove("on"); return; }
   const narrow=narrowUI();
   const parts=[];
-  if(list.length) parts.push(narrow?`⚠ ${late}${soon?" / "+soon:""}`:`⚠ 逾期 ${late}${soon?` · 7天内 ${soon}`:""}`);
-  if(waits.length) parts.push(narrow?`⏳ ${waits.length}`:`⏳ ${waits.length} 项待确认`);
-  el.style.display=""; el.textContent=parts.join(" · ");
+  if(list.length) parts.push(narrow?`${ico("alert")} ${late}${soon?" / "+soon:""}`:`${ico("alert")} 逾期 ${late}${soon?` · 7天内 ${soon}`:""}`);
+  if(waits.length) parts.push(narrow?`${ico("hourglass")} ${waits.length}`:`${ico("hourglass")} ${waits.length} 项待确认`);
+  el.style.display=""; el.innerHTML=parts.join(" · ");
   el.classList.toggle("on",alertOnly);
   el.classList.toggle("warnonly",!list.length&&!!waits.length);
   el.title=[...list.slice(0,6).map(x=>`${x.r.title} · ${x.a.lv}(${x.a.src} ${fmtD(x.a.dl)})`),
@@ -8716,7 +8749,7 @@ let bfFiles=[];
 const BF_TIPS={"需求":"图纸、规格、照片","报价":"报价单、形式发票","合同与付款":"","送审":"","物流":""};
 function renderBfAtt(){
   const X=`<svg class="ix" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>`;
-  const fileRow=([f,i],inFd)=>`<div class="bf-af${inFd?" in":""}"><span class="fn" title="${esc(f.file.name)}">${/^image\//.test(f.file.type)?"🖼":"📎"} ${esc(f.file.name)}</span><span class="sz">${fmtSize(f.file.size)}</span>
+  const fileRow=([f,i],inFd)=>`<div class="bf-af${inFd?" in":""}"><span class="fn" title="${esc(f.file.name)}">${/^image\//.test(f.file.type)?ico("image"):ico("clip")} ${esc(f.file.name)}</span><span class="sz">${fmtSize(f.file.size)}</span>
         <button type="button" class="rm" data-bfrm="${i}" title="去掉">${X}</button></div>`;
   const zone=g=>{
     const fds=tplFor(g)||[];
@@ -8725,7 +8758,7 @@ function renderBfAtt(){
     const root=all.filter(([f])=>!fds.includes(f.folder||""));
     return `<div class="bf-az" data-bfz="${g}">
       <div class="bf-azh"><b>${g}</b>${all.length?`<span class="n">${all.length}</span>`:""}<span class="tip">${BF_TIPS[g]||""}</span></div>
-      ${fds.map(n=>{ const fs=inFd(n); return `<div class="bf-fd" data-bffd="${esc(n)}" title="点这里选文件，或把文件拖到这一行"><span class="nm">📁 ${esc(n)}</span><span class="c">${fs.length||""}</span><span class="pl" aria-hidden="true">＋</span></div>${fs.map(x=>fileRow(x,true)).join("")}`; }).join("")}
+      ${fds.map(n=>{ const fs=inFd(n); return `<div class="bf-fd" data-bffd="${esc(n)}" title="点这里选文件，或把文件拖到这一行"><span class="nm">${ico("folder")} ${esc(n)}</span><span class="c">${fs.length||""}</span><span class="pl" aria-hidden="true">＋</span></div>${fs.map(x=>fileRow(x,true)).join("")}`; }).join("")}
       ${root.map(x=>fileRow(x,false)).join("")}
       <button type="button" class="o-add" data-bfadd="${g}">${fds.length?"＋ 其他文件":"＋ 添加"}</button>
     </div>`; };
@@ -9344,7 +9377,7 @@ async function checkRepoSize(){
     const kb=j.size||0, pct=Math.min(100,Math.round(kb/1048576/10*100));
     const atts=state.records.reduce((a,x)=>a+((x.attachments||[]).length),0);
     let warn="",color="var(--steel)";
-    if(kb>=5*1048576){ warn=" ⚠ 已超 5 GB，建议按年份换新数据仓库"; color="var(--reject)"; }
+    if(kb>=5*1048576){ warn=" "+ico("alert")+" 已超 5 GB，建议按年份换新数据仓库"; color="var(--reject)"; }
     else if(kb>=3*1048576){ warn=" · 接近一半容量，注意大文件"; color="var(--safety)"; }
     box.innerHTML=`<div style="color:${color}"><b style="font-family:var(--mono)">${fmtMB(kb)}</b> / 建议上限 10 GB（${pct}%）${warn}</div>
       <div style="margin-top:5px;height:6px;background:var(--line-soft);border-radius:3px;overflow:hidden">
@@ -9536,7 +9569,7 @@ $("#sTlBtn").addEventListener("click",compactTimelines);
 $("#sDataBtn").addEventListener("click",()=>{
   const d=dataSize(), KB=n=>Math.round(n/1024)+"KB";
   $("#sDataInfo").innerHTML=`合计 <b>${KB(d.total)}</b> · 时间线 ${KB(d.时间线)} · 附件条目 ${KB(d.附件条目)} · 文件夹 ${KB(d.文件夹)} · 报价付款 ${KB(d.报价付款)} · 供应商 ${KB(d.供应商)}`
-    +`<br>${d.total>1048576?"⚠️ 已超过 1MB：读取会自动改用 raw 方式（本版已支持），旧版页面需强刷":"离 1MB 还有 "+KB(1048576-d.total)}`;
+    +`<br>${d.total>1048576?ico("alert")+" 已超过 1MB：读取会自动改用 raw 方式（本版已支持），旧版页面需强刷":"离 1MB 还有 "+KB(1048576-d.total)}`;
 });
 $$(".modal-mask").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)tryCloseModal(m)}));
 
@@ -9546,7 +9579,7 @@ $("#btnNew").addEventListener("click",()=>{ $("#nReq").value=cfg.name||""; $("#n
 let pendingFiles=[];
 function renderPendingAtt(){
   $("#nAttList").innerHTML=pendingFiles.map((f,i)=>`<div style="display:flex;align-items:center;gap:8px;font-size:13px;border:1px solid var(--line-soft);border-radius:6px;padding:6px 10px">
-    <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${/^image\//.test(f.type)?"🖼":"📎"} ${esc(f.name)}</span>
+    <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${/^image\//.test(f.type)?ico("image"):ico("clip")} ${esc(f.name)}</span>
     <span style="color:var(--steel);flex-shrink:0">${fmtSize(f.size)}</span>
     <button class="btn btn-sm" data-rmatt="${i}"><svg class="ix" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button></div>`).join("");
   $$("#nAttList [data-rmatt]").forEach(b=>b.addEventListener("click",()=>{ pendingFiles.splice(+b.dataset.rmatt,1); renderPendingAtt(); }));
@@ -10252,7 +10285,7 @@ $("#btnTheme").addEventListener("click",()=>{
   const dark=!document.body.classList.contains("dark");
   document.body.classList.toggle("dark",dark);
   storage.setItem("pt_theme",dark?"dark":"light");
-  const um=$("#umTheme"); if(um) um.innerHTML=dark?'<span class="ic">☀</span>浅色模式':'<span class="ic">🌙</span>深色模式';
+  const um=$("#umTheme"); if(um) um.innerHTML=dark?'<span class="ic">'+ico("sun")+'</span>浅色模式':'<span class="ic">'+ico("moon")+'</span>深色模式';
 });
 $("#bulkTo").innerHTML='<option value="">改为状态…</option>'+ALL_STATUS.map(x=>`<option>${x}</option>`).join("");
 $("#bulkTo").addEventListener("change",e=>{ const v=e.target.value; e.target.value=""; if(v) bulkStatus(v); });
@@ -10431,7 +10464,7 @@ function startApp(){
   loadData(true);
 }
 (function init(){
-  if(storage.getItem("pt_theme")==="dark"){ document.body.classList.add("dark"); const um=document.getElementById("umTheme"); if(um) um.innerHTML='<span class="ic">☀</span>浅色模式'; }
+  if(storage.getItem("pt_theme")==="dark"){ document.body.classList.add("dark"); const um=document.getElementById("umTheme"); if(um) um.innerHTML='<span class="ic">'+ico("sun")+'</span>浅色模式'; }
   $("#lgBtn").addEventListener("click",doLogin);
   $("#lgPass").addEventListener("keydown",e=>{ if(e.key==="Enter") doLogin(); });
   $("#lgUser").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#lgPass").focus(); });
