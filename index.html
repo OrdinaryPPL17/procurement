@@ -209,6 +209,13 @@ header{background:var(--card);border-bottom:2px solid var(--ink);position:sticky
 .card .ttl h3{margin:0;min-width:0}
 .card .ttl .tag.dest{flex-shrink:0;align-self:center;white-space:nowrap}
 .card h3{font-size:14px;font-weight:700;line-height:1.35}
+/* 卡片一律等高:编号行、品名行、英文行、底栏各占固定一行。没有英文名也留空行;
+   品名 / 英文名太长截断(悬停看全文,见 autoTitle),不换行把卡片撑高 */
+.card .rid{min-height:21px}
+.card .ttl{min-height:21px}
+.card .ttl h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .ten-sm{height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .foot{min-height:20px}
 .card .foot .rno{font-family:var(--mono);font-size:11px;color:var(--steel)}
 .tag{font-size:11px;padding:2px 8px;border-radius:4px;background:var(--line-soft);color:var(--ink-soft);font-family:var(--mono)}
 .tag.job{background:var(--ink);color:#fff}
@@ -4147,7 +4154,7 @@ function cardHTML(r){
       <span class="rid-r">${dt?`<span class="due-t ${dt.late?"overdue":""}" title="${esc(dt.tip)}${dt.late?" · 已逾期":""}">${dt.label} ${esc(shortD(dt.text))}</span>`:""}</span>
     </div>
     <div class="ttl"><h3>${hl(r.title)}</h3>${r.dest?`<span class="tag dest" title="目的地 ${esc(r.dest)}">${hl(r.dest)}</span>`:""}</div>
-    ${r.titleEn?`<div class="ten-sm">${hl(r.titleEn)}</div>`:""}
+    <div class="ten-sm">${r.titleEn?hl(r.titleEn):""}</div>
     ${railHTML(r)}
     <div class="foot"><span class="who">${avatarHTML(r.requester||"—")}<span class="rno">${hl(r.id)}</span></span><span class="att">${ackBadgeHTML(r)}${(r.attachments||[]).length?"📎"+r.attachments.length:""} ${(r.quotes||[]).length?"💰"+r.quotes.length:""}</span></div>
   </article>`;
