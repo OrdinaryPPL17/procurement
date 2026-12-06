@@ -991,6 +991,7 @@ body.dw-filedrag #dwBody .att-add.file-dest[data-attopen]{font-size:0}
   #connText{display:none}
   .sync-chip{padding:6px}
   #userChip{padding:4px 7px;font-size:11px}
+  #userChip .uc-nm{display:none}   /* 手机顶栏放不下:只留头像(多了「待核对」chip 以后账号会挤到第二行)。「（只读）」照样显示 */
   .chip.alert{font-size:11px;padding:4px 8px}
   /* 筛选条:默认收起,点「筛选」展开 */
   .filters{align-items:center}
@@ -1417,15 +1418,12 @@ body.dark .md-row .fx{background:#4A555F}
 .nm-ext{font-family:var(--mono);font-size:12px;color:var(--steel);flex:none;width:40px}
 .nm-nop{flex:0 0 240px;font-size:12px;color:var(--steel)}
 .nm-row.off .nm-ctl input{color:var(--steel)}
-/* 数据体检:看板顶部提示条 + 弹窗 */
-.qc-wrap{max-width:1600px;margin:0 auto;width:100%;padding:12px 20px 0;flex-shrink:0}
-.qc-wrap[hidden]{display:none}
-.qc-bar{display:flex;align-items:center;gap:10px;width:100%;min-width:0;text-align:left;background:var(--safety-soft);border:1px solid var(--line);border-left:3px solid var(--safety);border-radius:6px;padding:7px 12px;font:inherit;font-size:13px;line-height:18px;color:var(--ink);cursor:pointer}
-.qc-bar:hover{border-color:var(--safety)}
-.qc-bar .ix{width:14px;height:14px;color:var(--safety);flex:none}
-.qc-bar b{font-weight:600;flex:none}
-.qc-bar-sum{color:var(--ink-soft);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
-.qc-bar-go{color:var(--safety);font-weight:600;font-size:12px;flex:none}
+/* 数据体检:顶栏「n 处待核对」chip(挨着逾期 chip) + 弹窗 */
+.chip.qc{border-color:var(--safety);background:var(--safety-soft);color:var(--safety);cursor:pointer;font-weight:700}
+.chip.qc:hover{background:var(--safety);color:#fff}
+.chip.qc .ico{width:13px;height:13px;vertical-align:0}
+body.dark .chip.qc{background:var(--safety-soft);border-color:#8A4A1E;color:#FF9B4D}
+body.dark .chip.qc:hover{background:var(--safety);color:#fff}
 #mQc .modal{width:min(780px,100%)}
 .qc-head{font-size:12.5px;color:var(--ink-soft);line-height:1.55;margin-bottom:12px}
 .qc-grp+.qc-grp{margin-top:16px}
@@ -1765,6 +1763,7 @@ body.dark .psub .st.报价,body.dark .psub .st.审批{background:#1E2A3C;color:#
     </div>
     <div class="hd-mid">
       <span class="chip alert" id="alertChip" style="display:none" title="点击只看预警项"></span>
+      <button type="button" class="chip qc" id="qcChip" style="display:none"></button>
     </div>
     <div class="hd-right">
       <button class="btn btn-primary" id="btnNew">＋ 发布<span class="hide-sm">采购需求</span></button>
@@ -1796,7 +1795,6 @@ body.dark .psub .st.报价,body.dark .psub .st.审批{background:#1E2A3C;color:#
   <span class="count-note" id="countNote"></span>
 </div>
 
-<div class="qc-wrap" id="qcWrap" hidden><button class="qc-bar" id="qcBar" type="button"><svg class="ix" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2L14.6 13.6H1.4Z" stroke-linejoin="round"/><path d="M8 6.6v3.2M8 11.7v.1"/></svg><b id="qcBarN"></b><span class="qc-bar-sum" id="qcBarSum"></span><span class="qc-bar-go">查看 ›</span></button></div>
 <main class="board" id="board"></main>
 <main class="cal-wrap" id="calView" style="display:none">
   <div class="cal-bar">
@@ -2548,7 +2546,7 @@ body.dark .psub .st.报价,body.dark .psub .st.审批{background:#1E2A3C;color:#
 
 <script>
 "use strict";
-const ICO_P={user:'<circle cx="8" cy="5.4" r="2.7"/><path d="M2.8 14c.6-2.8 2.7-4.3 5.2-4.3s4.6 1.5 5.2 4.3"/>',building:'<path d="M3 14V2.5h7V14M10 6h3v8M1.8 14h12.4M5.3 5h2.4M5.3 7.8h2.4M5.3 10.6h2.4"/>',package:'<path d="M8 1.8l5.6 3v6.4L8 14.2l-5.6-3V4.8zM2.4 4.8L8 7.8l5.6-3M8 7.8v6.4M5.2 3.3l5.6 3"/>',import:'<path d="M8 2v8M4.8 6.8L8 10l3.2-3.2M2.5 13.5h11"/>',moon:'<path d="M13.4 9.7A5.6 5.6 0 0 1 6.3 2.6a5.6 5.6 0 1 0 7.1 7.1z"/>',sun:'<circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/>',db:'<ellipse cx="8" cy="3.8" rx="5.2" ry="2"/><path d="M2.8 3.8v8.4c0 1.1 2.3 2 5.2 2s5.2-.9 5.2-2V3.8M2.8 8c0 1.1 2.3 2 5.2 2s5.2-.9 5.2-2"/>',logout:'<path d="M6.2 2.5H3.2a.7.7 0 0 0-.7.7v9.6c0 .4.3.7.7.7h3M10.5 5l3 3-3 3M13.5 8H6"/>',printer:'<path d="M4.5 5.8V2h7v3.8M4.5 11.5H2.8a1 1 0 0 1-1-1V6.8a1 1 0 0 1 1-1h10.4a1 1 0 0 1 1 1v3.7a1 1 0 0 1-1 1h-1.7M4.5 9.3h7V14h-7z"/>',receipt:'<path d="M3.5 1.8h9v12.4l-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-1.5 1zM5.8 5h4.4M5.8 7.6h4.4M5.8 10.2h2.6"/>',folder:'<path d="M1.8 4.2a1 1 0 0 1 1-1h3.4l1.5 1.6h5.5a1 1 0 0 1 1 1v6.8a1 1 0 0 1-1 1H2.8a1 1 0 0 1-1-1z"/>',file:'<path d="M4 1.8h5.2L12.5 5v9.2H4zM9 1.8v3.4h3.5"/>',back:'<path d="M6 3.5L2.5 7 6 10.5M2.5 7h7a4 4 0 0 1 4 4v1.5"/>',clip:'<path d="M13 7.4l-5.3 5.3a3.1 3.1 0 0 1-4.4-4.4l5.6-5.6a2 2 0 0 1 2.9 2.9L6.2 11.2a1 1 0 0 1-1.5-1.5l4.9-4.9"/>',tag:'<path d="M1.8 7.3V2.6a.8.8 0 0 1 .8-.8h4.7l6.9 6.9-5.5 5.5z"/><circle cx="4.9" cy="4.9" r="1"/>',camera:'<path d="M2 5.2a1 1 0 0 1 1-1h2l1.2-1.6h3.6L11 4.2h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/><circle cx="8" cy="8.6" r="2.3"/>',trash:'<path d="M2.5 4h11M6 4V2.4h4V4M3.8 4l.7 9.6h7l.7-9.6M6.6 6.6v4.6M9.4 6.6v4.6"/>',send:'<path d="M14.2 1.8L7 9M14.2 1.8L9.6 14.2 7 9 1.8 6.4z"/>',copy:'<rect x="5.5" y="5.5" width="8.5" height="8.5" rx="1"/><path d="M10.5 5.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v6.5a1 1 0 0 0 1 1h2.5"/>',hourglass:'<path d="M4 1.8h8M4 14.2h8M4.8 1.8c0 3.2 3.2 3.9 3.2 6.2s-3.2 3-3.2 6.2M11.2 1.8c0 3.2-3.2 3.9-3.2 6.2s3.2 3 3.2 6.2"/>',alert:'<path d="M8 2.2l6.6 11.4H1.4z"/><path d="M8 6.6v3.2M8 11.7v.1"/>',pencil:'<path d="M10.8 2.4l2.8 2.8-8 8H2.8v-2.8zM9.2 4l2.8 2.8"/>',image:'<rect x="2" y="2.5" width="12" height="11" rx="1"/><circle cx="5.6" cy="6" r="1.2"/><path d="M14 10.6l-3.4-3.4-7.1 6.3"/>'};
+const ICO_P={user:'<circle cx="8" cy="5.4" r="2.7"/><path d="M2.8 14c.6-2.8 2.7-4.3 5.2-4.3s4.6 1.5 5.2 4.3"/>',building:'<path d="M3 14V2.5h7V14M10 6h3v8M1.8 14h12.4M5.3 5h2.4M5.3 7.8h2.4M5.3 10.6h2.4"/>',package:'<path d="M8 1.8l5.6 3v6.4L8 14.2l-5.6-3V4.8zM2.4 4.8L8 7.8l5.6-3M8 7.8v6.4M5.2 3.3l5.6 3"/>',import:'<path d="M8 2v8M4.8 6.8L8 10l3.2-3.2M2.5 13.5h11"/>',moon:'<path d="M13.4 9.7A5.6 5.6 0 0 1 6.3 2.6a5.6 5.6 0 1 0 7.1 7.1z"/>',sun:'<circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/>',db:'<ellipse cx="8" cy="3.8" rx="5.2" ry="2"/><path d="M2.8 3.8v8.4c0 1.1 2.3 2 5.2 2s5.2-.9 5.2-2V3.8M2.8 8c0 1.1 2.3 2 5.2 2s5.2-.9 5.2-2"/>',logout:'<path d="M6.2 2.5H3.2a.7.7 0 0 0-.7.7v9.6c0 .4.3.7.7.7h3M10.5 5l3 3-3 3M13.5 8H6"/>',printer:'<path d="M4.5 5.8V2h7v3.8M4.5 11.5H2.8a1 1 0 0 1-1-1V6.8a1 1 0 0 1 1-1h10.4a1 1 0 0 1 1 1v3.7a1 1 0 0 1-1 1h-1.7M4.5 9.3h7V14h-7z"/>',receipt:'<path d="M3.5 1.8h9v12.4l-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-1.5 1zM5.8 5h4.4M5.8 7.6h4.4M5.8 10.2h2.6"/>',folder:'<path d="M1.8 4.2a1 1 0 0 1 1-1h3.4l1.5 1.6h5.5a1 1 0 0 1 1 1v6.8a1 1 0 0 1-1 1H2.8a1 1 0 0 1-1-1z"/>',file:'<path d="M4 1.8h5.2L12.5 5v9.2H4zM9 1.8v3.4h3.5"/>',back:'<path d="M6 3.5L2.5 7 6 10.5M2.5 7h7a4 4 0 0 1 4 4v1.5"/>',clip:'<path d="M13 7.4l-5.3 5.3a3.1 3.1 0 0 1-4.4-4.4l5.6-5.6a2 2 0 0 1 2.9 2.9L6.2 11.2a1 1 0 0 1-1.5-1.5l4.9-4.9"/>',tag:'<path d="M1.8 7.3V2.6a.8.8 0 0 1 .8-.8h4.7l6.9 6.9-5.5 5.5z"/><circle cx="4.9" cy="4.9" r="1"/>',camera:'<path d="M2 5.2a1 1 0 0 1 1-1h2l1.2-1.6h3.6L11 4.2h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/><circle cx="8" cy="8.6" r="2.3"/>',trash:'<path d="M2.5 4h11M6 4V2.4h4V4M3.8 4l.7 9.6h7l.7-9.6M6.6 6.6v4.6M9.4 6.6v4.6"/>',send:'<path d="M14.2 1.8L7 9M14.2 1.8L9.6 14.2 7 9 1.8 6.4z"/>',copy:'<rect x="5.5" y="5.5" width="8.5" height="8.5" rx="1"/><path d="M10.5 5.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v6.5a1 1 0 0 0 1 1h2.5"/>',qc:'<rect x="3" y="2.5" width="10" height="12" rx="1"/><path d="M6 2.5V1.6h4v.9M5.6 8.6l1.6 1.6 3.2-3.2"/>',hourglass:'<path d="M4 1.8h8M4 14.2h8M4.8 1.8c0 3.2 3.2 3.9 3.2 6.2s-3.2 3-3.2 6.2M11.2 1.8c0 3.2-3.2 3.9-3.2 6.2s3.2 3 3.2 6.2"/>',alert:'<path d="M8 2.2l6.6 11.4H1.4z"/><path d="M8 6.6v3.2M8 11.7v.1"/>',pencil:'<path d="M10.8 2.4l2.8 2.8-8 8H2.8v-2.8zM9.2 4l2.8 2.8"/>',image:'<rect x="2" y="2.5" width="12" height="11" rx="1"/><circle cx="5.6" cy="6" r="1.2"/><path d="M14 10.6l-3.4-3.4-7.1 6.3"/>'};
 /* 线条图标:16×16、描边 1.5、跟随文字颜色。属性写在 svg 上,弹出的新窗口(询价单)里没有本页 CSS 也能正常显示 */
 function ico(n){ return `<svg class="ico" viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO_P[n]||""}</svg>`; }
 /* ================= 基础 ================= */
@@ -2634,7 +2632,7 @@ function enterApp(u){
     setTimeout(()=>{ gate.classList.add("hidden"); gate.classList.remove("leaving"); },500);
     setTimeout(()=>document.body.classList.remove("entering"),900);
   }
-  document.querySelector("#userChip").innerHTML=avatarHTML(u)+" "+esc(u)+(READONLY_USERS.includes(u)?"（只读）":"")+' <span class="cv">▾</span>';
+  document.querySelector("#userChip").innerHTML=avatarHTML(u)+'<span class="uc-nm"> '+esc(u)+'</span>'+(READONLY_USERS.includes(u)?"（只读）":"")+' <span class="cv">▾</span>';
   document.body.classList.toggle("readonly",READONLY_USERS.includes(u));
   startApp();
 }
@@ -10109,13 +10107,13 @@ function qcIssues(withOk){
   return out.sort((a,b)=>(ord[a.g]-ord[b.g])||po(a).localeCompare(po(b),"zh"));
 }
 function qcBarRender(){
-  const w=$("#qcWrap"); if(!w) return;
-  const list=(viewMode==="board"&&state.loaded&&authUser()&&!isViewer())?qcIssues():[];
-  w.hidden=!list.length;
+  const el=$("#qcChip"); if(!el) return;
+  const list=(state.loaded&&authUser()&&!isViewer())?qcIssues():[];
+  el.style.display=list.length?"":"none";
   if(list.length){
     const c={}; list.forEach(x=>c[x.g]=(c[x.g]||0)+1);
-    $("#qcBarN").textContent=`${list.length} 处数据待核对`;
-    $("#qcBarSum").textContent=QC_GROUPS.filter(([g])=>c[g]).map(([g,t])=>`${t} ${c[g]}`).join("　·　");
+    el.innerHTML=`${ico("qc")} ${list.length}${narrowUI()?"":" 处待核对"}`;
+    el.title=`数据体检：${QC_GROUPS.filter(([g])=>c[g]).map(([g,t])=>`${t} ${c[g]}`).join(" · ")}\n点击查看`;
   }
   if($("#mQc").classList.contains("open")) qcRender();
 }
@@ -10203,7 +10201,7 @@ async function qcPolFixAll(){
   });
   back.forEach(id=>mo.observe($("#"+id),{attributes:true,attributeFilter:["class"]}));
 }
-$("#qcBar").addEventListener("click",openQc);
+$("#qcChip").addEventListener("click",openQc);
 
 /* ===== 补齐供应商简称 =====
    建议:去掉括号、开头的「省 / 市 / 区县」和结尾的「有限公司」之类。
