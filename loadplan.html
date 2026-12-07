@@ -101,7 +101,20 @@ canvas#cv.move{cursor:move}
 
 /* ===== sidebar ===== */
 .side{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.kpis{padding:12px 14px 10px;display:grid;grid-template-columns:1fr 1fr;gap:7px;border-bottom:1px solid var(--line)}
+.kpis{padding:12px 14px 10px;display:grid;grid-template-columns:1fr 1fr;gap:7px;border-bottom:1px solid var(--line);position:relative}
+.kpis.mini{grid-template-columns:repeat(5,minmax(0,1fr)) 22px;gap:4px;padding:8px 10px 8px 14px;align-items:stretch}
+.km{min-width:0;padding:4px 6px;border-radius:7px;border:1px solid transparent;cursor:default}
+.km .k{font-size:10.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.km .v{font:600 13.5px/1.3 var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.km .v small{font:500 10px var(--mono);color:var(--sub);margin-left:1px}
+.km .bar{height:3px;border-radius:2px;background:#edf0f4;margin-top:3px;overflow:hidden}
+.km .bar i{display:block;height:100%;background:var(--accent)}
+.km.warn{background:var(--warn-bg);border-color:var(--warn-line)}.km.warn .v{color:var(--warn)}.km.warn .bar i{background:#d97706}
+.km.bad{background:var(--bad-bg);border-color:var(--bad-line)}.km.bad .v{color:var(--bad)}.km.bad .bar i{background:var(--bad)}
+.km-un{grid-column:1/-1;font-size:11px;color:var(--bad);font-weight:600;padding:0 6px}
+.kpi-tg{border:1px solid var(--line2);background:#fff;border-radius:6px;cursor:pointer;color:var(--sub);font-size:11px;padding:0;line-height:1}
+.kpi-tg:hover{border-color:var(--accent);color:var(--accent-ink)}
+.kpi-tg.up{order:99;grid-column:1/-1;border:0;background:transparent;height:16px;font-size:11px;margin-bottom:-4px}
 .kpi{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;min-width:0}
 .kpi.wide{grid-column:1/-1;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;background:linear-gradient(135deg,#f3faf9,#fff)}
 .kpi .k{font-size:11px;color:var(--sub);display:flex;justify-content:space-between;gap:6px}
@@ -169,6 +182,22 @@ canvas#cv.move{cursor:move}
 .opt input{accent-color:var(--accent);margin:0}
 .opt.stk{border-color:#a7e4d9;background:#f0faf8}
 .opt.nostk{border-color:var(--bad-line);background:var(--bad-bg)}
+.opt.optn{cursor:default}
+.opt.optn input{width:56px;padding:2px 5px;border:1px solid var(--line2);border-radius:6px;font:inherit;font-family:var(--mono);text-align:center;background:#fff}
+.pal{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin-top:4px}
+.pal button{width:100%;aspect-ratio:1;min-width:18px;border-radius:6px;border:1.5px solid;cursor:pointer;padding:0}
+.pal button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--accent)}
+.pal.pop{position:fixed;z-index:50;width:252px;grid-template-columns:repeat(6,1fr);gap:7px;padding:10px;background:#fff;border:1px solid var(--line2);border-radius:10px;box-shadow:0 8px 28px rgba(15,23,42,.18);margin:0}
+button.sw{cursor:pointer;padding:0;transition:transform .12s}
+button.sw:hover{transform:scale(1.08)}
+.tag.sup{font-weight:600;background:#fff}
+.undo{display:inline-flex;gap:0}
+.undo .btn.ib{padding:7px 9px}
+.undo .btn.ib:first-child{border-radius:9px 0 0 9px}
+.undo .btn.ib:last-child{border-radius:0 9px 9px 0;margin-left:-1px}
+.undo .btn.ib svg{width:16px;height:16px}
+.undo .btn:disabled{opacity:.4;cursor:default}
+.undo .btn:disabled:hover{border-color:var(--line2);background:#fff;color:inherit}
 .factions{display:flex;justify-content:flex-end;gap:6px;margin-top:10px}
 .fmsg{margin-top:8px;font-size:12px;padding:7px 9px;border-radius:8px;display:none}
 .fmsg.ok{display:block;background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-line)}
@@ -203,6 +232,7 @@ button.tag{cursor:pointer}
 
 /* editor */
 .editor{margin-top:12px;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:#fff}
+#cargoList .editor{margin:4px 0 10px 18px;border-color:rgba(15,118,110,.35);box-shadow:0 2px 10px rgba(15,23,42,.06)}
 .editor .eh{display:flex;align-items:center;gap:9px;padding:10px 12px;background:#f8fafb;border-bottom:1px solid var(--line)}
 .editor .eh i{width:12px;height:12px;border-radius:3px;border:1.5px solid;flex:none}
 .editor .eh b{font-size:13px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -291,11 +321,13 @@ button.tag{cursor:pointer}
   <span class="grow"></span>
   <nav class="seg lang" id="langSeg" title="中文 / English"><button data-l="zh" class="active">中</button><button data-l="en">EN</button></nav>
   <div class="btns">
+    <span class="undo"><button class="btn ib" id="b-undo" title="撤销（Ctrl+Z）" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="btn ib" id="b-redo" title="重做（Ctrl+Y）" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></span>
     <button class="btn" id="b-open" title="打开已保存的方案文件（.json）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>打开</span></button>
     <button class="btn" id="b-save" title="把当前方案存成文件，下次可再打开"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h8V3M7 21v-7h10v7"/></svg><span>保存方案</span></button>
     <button class="btn" id="b-png" title="导出当前 3D 视图图片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span>PNG</span></button>
     <button class="btn primary" id="b-guide" title="导出一步一步的装箱指导 PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg><span>装箱指导 PDF</span></button>
     <input type="file" id="fileIn" accept=".json,application/json" hidden>
+    <datalist id="supList"></datalist>
   </div>
 </header>
 
@@ -322,7 +354,7 @@ button.tag{cursor:pointer}
       <hr>
       <button id="b-reset" title="复位视角"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
     </div>
-    <div class="ov ov-bl glass">拖拽旋转 · 滚轮缩放 · <kbd>右键</kbd> 平移 · 选中货物后<kbd>拖动</kbd>可移位</div>
+    <div class="ov ov-bl glass">拖拽旋转 · 滚轮缩放 · <kbd>右键</kbd> 平移 · 选中货物后<kbd>拖动</kbd>可移位 · <kbd>Ctrl</kbd>/<kbd>Shift</kbd> 点选或框选多件</div>
     <div class="tip" id="tip"></div>
     <div class="toast" id="toast"></div>
   </section>
@@ -349,7 +381,8 @@ button.tag{cursor:pointer}
           </div>
           <div id="fm-one">
             <div class="fgrid c2">
-              <label class="f full"><span>名称</span><input id="f-name" placeholder="如：钢托盘 A" required></label>
+              <label class="f"><span>名称</span><input id="f-name" placeholder="如：钢托盘 A" required></label>
+              <label class="f"><span>英文名称</span><input id="f-en" placeholder="可选，切到 EN 时显示"></label>
             </div>
             <div class="chips" id="dimPresets"></div>
             <div class="fgrid">
@@ -359,21 +392,22 @@ button.tag{cursor:pointer}
               <label class="f"><span>单件重 (kg)</span><input type="number" id="f-kg" min="0" step="any" value="500" required></label>
               <label class="f"><span>件数</span><input type="number" id="f-qty" min="1" value="1" required></label>
               <label class="f"><span>备注</span><input id="f-note" placeholder="可选"></label>
+              <label class="f full"><span>供应商 / 分组</span><input id="f-sup" list="supList" placeholder="可选，同一家自动同色"></label>
             </div>
             <div class="sw2">
-              <label class="opt stk" id="f-stk-l"><input type="checkbox" id="f-stack" checked><span id="f-stk-t">可叠：上面能放货</span></label>
-              <label class="opt" title="勾上后它只能放地面，不能叠到别的货上"><input type="checkbox" id="f-floor">只能落地</label>
+              <label class="opt optn stk" id="f-stk-l" title="1 = 不可叠（上面不能压货）；空着 = 不限">最多码<input type="number" id="f-max" min="0" step="1" placeholder="不限">层（含自己）</label>
+              <label class="opt" title="勾上后它不会叠到别的货上；同一种货可以互相叠，叠几层看「最多码」"><input type="checkbox" id="f-floor">只能落地</label>
               <label class="opt"><input type="checkbox" id="f-rot" checked>可水平转 90°</label>
             </div>
           </div>
           <div id="fm-paste" hidden>
             <label class="f full"><span>从 Excel / PL 复制几列后粘贴，每行一种货物</span>
-              <textarea id="f-paste" placeholder="名称	长	宽	高	单件重kg	件数	可叠(是/否)&#10;钢托盘A	1200	1000	1100	650	4	是&#10;玻璃架	2400	700	1500	900	2	否"></textarea></label>
+              <textarea id="f-paste" placeholder="名称	长	宽	高	单件重kg	件数	可叠(是/否/层数)	供应商&#10;钢托盘A	1200	1000	1100	650	4	3	苏麦克&#10;玻璃架	2400	700	1500	900	2	否"></textarea></label>
             <div class="fgrid c2" style="margin-top:7px">
               <label class="f"><span>尺寸单位</span><select id="f-unit"><option value="1">mm</option><option value="10">cm</option><option value="1000">m</option></select></label>
               <label class="f"><span>未填"可叠"时默认</span><select id="f-defstk"><option value="1">可叠</option><option value="0">不可叠</option></select></label>
             </div>
-            <div class="hintx" id="pastePreview">列顺序：名称、长、宽、高、单件重、件数、可叠（最后一列可省略）。表头行会自动跳过。</div>
+            <div class="hintx" id="pastePreview">列顺序：名称、长、宽、高、单件重、件数、可叠（是 / 否，或填最多码几层）、供应商、英文名称（后三列可省略）。表头行会自动跳过。</div>
           </div>
           <div class="factions">
             <button type="button" class="btn sm" id="f-cancel">取消</button>
@@ -477,11 +511,11 @@ var HOST=(function(){try{return (window.parent!==window&&window.parent.lpBridge)
 function SAMPLE(){return {
   name:'PL.xls · 20GP 发运',ctype:'20GP',C:{L:5898,W:2352,H:2393,pay:28200},gap:50,support:0.75,strategy:'compact',avoid:true,preferStack:true,
   lines:[
-    {id:'l1',name:'警示柱',L:1200,W:800,H:1270,kg:1198,qty:3,color:0,stack:false,floor:true,rot:true,note:''},
-    {id:'l2',name:'冲孔板木箱',L:3070,W:670,H:680,kg:323,qty:1,color:2,stack:true,floor:false,rot:true,note:''},
-    {id:'l3',name:'超白玻璃',L:2300,W:610,H:1220,kg:1300,qty:1,color:1,stack:false,floor:true,rot:false,note:'立放'},
-    {id:'l4',name:'沙发',L:1000,W:1080,H:900,kg:50,qty:2,color:3,stack:true,floor:false,rot:true,note:'2 箱叠放；按合计 100 kg 平分'},
-    {id:'l5',name:'五金长箱',L:4280,W:360,H:410,kg:160,qty:1,color:4,stack:true,floor:false,rot:false,note:''}
+    {id:'l1',name:'警示柱',en:'Warning post',L:1200,W:800,H:1270,kg:1198,qty:3,color:0,stack:false,floor:true,rot:true,note:''},
+    {id:'l2',name:'冲孔板木箱',en:'Perforated panel crate',L:3070,W:670,H:680,kg:323,qty:1,color:2,stack:true,floor:false,rot:true,note:''},
+    {id:'l3',name:'超白玻璃',en:'Ultra-clear glass',L:2300,W:610,H:1220,kg:1300,qty:1,color:1,stack:false,floor:true,rot:false,note:'立放'},
+    {id:'l4',name:'沙发',en:'Sofa',L:1000,W:1080,H:900,kg:50,qty:2,color:3,stack:true,floor:false,rot:true,note:'2 箱叠放；按合计 100 kg 平分'},
+    {id:'l5',name:'五金长箱',en:'Hardware long box',L:4280,W:360,H:410,kg:160,qty:1,color:4,stack:true,floor:false,rot:false,note:''}
   ],
   units:[
     {id:'u1',line:'l1',rot:false,pos:[0,0,0]},
@@ -493,7 +527,7 @@ function SAMPLE(){return {
     {id:'u7',line:'l4',rot:false,pos:[3220,1272,900]},
     {id:'u8',line:'l5',rot:false,pos:[1618,820,0]}
   ],
-  zones:[{id:'z1',name:'箱尾留空',geo:[4220,5898,1180,2352,0,2393]}]
+  zones:[{id:'z1',name:'箱尾留空',en:'Door-end space',geo:[4220,5898,1180,2352,0,2393]}]
 };}
 function BLANK(old){var c=old?JSON.parse(JSON.stringify(old.C)):JSON.parse(JSON.stringify(CONTAINERS['20GP']));delete c.name;
   return {name:L('新发运','New shipment'),ctype:old?old.ctype:'20GP',C:c,gap:50,support:0.75,strategy:'compact',avoid:true,preferStack:true,lines:[],units:[],zones:[]};}
@@ -521,7 +555,23 @@ function num(v,d){var n=parseFloat(v);return isFinite(n)?n:d;}
 /* ======================= 状态 ======================= */
 var plan,C,LINE={};
 var hidden={},hover=null,selected=null,RM=null,exporting=false;
-function reindex(){LINE={};plan.lines.forEach(function(l){LINE[l.id]=l;});C=plan.C;}
+function reindex(){LINE={};plan.lines.forEach(function(l){normLine(l);LINE[l.id]=l;});C=plan.C;}
+/* 码放层数:l.max = 最多码几层(含自己),0 = 不限,1 = 不可叠(上面不能压货)。
+   老数据只有 stack 布尔,打开时换算;l.stack 跟着 max 走,给老代码和文字用。
+   l.sup = 供应商 / 分组,同组同色 */
+function normLine(l){if(l.max==null||l.max==='')l.max=l.stack===false?1:0;l.max=Math.max(0,Math.round(+l.max||0));l.stack=l.max!==1;if(l.sup==null)l.sup='';}
+function capOf(l){return l.max>0?l.max:1e9;}
+function stkTxt(l,short){return l.max===1?L('不可叠','Not stackable'):l.max>1?(short?L('码 ','Max ')+l.max+L(' 层',' layers'):L('最多码 ','Max ')+l.max+L(' 层（含自己）',' layers (incl. itself)')):(short?L('可叠','Stackable'):L('可叠，不限层数','Stackable, no layer limit'));}
+/* 给已摆放的货标层数 p.ly:落地 = 1,叠在别的货上 = 下面那件 + 1 */
+function layerAll(P){
+  P.forEach(function(p){p.ly=null;});
+  P.slice().sort(function(a,b){return a.g[4]-b.g[4];}).forEach(function(p){
+    var k=1;
+    if(p.g[4]>=1)P.forEach(function(q){if(q!==p&&q.ly!=null&&Math.abs(q.g[5]-p.g[4])<=1&&ovl(p.g[0],p.g[1],q.g[0],q.g[1])>0&&ovl(p.g[2],p.g[3],q.g[2],q.g[3])>0)k=Math.max(k,q.ly+1);});
+    p.ly=k;
+  });
+  P.__ly=1;
+}
 function colorOf(l){return PALETTE[(l.color||0)%PALETTE.length];}
 function geoOf(u){
   if(!u.pos)return null;var l=LINE[u.line],dx=u.rot?l.W:l.L,dy=u.rot?l.L:l.W;
@@ -530,8 +580,10 @@ function geoOf(u){
 function placed(){return plan.units.filter(function(u){return !!u.pos;});}
 function unitsOf(l){return plan.units.filter(function(u){return u.line===l.id;});}
 function unitNo(u){return unitsOf(LINE[u.line]).indexOf(u)+1;}
-function unitName(u){var l=LINE[u.line];return l.qty>1?l.name+' #'+unitNo(u):l.name;}
-function shortOf(l){return l.name.replace(/\s/g,'').slice(0,2);}
+/* 显示名(货物 / 预留区):切到 EN 时用英文名 o.en,没填就还是中文名。存的 name 不变 */
+function nm(o){return !o?'':(LANG==='en'&&o.en?o.en:o.name);}
+function unitName(u){var l=LINE[u.line];return l.qty>1?nm(l)+' #'+unitNo(u):nm(l);}
+function shortOf(l){return nm(l).replace(/\s/g,'').slice(0,2);}
 function ensureQty(l){
   var us=unitsOf(l);
   while(us.length<l.qty){var u={id:uid('u'),line:l.id,rot:false,pos:null};plan.units.push(u);us.push(u);}
@@ -558,7 +610,7 @@ function syncAcross(){
   if(!DOC)return;DOC.boxes[BI]=plan;DOC.active=BI;DOC.name=plan.name;
   DOC.boxes.forEach(function(b,i){if(i===BI)return;b.name=plan.name;
     b.lines.forEach(function(x){var l=LINE[x.id];if(!l)return;
-      ['name','L','W','H','kg','stack','floor','rot','note','color','src','est'].forEach(function(k){if(l[k]===undefined)delete x[k];else x[k]=l[k];});});});
+      ['name','en','L','W','H','kg','stack','max','sup','floor','rot','note','color','src','est'].forEach(function(k){if(l[k]===undefined)delete x[k];else x[k]=l[k];});});});
 }
 function setDoc(d,i){DOC=wrapDoc(d);BI=Math.min(Math.max(0,i|0),DOC.boxes.length-1);loadPlan(DOC.boxes[BI]);}
 function switchBox(i){if(i===BI||!DOC.boxes[i])return;save();BI=i;loadPlan(DOC.boxes[i]);computeFit();changed({fit:true});}
@@ -659,7 +711,7 @@ function loadPlan(p){
   plan=p;plan.zones=plan.zones||[];plan.gap=num(plan.gap,50);plan.support=num(plan.support,0.75);plan.strategy=plan.strategy||'compact';
   if(plan.avoid==null)plan.avoid=true;if(plan.preferStack==null)plan.preferStack=true;reindex();
   plan.units=plan.units.filter(function(u){return LINE[u.line];});
-  hidden={};selected=null;hover=null;
+  hidden={};selected=null;hover=null;msel=[];
 }
 
 /* ======================= 统计 ======================= */
@@ -699,15 +751,17 @@ function overlapPairs(){
   }
   return out;
 }
-function supportInfo(u,g,P){ // 叠放支撑
-  if(g[4]<1)return {floor:true,ratio:1,by:[],crush:[]};
-  var area=0,by=[],crush=[];
+function supportInfo(u,g,P){ // 叠放支撑。crush = 下面哪些货的码放层数被超了
+  if(g[4]<1)return {floor:true,ratio:1,by:[],crush:[],ly:1};
+  if(!P.__ly)layerAll(P);
+  var area=0,by=[],crush=[],k=1,low=[];
   P.forEach(function(p){
     if(p.u===u||p.g[5]>g[4]+1)return;
     var ox=ovl(g[0],g[1],p.g[0],p.g[1]),oy=ovl(g[2],g[3],p.g[2],p.g[3]);
-    if(ox>0&&oy>0){if(!LINE[p.u.line].stack)crush.push(p.u);if(Math.abs(p.g[5]-g[4])<=1){area+=ox*oy;by.push(p.u);}}
+    if(ox>0&&oy>0){low.push(p);if(Math.abs(p.g[5]-g[4])<=1){area+=ox*oy;by.push(p.u);k=Math.max(k,p.ly+1);}}
   });
-  return {floor:false,ratio:area/((g[1]-g[0])*(g[3]-g[2])),by:by,crush:crush};
+  low.forEach(function(p){if(k>p.ly+capOf(LINE[p.u.line])-1)crush.push(p.u);});
+  return {floor:false,ratio:area/((g[1]-g[0])*(g[3]-g[2])),by:by,crush:crush,ly:k};
 }
 function outOfBox(g){return g[0]<-0.5||g[2]<-0.5||g[4]<-0.5||g[1]>C.L+0.5||g[3]>C.W+0.5||g[5]>C.H+0.5;}
 
@@ -733,9 +787,16 @@ function findSpot(u,P,ctx_,mode){
       ys.forEach(function(y){
         y=Math.round(y);if(seenY[y]||y<0||y+dy>C.W+0.5)return;seenY[y]=1;
         var x1=x+dx,y1=y+dy,z=0,under=false,i,g;
-        for(i=0;i<P.length;i++){g=P[i].g;if(ovl(x,x1,g[0],g[1])>0.5&&ovl(y,y1,g[2],g[3])>0.5){if(g[5]>z)z=g[5];if(!LINE[P[i].u.line].stack)under=true;}}
+        for(i=0;i<P.length;i++){g=P[i].g;if(ovl(x,x1,g[0],g[1])>0.5&&ovl(y,y1,g[2],g[3])>0.5&&g[5]>z)z=g[5];}
+        /* 层数:放上去是第 k 层;下面每件货「从自己往上最多 max 层」都不能超 */
+        var k=1;
+        if(z>0){
+          for(i=0;i<P.length;i++){g=P[i].g;if(Math.abs(g[5]-z)<=1&&ovl(x,x1,g[0],g[1])>0.5&&ovl(y,y1,g[2],g[3])>0.5)k=Math.max(k,(P[i].ly||1)+1);}
+          for(i=0;i<P.length;i++){g=P[i].g;if(g[5]<=z+1&&ovl(x,x1,g[0],g[1])>0.5&&ovl(y,y1,g[2],g[3])>0.5&&k>(P[i].ly||1)+capOf(LINE[P[i].u.line])-1){under=true;break;}}
+        }
         if(under)return;
-        if(z>0&&l.floor)return;
+        /* 只能落地 = 不叠到「别的货」上;同一种货自己互相叠可以(受最多码几层限制)。2026-12-08 Fang:Form Stakes 选了只能落地 + 3 层,结果一层都叠不上 */
+        if(z>0&&l.floor){for(i=0;i<P.length;i++){g=P[i].g;if(g[5]<=z+1&&ovl(x,x1,g[0],g[1])>0.5&&ovl(y,y1,g[2],g[3])>0.5&&P[i].u.line!==u.line)return;}}
         if(z+h>C.H+0.5)return;
         var z1=z+h;
         for(i=0;i<P.length;i++){
@@ -771,19 +832,19 @@ function findSpot(u,P,ctx_,mode){
         }else{
           s=x1+z*0.35+y*0.02-stackBonus;
         }
-        if(!best||s<best.s)best={s:s,pos:[x,y,z],rot:rot};
+        if(!best||s<best.s)best={s:s,pos:[x,y,z],rot:rot,k:k};
       });
     });
   });
   return best;
 }
 function packOrder(order,P0,mode){
-  var P=P0.slice(),T=0,mx=0,my=0,fail=[];
+  var P=P0.slice(),T=0,mx=0,my=0,fail=[];layerAll(P);
   P.forEach(function(p){var k=LINE[p.u.line].kg,c=ctr(p.g);T+=k;mx+=k*c[0];my+=k*c[1];});
   order.forEach(function(u){
     u.pos=null;
     var b=findSpot(u,P,{T:T,mx:mx,my:my},mode);
-    if(b){u.pos=b.pos;u.rot=b.rot;var g=geoOf(u),k=LINE[u.line].kg,c=ctr(g);P.push({u:u,g:g});T+=k;mx+=k*c[0];my+=k*c[1];}
+    if(b){u.pos=b.pos;u.rot=b.rot;var g=geoOf(u),k=LINE[u.line].kg,c=ctr(g);P.push({u:u,g:g,ly:b.k});T+=k;mx+=k*c[0];my+=k*c[1];}
     else fail.push(u);
   });
   return fail;
@@ -803,7 +864,7 @@ function packUnits(list,budgetMs){
   function L(u){return LINE[u.line];}
   function idx(u){return plan.lines.indexOf(L(u));}
   var keys={
-    base:function(a,b){var la=L(a),lb=L(b);return (lb.floor-la.floor)||(lb.stack-la.stack)||(lb.L*lb.W-la.L*la.W)||(lb.H-la.H)||(lb.kg-la.kg)||(idx(a)-idx(b));},
+    base:function(a,b){var la=L(a),lb=L(b);return (lb.floor-la.floor)||(Math.min(capOf(lb),99)-Math.min(capOf(la),99))||(lb.L*lb.W-la.L*la.W)||(lb.H-la.H)||(lb.kg-la.kg)||(idx(a)-idx(b));},
     area:function(a,b){var la=L(a),lb=L(b);return (lb.L*lb.W-la.L*la.W)||(lb.kg-la.kg);},
     long:function(a,b){var la=L(a),lb=L(b);return (Math.max(lb.L,lb.W)-Math.max(la.L,la.W))||(lb.L*lb.W-la.L*la.W);},
     vol:function(a,b){var la=L(a),lb=L(b);return (lb.L*lb.W*lb.H-la.L*la.W*la.H);},
@@ -831,10 +892,17 @@ function packUnits(list,budgetMs){
   packUnits.lastTries=tries;
   return best.fail;
 }
-function restZ(u,x,y,rot){
-  var l=LINE[u.line],dx=rot?l.W:l.L,dy=rot?l.L:l.W,z=0;
-  placed().forEach(function(o){if(o===u)return;var g=geoOf(o);if(ovl(x,x+dx,g[0],g[1])>0.5&&ovl(y,y+dy,g[2],g[3])>0.5&&g[5]>z)z=g[5];});
-  return z;
+/* 落到哪一层:从地面往上找第一个放得下的位置(地面或某件货的顶面,上方净空够高)。
+   原来只会落到这一摞最顶上 —— 从中间抽出来的货再拖回去塞不进空档(Xiaolin Liu 2026-12-07)。
+   excl:一起拖动的那组货,不算障碍 */
+function restZ(u,x,y,rot,excl){
+  var l=LINE[u.line],dx=rot?l.W:l.L,dy=rot?l.L:l.W,h=l.H,gs=[],ln=[];
+  placed().forEach(function(o){if(o===u||(excl&&excl.indexOf(o)>=0))return;var g=geoOf(o);if(ovl(x,x+dx,g[0],g[1])>0.5&&ovl(y,y+dy,g[2],g[3])>0.5){gs.push(g);ln.push(o.line);}});
+  var lv=[0].concat(gs.map(function(g){return g[5];})).sort(function(a,b){return a-b;});
+  for(var i=0;i<lv.length;i++){var z=lv[i];
+    if(l.floor&&z>0&&gs.some(function(g,j){return g[5]<=z+1&&ln[j]!==u.line;}))continue;   // 只能落地:下面有别的货就不行,同一种可以
+    if(!gs.some(function(g){return ovl(z,z+h,g[4],g[5])>0.5;}))return z;}
+  return l.floor?0:lv[lv.length-1];
 }
 
 /* ======================= 装箱顺序 ======================= */
@@ -897,7 +965,54 @@ var W=0,H=0,DPR=1,Bs=null,fitK=0.1;
 var LIGHT=normv([-0.35,-0.55,0.76]);
 var st={az:VIEWS.iso.az,el:VIEWS.iso.el,zoom:1,panX:0,panY:0};
 var opt={box:true,zone:true,label:true,dim:true,cg:true,explode:0};
-var hits=[],labelHits=[],badIds={};
+var hits=[],labelHits=[],badIds={},rotHit=null;
+/* 原地水平转 90°。
+   - 贴着箱壁的那一边转完还贴着(原来绕中心转,贴前壁的货转完被墙挡住往里挪,再转回来就回不到原位)
+   - 没贴墙的方向绕中心;这样放不下(压到旁边的货)就试着改成对齐原来的左 / 右边,都不行才保留重叠并提示
+   - 转完没动过、马上再转一次 = 精确回到转之前的位置(ROTBACK,只在内存里) */
+var ROTBACK={};
+function rotateUnits(ids){
+  var us=ids.map(findUnit).filter(function(u){return u&&u.pos;}),n=0,skip=0,clash=0,mine={};
+  us.forEach(function(u){mine[u.id]=1;});
+  us.sort(function(a,b){return a.pos[2]-b.pos[2];}).forEach(function(u){
+    var l=LINE[u.line];if(!l.rot||l.L===l.W){skip++;return;}
+    var rb=ROTBACK[u.id];
+    if(rb&&rb.rot===u.rot&&rb.after.join()===u.pos.join()){u.rot=!u.rot;u.pos=rb.before.slice();delete ROTBACK[u.id];n++;return;}
+    var before=u.pos.slice(),g=geoOf(u),c=ctr(g);u.rot=!u.rot;var d=dims(geoOf(u));
+    function axis(k){var lo=g[2*k],hi=g[2*k+1],lim=k?C.W:C.L,len=d[k],o=[];
+      if(lo<1)o.push(0);if(hi>lim-1)o.push(lim-len);o.push(c[k]-len/2,lo,hi-len);
+      return o.map(function(v){return clamp(Math.round(v),0,Math.max(0,lim-len));});}
+    var xs=axis(0),ys=axis(1),others=placed().filter(function(o){return o!==u&&!mine[o.id];}).map(geoOf),pick=null;
+    function hitAt(x,y){var z=restZ(u,x,y,u.rot),q=[x,x+d[0],y,y+d[1],z,z+d[2]];
+      return {z:z,bad:q[5]>C.H+0.5||others.some(function(o){return ovl(q[0],q[1],o[0],o[1])>0.5&&ovl(q[2],q[3],o[2],o[3])>0.5&&ovl(q[4],q[5],o[4],o[5])>0.5;})};}
+    for(var i=0;i<xs.length&&!pick;i++)for(var j=0;j<ys.length&&!pick;j++){var h=hitAt(xs[i],ys[j]);if(!h.bad)pick=[xs[i],ys[j],h.z];}
+    if(!pick){var h0=hitAt(xs[0],ys[0]);pick=[xs[0],ys[0],h0.z];clash++;}
+    u.pos=pick;n++;
+    ROTBACK[u.id]={before:before,after:u.pos.slice(),rot:u.rot};
+  });
+  if(n)changed();
+  toast(n?L('已转 90°','Rotated 90°')+(us.length>1?L('（',' (')+n+L(' 件）',' pcs)'):'')+
+    (clash?L('；转过来会压到旁边的货（红色虚线），再转一次可以转回原位',' ; it now overlaps a neighbour (red dashed) — rotate again to go back'):'')+
+    (skip?L('；',' ; ')+skip+L(' 件设为不转向或正方形，没转',' set to no-rotate or square, skipped'):''):L('这件货设为不转向（或长宽一样），转不了','This cargo is set to no rotation (or is square)'));
+}
+/* 选中件旁边的旋转按钮:画在顶面最右边那个角外侧 */
+function drawRotHandle(){
+  rotHit=null;
+  if(RM||exporting||busy||opt.explode)return;
+  var ids=selUnits().filter(function(id){var u=findUnit(id);return u&&u.pos&&!hidden[u.line];});if(!ids.length)return;
+  var best=null;
+  ids.forEach(function(id){var g=egeo(geoOf(findUnit(id)));[[g[0],g[2]],[g[1],g[2]],[g[0],g[3]],[g[1],g[3]]].forEach(function(v){var q=proj([v[0],v[1],g[5]]);if(!best||q.x>best.x)best=q;});});
+  var x=clamp(best.x+18,16,W-16),y=clamp(best.y-6,16,H-16),r=13;
+  ctx.save();ctx.shadowColor='rgba(15,23,42,.22)';ctx.shadowBlur=8;ctx.shadowOffsetY=1;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.shadowColor='transparent';
+  ctx.lineWidth=1.5;ctx.strokeStyle='#0f766e';ctx.stroke();
+  ctx.beginPath();ctx.arc(x,y,6,-Math.PI*0.35,Math.PI*1.25);ctx.lineWidth=1.8;ctx.lineCap='round';ctx.stroke();
+  var ax=x+6*Math.cos(-Math.PI*0.35),ay=y+6*Math.sin(-Math.PI*0.35);
+  ctx.beginPath();ctx.moveTo(ax-4,ay-1.5);ctx.lineTo(ax,ay);ctx.lineTo(ax-0.5,ay+4.2);ctx.stroke();
+  ctx.restore();
+  rotHit={x:x,y:y,r:r+4,ids:ids};
+}
+function onRot(x,y){return !!rotHit&&Math.hypot(x-rotHit.x,y-rotHit.y)<=rotHit.r;}
 
 function CENTER(){return [C.L/2,C.W/2,C.H/2];}
 function basisFor(az,el){
@@ -946,10 +1061,11 @@ function line(a,b,color,lw,dash,alpha){
 function rrect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 function isAct(n){
   if(RM)return RM.cur[n.id];
-  return hover===n.id||selected===n.id||(n.u&&(hover===n.u.line||selected===n.u.line));
+  return hover===n.id||selected===n.id||msel.indexOf(n.id)>=0||(n.u&&(hover===n.u.line||selected===n.u.line));
 }
 function isDim(n){
   if(RM)return !RM.cur[n.id];
+  if(msel.length>1)return msel.indexOf(n.id)<0;
   if(!selected)return false;
   return !(selected===n.id||(n.u&&selected===n.u.line));
 }
@@ -1140,6 +1256,9 @@ function drawLabels(){
   if(RM&&RM.badges){drawBadges();return;}
   labelHits=[];
   var list=[],P=plan.units.filter(function(u){return u.pos&&!hidden[u.line]&&(!RM||RM.show[u.id]);});
+  /* 选中了某种货 / 某一件:只标它(加上鼠标正指着的),别的标签不画,免得挡住 */
+  var focus=RM?null:msel.length>1?msel.concat([hover]):selected?[selected,hover]:null;
+  if(focus){P=P.filter(function(u){return focus.indexOf(u.id)>=0||focus.indexOf(u.line)>=0;});}
   var perUnit=P.length<=14,seen={};
   P.forEach(function(u){
     var l=LINE[u.line],g=egeo(geoOf(u));
@@ -1147,21 +1266,21 @@ function drawLabels(){
       if(!RM.cur[u.id])return;
       if(seen[u.line])return;seen[u.line]=1;
       var cnt=RM.curList.length;
-      list.push({id:u.id,color:colorOf(l)[1],title:RM.title,sub:l.name+(cnt>1?' × '+cnt:'')+' · '+fmt(l.L)+'×'+fmt(l.W)+'×'+fmt(l.H),anchor:proj([(g[0]+g[1])/2,(g[2]+g[3])/2,g[5]])});
+      list.push({id:u.id,color:colorOf(l)[1],title:RM.title,sub:nm(l)+(cnt>1?' × '+cnt:'')+' · '+fmt(l.L)+'×'+fmt(l.W)+'×'+fmt(l.H),anchor:proj([(g[0]+g[1])/2,(g[2]+g[3])/2,g[5]])});
       return;
     }
     if(!perUnit){
       if(seen[u.line])return;seen[u.line]=1;
       var n=P.filter(function(x){return x.line===u.line;}).length;
-      list.push({id:u.line,color:colorOf(l)[1],title:l.name+(n>1?' × '+n:''),sub:fmt(l.L)+'×'+fmt(l.W)+'×'+fmt(l.H)+' · '+fmt(l.kg)+L(' kg/件',' kg/pc'),anchor:proj([(g[0]+g[1])/2,(g[2]+g[3])/2,g[5]])});
+      list.push({id:u.line,color:colorOf(l)[1],title:nm(l)+(n>1?' × '+n:''),sub:fmt(l.L)+'×'+fmt(l.W)+'×'+fmt(l.H)+' · '+fmt(l.kg)+L(' kg/件',' kg/pc'),anchor:proj([(g[0]+g[1])/2,(g[2]+g[3])/2,g[5]])});
       return;
     }
     var d=dims(geoOf(u));
     list.push({id:u.id,color:colorOf(l)[1],title:unitName(u),sub:fmt(d[0])+'×'+fmt(d[1])+'×'+fmt(d[2])+' · '+fmt(l.kg)+' kg',anchor:proj([(g[0]+g[1])/2,(g[2]+g[3])/2,g[5]])});
   });
   if(opt.zone&&!RM)plan.zones.forEach(function(z){
-    if(hidden[z.id])return;var g=egeo(z.geo),d=dims(z.geo);
-    list.push({id:z.id,color:'#0f766e',title:z.name,sub:fmt(d[0])+' × '+fmt(d[1])+' mm · '+fx(d[0]*d[1]/1e6,2)+' m²',anchor:proj([(g[0]+g[1])/2,(g[2]+g[3])/2,Math.min(g[5],g[4]+1300)])});
+    if(hidden[z.id]||(focus&&focus.indexOf(z.id)<0))return;var g=egeo(z.geo),d=dims(z.geo);
+    list.push({id:z.id,color:'#0f766e',title:nm(z),sub:fmt(d[0])+' × '+fmt(d[1])+' mm · '+fx(d[0]*d[1]/1e6,2)+' m²',anchor:proj([(g[0]+g[1])/2,(g[2]+g[3])/2,Math.min(g[5],g[4]+1300)])});
   });
   ctx.save();
   list.forEach(function(L){
@@ -1216,8 +1335,64 @@ function draw(){
   if(opt.dim)drawDims();
   if(opt.box)endLabels();
   if(opt.cg&&!RM)drawCG();
-  if(opt.label)drawLabels();else labelHits=[];
+  if(opt.label&&!(busy&&!exporting&&!RM))drawLabels();else labelHits=[];
+  drawRotHandle();
+  if(boxSel&&!exporting){var b=boxSel,x=Math.min(b.x0,b.x1),y=Math.min(b.y0,b.y1),w=Math.abs(b.x1-b.x0),h=Math.abs(b.y1-b.y0);
+    ctx.save();ctx.fillStyle='rgba(15,118,110,.08)';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#0f766e';ctx.lineWidth=1.2;ctx.setLineDash([5,3]);ctx.strokeRect(x+.5,y+.5,w,h);ctx.restore();}
 }
+/* 导出 PNG:当前视图 + 右上角一张货物信息卡(2026-12-08 Fang:导出的图要带货物信息)。
+   卡片内容跟着当前语言;放不下时整体缩小,不挡在箱子上面的话最好 —— 箱子在 3D 里一般偏左下,右上角是空的 */
+function exportPNG(){
+  exporting=true;draw();
+  var out=document.createElement('canvas');out.width=cv.width;out.height=cv.height;
+  var x=out.getContext('2d');x.drawImage(cv,0,0);
+  exporting=false;draw();
+  x.setTransform(DPR,0,0,DPR,0,0);drawInfoCard(x,W,H);
+  var a=document.createElement('a');a.download=safeName(boxTitle())+'.png';a.href=out.toDataURL('image/png');a.click();
+}
+function drawInfoCard(x,w,h){
+  var s=stats(),F='"Microsoft YaHei","PingFang SC",sans-serif',M='ui-monospace,Consolas,monospace';
+  var rows=plan.lines.filter(function(l){return l.qty>0;}).map(function(l){
+    var us=unitsOf(l),pl=us.filter(function(u){return !!u.pos;}).length;
+    return {c:colorOf(l),n:nm(l),sz:fmt(l.L)+'×'+fmt(l.W)+'×'+fmt(l.H),q:(pl<us.length?pl+'/':'')+us.length,kg:fmt(l.kg),tk:fmt(l.kg*us.length),st:stkTxt(l,true)+(l.floor?L(' · 落地',' · floor'):''),bad:pl<us.length};});
+  if(!rows.length)return;
+  var H1=[L('货物','Cargo'),L('尺寸 mm','Size mm'),L('件数','Qty'),L('单重 kg','Unit kg'),L('小计 kg','Total kg'),L('码放','Stacking')];
+  var keys=['n','sz','q','kg','tk','st'],num=[false,true,true,true,true,false];
+  x.save();x.textBaseline='middle';
+  var cw=H1.map(function(t,i){x.font=(num[i]?'600 11px ':'600 11px ')+F;var m=x.measureText(t).width;
+    rows.forEach(function(r){x.font=(i===0?'600 12px '+F:num[i]?'12px '+M:'12px '+F);m=Math.max(m,x.measureText(r[keys[i]]).width);});return Math.ceil(m);});
+  var pad=14,gapc=14,sw=12,rh=22,tw=sw+8+cw.reduce(function(a,b){return a+b;},0)+gapc*(cw.length-1);
+  var title=boxTitle(),sub=cname(plan.ctype)+' · '+fmt(C.L)+' × '+fmt(C.W)+' × '+fmt(C.H)+' mm';
+  var sum=s.pcs+L(' 件 · ',' pcs · ')+fmt(s.T)+' kg ('+fx(s.T/C.pay*100,0)+L('% 载重','% payload')+') · '+fx(s.vol,2)+' m³ ('+fx(s.volPct*100,0)+L('% 体积','% volume')+')'+(s.un?L(' · 未装 ',' · unplaced ')+s.un:'');
+  x.font='700 14px '+F;tw=Math.max(tw,x.measureText(title).width);x.font='12px '+F;tw=Math.max(tw,x.measureText(sub).width,x.measureText(sum).width);
+  var cwid=tw+pad*2,chei=pad+20+18+18+10+rh+rows.length*rh+pad-4;
+  var k=Math.min(1,(w*0.46)/cwid,(h-32)/chei);   // 太大就整体缩小
+  var X0=w-16-cwid*k,Y0=16;
+  x.translate(X0,Y0);x.scale(k,k);
+  x.shadowColor='rgba(15,23,42,.16)';x.shadowBlur=14;x.shadowOffsetY=2;
+  rrectOn(x,0,0,cwid,chei,10);x.fillStyle='rgba(255,255,255,.97)';x.fill();x.shadowColor='transparent';
+  x.lineWidth=1;x.strokeStyle='#d6dde5';x.stroke();
+  var y=pad+10;
+  x.textAlign='left';x.fillStyle='#0b1220';x.font='700 14px '+F;x.fillText(title,pad,y);y+=19;
+  x.fillStyle='#64748b';x.font='12px '+F;x.fillText(sub,pad,y);y+=18;
+  x.fillStyle=s.un?'#b91c1c':'#334155';x.fillText(sum,pad,y);y+=16;
+  x.fillStyle='#e2e8f0';x.fillRect(pad,y,tw,1);y+=rh/2+2;
+  var cx=function(i){var v=pad+sw+8;for(var j=0;j<i;j++)v+=cw[j]+gapc;return v;};
+  x.font='600 11px '+F;x.fillStyle='#64748b';
+  H1.forEach(function(t,i){x.textAlign=num[i]?'right':'left';x.fillText(t,num[i]?cx(i)+cw[i]:cx(i),y);});
+  y+=rh;
+  rows.forEach(function(r,ri){
+    if(ri%2===0){x.fillStyle='#f8fafc';x.fillRect(pad-4,y-rh/2,tw+8,rh);}
+    x.fillStyle=r.c[0];x.strokeStyle=r.c[1];x.lineWidth=1.3;rrectOn(x,pad,y-sw/2,sw,sw,3);x.fill();x.stroke();
+    keys.forEach(function(kk,i){
+      x.textAlign=num[i]?'right':'left';x.font=(i===0?'600 12px '+F:num[i]?'12px '+M:'12px '+F);
+      x.fillStyle=i===0?r.c[1]:(kk==='q'&&r.bad?'#b91c1c':'#1e293b');
+      if(kk==='st')x.fillStyle=/不可叠|Not stack/.test(r.st)?'#b91c1c':'#0f766e';
+      x.fillText(r[kk],num[i]?cx(i)+cw[i]:cx(i),y);});
+    y+=rh;});
+  x.restore();
+}
+function rrectOn(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
 function renderShot(w,h,view,rm,withCG,dpr,asCanvas){dpr=dpr||2;
   var sv={ctx:ctx,W:W,H:H,DPR:DPR,st:st,fitK:fitK,opt:opt,hover:hover,selected:selected,hits:hits,labelHits:labelHits};
   var c=document.createElement('canvas');c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);
@@ -1256,15 +1431,16 @@ function showTip(id,x,y){
   if(u){
     l=LINE[u.line];var g=geoOf(u),d=dims(g),P=placed().map(function(o){return {u:o,g:geoOf(o)};}),si=supportInfo(u,g,P);
     head=unitName(u);col=colorOf(l)[0];
-    rows=[[L('外形','Size'),fmt(d[0])+' × '+fmt(d[1])+' × '+fmt(d[2])],['X',rng(g,0)],['Y',rng(g,1)+L('（',' (')+posText(g)+L('）',')')],['Z',rng(g,2)+(si.floor?L('（落地）',' (floor)'):'')],[L('重量','Weight'),fmt(l.kg)+' kg'],[L('可叠','Stackable'),l.stack?L('是，上面能放货','Yes, cargo can go on top'):L('否，顶部不可压货','No, nothing on top')]];
+    rows=[[L('外形','Size'),fmt(d[0])+' × '+fmt(d[1])+' × '+fmt(d[2])],['X',rng(g,0)],['Y',rng(g,1)+L('（',' (')+posText(g)+L('）',')')],['Z',rng(g,2)+(si.floor?L('（落地）',' (floor)'):'')],[L('重量','Weight'),fmt(l.kg)+' kg'],[L('码放','Stacking'),stkTxt(l)]];
+    if(l.sup)rows.push([L('供应商','Supplier'),esc(l.sup)]);
     if(!si.floor)rows.push([L('叠在','On'),si.by.map(unitName).join(L('、',', '))||L('（悬空）','(unsupported)')]);
     if(l.note)rows.push([L('备注','Note'),esc(l.note)]);
     ft=selected===id?L('按住拖动可移位；侧栏可精确改坐标','Drag to move; edit exact coordinates in the side panel'):L('点击选中','Click to select');
   }else if(z){
-    var g2=z.geo,d2=dims(g2);head=esc(z.name);col='#5eead4';
+    var g2=z.geo,d2=dims(g2);head=esc(nm(z));col='#5eead4';
     rows=[[L('范围','Range'),'X '+rng(g2,0)],['','Y '+rng(g2,1)],[L('面积','Area'),fx(d2[0]*d2[1]/1e6,2)+' m²']];
   }else if(l){
-    head=esc(l.name)+' × '+l.qty;col=colorOf(l)[0];rows=[[L('单件','Unit'),fmt(l.L)+' × '+fmt(l.W)+' × '+fmt(l.H)],[L('单重','Unit wt'),fmt(l.kg)+' kg']];
+    head=esc(nm(l))+' × '+l.qty;col=colorOf(l)[0];rows=[[L('单件','Unit'),fmt(l.L)+' × '+fmt(l.W)+' × '+fmt(l.H)],[L('单重','Unit wt'),fmt(l.kg)+' kg']];
   }else{tip.classList.remove('show');return;}
   tip.innerHTML='<div class="h"><i style="background:'+col+'"></i>'+esc(head)+'</div>'+rows.map(function(r){return '<div class="r"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>';}).join('')+(ft?'<div class="ft">'+ft+'</div>':'');
   tip.classList.add('show');
@@ -1273,7 +1449,21 @@ function showTip(id,x,y){
   tip.style.left=Math.max(8,tx)+'px';tip.style.top=Math.max(8,ty)+'px';
 }
 function setHover(id){if(hover===id)return;hover=id;syncList();requestDraw();}
-function select(id){selected=id;syncList();renderEditor();requestDraw();}
+function select(id){selected=id;msel=[];syncList();renderEditor();placeEditor(true);requestDraw();}
+/* 多选(Ctrl / Shift 点选、框选):msel 是件的 id,两件以上才算多选,这时 selected 为空 */
+var msel=[];
+function selUnits(){return msel.length>1?msel.slice():(findUnit(selected)?[selected]:[]);}
+function setSel(ids){
+  ids=ids.filter(function(id,i){return findUnit(id)&&ids.indexOf(id)===i;});
+  if(ids.length>1){selected=null;msel=ids;syncList();renderEditor();placeEditor(true);requestDraw();}
+  else select(ids[0]||null);
+}
+function idsOf(id){var u=findUnit(id);if(u)return [id];if(LINE[id])return unitsOf(LINE[id]).filter(function(x){return !!x.pos;}).map(function(x){return x.id;});return [];}
+function toggleMulti(id){
+  var cur=selUnits(),add=idsOf(id);if(!add.length)return;
+  var all=add.every(function(x){return cur.indexOf(x)>=0;});
+  setSel(all?cur.filter(function(x){return add.indexOf(x)<0;}):cur.concat(add));
+}
 function toggleSelect(id){select(selected===id?null:id);}
 
 var anim=0;
@@ -1287,7 +1477,7 @@ function animateTo(t,ms){
   function step(now){
     var p=Math.min(1,(now-t0)/ms),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
     st.az=s0.az+daz*e;st.el=s0.el+(t.el-s0.el)*e;st.zoom=s0.zoom+(1-s0.zoom)*e;st.panX=s0.panX*(1-e);st.panY=s0.panY*(1-e);
-    draw();if(p<1)anim=requestAnimationFrame(step);
+    busy=p<1;draw();if(p<1)anim=requestAnimationFrame(step);
   }
   anim=requestAnimationFrame(step);
 }
@@ -1297,49 +1487,68 @@ function zoomAt(f,sx,sy){
   if(sx!=null){st.panX+=(sx-W/2-st.panX)*(1-f);st.panY+=(sy-H/2-st.panY)*(1-f);}
   st.zoom=z;requestDraw();
 }
-function snapAxis(u,v0,len,k){
+function snapAxis(u,v0,len,k,excl){
   var lim=k?C.W:C.L,gap=plan.gap,best=Math.round(v0/10)*10,bd=90;
   var t=[[0,0],[lim-len,0]];
-  placed().forEach(function(o){if(o===u)return;var g=geoOf(o);t.push([g[2*k+1]+gap,0],[g[2*k]-gap-len,0],[g[2*k],0],[g[2*k+1]-len,0]);});
+  placed().forEach(function(o){if(o===u||(excl&&excl.indexOf(o)>=0))return;var g=geoOf(o);t.push([g[2*k+1]+gap,0],[g[2*k]-gap-len,0],[g[2*k],0],[g[2*k+1]-len,0]);});
   t.forEach(function(c){var d=Math.abs(c[0]-v0);if(d<bd){bd=d;best=c[0];}});
   return clamp(Math.round(best),0,Math.max(0,lim-len));
 }
-function canDrag(id){var u=findUnit(id);return u&&u.pos&&selected===id&&!opt.explode&&Bs&&Bs.v[2]>0.2;}
+function canDrag(id){var u=findUnit(id);return u&&u.pos&&(selected===id||msel.indexOf(id)>=0)&&!opt.explode&&Bs&&Bs.v[2]>0.2;}
 
+var busy=false,busyT=0,boxSel=null;   // 正在拖 / 转 / 缩放:标签先藏起来,不挡视线(Xiaolin Liu 2026-12-07)
+function setBusy(on){if(busy===on)return;busy=on;requestDraw();}
+function busyPulse(){setBusy(true);clearTimeout(busyT);busyT=setTimeout(function(){setBusy(false);},350);}
 function bindCanvas(){
   var ptrs={},mode=null,last=null,moved=0,pinch=null,drag=null;
   function local(e){var r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
   cv.addEventListener('contextmenu',function(e){e.preventDefault();});
   cv.addEventListener('pointerdown',function(e){
+    var p0=local(e);
+    if(e.button===0&&onRot(p0.x,p0.y)){e.preventDefault();rotateUnits(rotHit.ids);return;}
     cv.setPointerCapture(e.pointerId);ptrs[e.pointerId]=local(e);moved=0;
     var ids=Object.keys(ptrs),p=local(e);
     if(ids.length===2){var a=ptrs[ids[0]],b=ptrs[ids[1]];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2}};mode='pinch';drag=null;}
     else{
-      var id=pick(p.x,p.y);
-      if(e.button===0&&!e.shiftKey&&id&&canDrag(id)){
-        var u=findUnit(id);mode='move';drag={u:u,pos:u.pos.slice(),p:screenToPlane(p.x,p.y,u.pos[2])};
-      }else mode=(e.button===2||e.shiftKey)?'pan':'rot';
+      var id=pick(p.x,p.y),mod=e.ctrlKey||e.metaKey||e.shiftKey;
+      if(e.button===0&&mod){mode='box';boxSel={x0:p.x,y0:p.y,x1:p.x,y1:p.y,add:true,id:id};}
+      else if(e.button===0&&id&&canDrag(id)){
+        var u=findUnit(id),grp=msel.length>1?msel.map(findUnit).filter(function(x){return x&&x.pos;}):[u];
+        mode='move';drag={u:u,pos:u.pos.slice(),p:screenToPlane(p.x,p.y,u.pos[2]),grp:grp,g0:grp.map(function(x){return x.pos.slice();})};
+      }else mode=(e.button===2||e.button===1)?'pan':'rot';
       last=p;
     }
     cv.classList.add('grabbing');showTip(null);
   });
   cv.addEventListener('pointermove',function(e){
     var p=local(e);
+    if(!mode&&onRot(p.x,p.y)){setHover(null);cv.classList.add('pointer');cv.classList.remove('move');cv.title=L('旋转 90°（R）','Rotate 90° (R)');showTip(null);return;}
+    cv.title='';
     if(!mode){var id=pick(p.x,p.y);setHover(id);cv.classList.toggle('pointer',!!id&&!canDrag(id));cv.classList.toggle('move',!!id&&canDrag(id));showTip(id,p.x,p.y);return;}
     if(!ptrs[e.pointerId])return;ptrs[e.pointerId]=p;
     if(mode==='pinch'){
       var ids=Object.keys(ptrs);if(ids.length<2)return;
       var a=ptrs[ids[0]],b=ptrs[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
-      st.panX+=m.x-pinch.m.x;st.panY+=m.y-pinch.m.y;zoomAt(d/pinch.d,m.x,m.y);pinch={d:d,m:m};moved+=10;return;
+      st.panX+=m.x-pinch.m.x;st.panY+=m.y-pinch.m.y;busy=true;zoomAt(d/pinch.d,m.x,m.y);pinch={d:d,m:m};moved+=10;return;
     }
     var dx=p.x-last.x,dy=p.y-last.y;last=p;moved+=Math.abs(dx)+Math.abs(dy);
     if(moved<3)return;
-    cancelAnimationFrame(anim);
+    cancelAnimationFrame(anim);busy=true;
+    if(mode==='box'){boxSel.x1=p.x;boxSel.y1=p.y;requestDraw();return;}
     if(mode==='move'){
       var u=drag.u,l=LINE[u.line],q=screenToPlane(p.x,p.y,drag.pos[2]);
       var lx=u.rot?l.W:l.L,ly=u.rot?l.L:l.W;
+      if(drag.grp.length>1){   // 整组:以按住的那件吸附,其余平移同样距离;高度整组一起抬,保持原来的上下关系
+        var G=drag.grp,ex=snapAxis(u,drag.pos[0]+q[0]-drag.p[0],lx,0,G)-drag.pos[0],ey=snapAxis(u,drag.pos[1]+q[1]-drag.p[1],ly,1,G)-drag.pos[1];
+        var z0=Math.min.apply(null,drag.g0.map(function(v){return v[2];})),base=0;
+        G.forEach(function(x,i){var lx2=LINE[x.line],d=dims(geoOf(x));
+          x.pos=[clamp(Math.round(drag.g0[i][0]+ex),0,Math.max(0,C.L-d[0])),clamp(Math.round(drag.g0[i][1]+ey),0,Math.max(0,C.W-d[1])),x.pos[2]];
+          base=Math.max(base,(restZ(x,x.pos[0],x.pos[1],x.rot,G))-(drag.g0[i][2]-z0));});
+        G.forEach(function(x,i){x.pos[2]=base+drag.g0[i][2]-z0;});
+        renderKPIs();requestDraw();return;
+      }
       var nx=snapAxis(u,drag.pos[0]+q[0]-drag.p[0],lx,0),ny=snapAxis(u,drag.pos[1]+q[1]-drag.p[1],ly,1);
-      u.pos=[nx,ny,l.floor?0:restZ(u,nx,ny,u.rot)];
+      u.pos=[nx,ny,restZ(u,nx,ny,u.rot)];
       renderKPIs();requestDraw();return;
     }
     if(mode==='pan'){st.panX+=dx;st.panY+=dy;}
@@ -1347,22 +1556,34 @@ function bindCanvas(){
     requestDraw();
   });
   function up(e){
+    if(mode==='box'){
+      var bs=boxSel;boxSel=null;delete ptrs[e.pointerId];mode=null;cv.classList.remove('grabbing');setBusy(false);
+      if(moved<3){if(bs.id)toggleMulti(bs.id);requestDraw();return;}   // Ctrl / Shift + 点:加选 / 减选
+      var x0=Math.min(bs.x0,bs.x1),x1=Math.max(bs.x0,bs.x1),y0=Math.min(bs.y0,bs.y1),y1=Math.max(bs.y0,bs.y1),got=[];
+      plan.units.forEach(function(u){if(!u.pos||hidden[u.line])return;var c=proj(ctr(egeo(geoOf(u))));if(c.x>=x0&&c.x<=x1&&c.y>=y0&&c.y<=y1)got.push(u.id);});
+      setSel(selUnits().concat(got));
+      if(got.length)toast(L('框选了 ','Box-selected ')+got.length+L(' 件',' pcs'));
+      return;
+    }
     var wasClick=(mode==='rot'||mode==='move')&&moved<3,wasMove=mode==='move'&&moved>=3;
     delete ptrs[e.pointerId];
-    if(Object.keys(ptrs).length===0){mode=null;cv.classList.remove('grabbing');}else if(mode==='pinch')mode=null;
+    if(Object.keys(ptrs).length===0){mode=null;cv.classList.remove('grabbing');setBusy(false);}else if(mode==='pinch')mode=null;
     if(wasMove){drag=null;changed();return;}
-    if(wasClick){var p=local(e),id=pick(p.x,p.y);if(id)toggleSelect(id);else if(selected)select(null);}
+    if(wasClick){var p=local(e),id=pick(p.x,p.y);if(id&&msel.length>1&&msel.indexOf(id)>=0)return;if(id)toggleSelect(id);else if(selected||msel.length)select(null);}
   }
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('pointerleave',function(){if(!mode){setHover(null);showTip(null);}});
   cv.addEventListener('dblclick',function(){select(null);goView('iso');});
-  cv.addEventListener('wheel',function(e){e.preventDefault();var p=local(e);zoomAt(e.deltaY>0?1/1.1:1.1,p.x,p.y);},{passive:false});
+  cv.addEventListener('wheel',function(e){e.preventDefault();busyPulse();var p=local(e);zoomAt(e.deltaY>0?1/1.1:1.1,p.x,p.y);},{passive:false});
   cv.addEventListener('keydown',function(e){
     var k=e.key;
     if(k==='ArrowLeft')st.az+=0.08;else if(k==='ArrowRight')st.az-=0.08;
     else if(k==='ArrowUp')st.el=clamp(st.el+0.06,-0.2,1.555);else if(k==='ArrowDown')st.el=clamp(st.el-0.06,-0.2,1.555);
     else if(k==='+'||k==='='){zoomAt(1.15);return;}else if(k==='-'){zoomAt(1/1.15);return;}
-    else if(k==='Escape'){select(null);return;}else return;
+    else if(k==='Escape'){select(null);return;}
+    else if((k==='r'||k==='R')&&!e.ctrlKey&&!e.metaKey){var ids=selUnits();if(ids.length){e.preventDefault();rotateUnits(ids);}return;}
+    else if((k==='a'||k==='A')&&(e.ctrlKey||e.metaKey)){e.preventDefault();setSel(placed().filter(function(u){return !hidden[u.line];}).map(function(u){return u.id;}));return;}
+    else return;
     e.preventDefault();setActive(null);requestDraw();
   });
   new ResizeObserver(resize).observe(stage);
@@ -1376,13 +1597,29 @@ function resize(){
 }
 
 /* ======================= 侧栏渲染 ======================= */
+/* 撤销 / 重做:每次 changed() 落盘后拍一张整份方案(所有柜)的快照;拖动一次只在松手时记一步 */
+var HIST={u:[],r:[],cur:null,bi:0};
+function histPush(){
+  var s=JSON.stringify(DOC);
+  if(HIST.cur===null||s===HIST.cur){HIST.cur=s;HIST.bi=BI;return;}
+  HIST.u.push({s:HIST.cur,bi:HIST.bi});if(HIST.u.length>100)HIST.u.shift();
+  HIST.r=[];HIST.cur=s;HIST.bi=BI;
+}
+function histGo(back){
+  var from=back?HIST.u:HIST.r,to=back?HIST.r:HIST.u;
+  if(!from.length){toast(back?L('没有可以撤销的','Nothing to undo'):L('没有可以重做的','Nothing to redo'));return;}
+  to.push({s:HIST.cur,bi:HIST.bi});var x=from.pop();HIST.cur=x.s;HIST.bi=x.bi;
+  setDoc(JSON.parse(x.s),x.bi);reindex();save();computeFit();renderAll();
+  toast(back?L('已撤销','Undone'):L('已重做','Redone'));
+}
+function renderUndo(){var a=$('#b-undo'),b=$('#b-redo');if(a)a.disabled=!HIST.u.length;if(b)b.disabled=!HIST.r.length;}
 function changed(opts){
   opts=opts||{};
-  reindex();save();
+  reindex();save();histPush();
   if(opts.fit){computeFit();}
   renderAll();
 }
-function renderAll(){renderBoxes();renderHeader();renderKPIs();renderList();renderEditor();renderChecks();renderSettings();requestDraw();}
+function renderAll(){renderUndo();renderBoxes();renderHeader();renderKPIs();renderList();renderEditor();renderChecks();renderSettings();requestDraw();}
 function renderHeader(){
   var t=plan.ctype==='custom'?[L('自定','CU'),L('义','ST')]:[plan.ctype.slice(0,2),plan.ctype.slice(2)];
   $('#mark').innerHTML=t[0]+'<br>'+t[1];
@@ -1392,10 +1629,25 @@ function renderHeader(){
   $('#cdims').innerHTML='<span class="num">'+fmt(C.L)+' × '+fmt(C.W)+' × '+fmt(C.H)+'</span> mm';
   $('#ctypeQuick').value=plan.ctype;
 }
+/* 右栏顶部指标:默认压成一行(Xiaolin Liu 2026-12-07:货物一多右栏要一直往下拉),点 ▾ 展开大卡片,记在本机 */
+var kpiOpen=false;try{kpiOpen=localStorage.getItem('container-pack-kpi')==='1';}catch(e){}
 function renderKPIs(){
   var s=stats(),cg=s.cg,offX=cg[0]-C.L/2,offY=cg[1]-C.W/2,fp=s.frontShare*100;
   var lonWarn=s.pcs&&s.frontShare>0.6,latWarn=s.pcs&&Math.abs(offY)/C.W>0.05,over=s.T>C.pay;
-  $('#kpis').innerHTML=
+  var K=$('#kpis');K.classList.toggle('mini',!kpiOpen);
+  if(!kpiOpen){
+    var km=function(cls,lab,val,tip,bar){return '<div class="km '+cls+'" title="'+esc(tip)+'"><div class="k">'+lab+'</div><div class="v">'+val+'</div><div class="bar"><i style="width:'+clamp(bar,0,100)+'%"></i></div></div>';};
+    K.innerHTML=km(over?'bad':'',L('重量','Weight'),fx(s.T/C.pay*100,0)+'<small>%</small>',L('已装 ','Loaded ')+fmt(s.T)+' / '+fmt(C.pay)+' kg · '+s.pcs+L(' 件',' pcs')+(s.un?L('，未装 ',', unplaced ')+s.un:''),s.T/C.pay*100)+
+      km('',L('体积','Volume'),fx(s.volPct*100,0)+'<small>%</small>',fx(s.vol,2)+' / '+fx(C.L*C.W*C.H/1e9,2)+' m³',s.volPct*100)+
+      km('',L('地板','Floor'),fx(s.areaPct*100,0)+'<small>%</small>',fx(s.area,2)+' / '+fx(C.L*C.W/1e6,2)+' m²',s.areaPct*100)+
+      km(lonWarn?'warn':'',L('纵向重心','Long. CG'),(offX<0?'←':'→')+fmt(Math.abs(offX)),(offX<0?L('偏箱头','toward front'):L('偏箱门','toward door'))+' '+fmt(Math.abs(offX))+L(' mm · 前 ',' mm · ')+fx(fp,0)+L('% / 后 ','% / ')+fx(100-fp,0)+'%',fp)+
+      km(latWarn?'warn':'',L('横向重心','Lat. CG'),(offY<0?'←':'→')+fmt(Math.abs(offY)),(offY<0?L('偏左','left'):L('偏右','right'))+' '+fmt(Math.abs(offY))+L(' mm · 箱宽 ',' mm · width ')+fx(Math.abs(offY)/C.W*100,1)+'%',clamp(50+offY/C.W*100,2,100))+
+      '<button type="button" class="kpi-tg" id="kpiTg" title="'+L('展开详细指标','Show details')+'">▾</button>'+
+      (s.un?'<div class="km-un">'+L('还有 ','')+s.un+L(' 件未装',' pcs unplaced')+'</div>':'');
+    $('#kpiTg').onclick=function(){kpiOpen=true;try{localStorage.setItem('container-pack-kpi','1');}catch(e){}renderKPIs();};
+    return;
+  }
+  K.innerHTML='<button type="button" class="kpi-tg up" id="kpiTg" title="'+L('收起成一行','Collapse to one line')+'">'+L('▴ 收起成一行','▴ Collapse')+'</button>'+
     '<div class="kpi wide '+(over?'bad':'')+L('"><div><div class="k">已装重量</div><div class="v">','"><div><div class="k">Loaded weight</div><div class="v">')+fmt(s.T)+L('<small>kg</small></div><div class="d">已装 ','<small>kg</small></div><div class="d">Loaded ')+s.pcs+L(' 件',' pcs')+(s.un?L(' · <b style="color:#b91c1c">未装 ',' · <b style="color:#b91c1c">unplaced ')+s.un+L(' 件</b>',' pcs</b>'):'')+'</div></div>'+
       L('<div class="wt"><div class="k" style="justify-content:flex-end">载重上限 ','<div class="wt"><div class="k" style="justify-content:flex-end">Max payload ')+fmt(C.pay)+' kg</div><div class="bar"><i style="width:'+clamp(s.T/C.pay*100,1,100)+'%"></i></div><div class="d num">'+fx(s.T/C.pay*100,1)+'%</div></div></div>'+
     L('<div class="kpi"><div class="k">体积利用</div><div class="v">','<div class="kpi"><div class="k">Volume used</div><div class="v">')+fx(s.volPct*100,1)+'<small>%</small></div><div class="d num">'+fx(s.vol,2)+' / '+fx(C.L*C.W*C.H/1e9,2)+' m³</div><div class="bar"><i style="width:'+Math.min(100,s.volPct*100)+'%"></i></div></div>'+
@@ -1404,9 +1656,25 @@ function renderKPIs(){
       L('<div class="split" title="前后半箱重量比，竖线为 60/40"><span class="f" style="width:','<div class="split" title="Front/rear half weight split; line marks 60/40"><span class="f" style="width:')+fp+'%"></span><span class="b" style="flex:1"></span><span class="m"></span></div></div>'+
     '<div class="kpi '+(latWarn?'warn':'ok')+L('"><div class="k"><span>横向重心</span><span>','"><div class="k"><span>Lateral CG</span><span>')+(s.pcs?(latWarn?'⚠':'✓'):'')+'</span></div><div class="v">'+(offY<0?'←':'→')+' '+fmt(Math.abs(offY))+'<small>mm</small></div><div class="d">'+(offY<0?L('偏左','left'):L('偏右','right'))+L(' · 箱宽 ',' · width ')+fx(Math.abs(offY)/C.W*100,1)+'%</div>'+
       '<div class="bar"><i style="width:'+clamp(50+offY/C.W*100,2,100)+'%"></i></div></div>';
+  $('#kpiTg').onclick=function(){kpiOpen=false;try{localStorage.setItem('container-pack-kpi','0');}catch(e){}renderKPIs();};
+}
+/* 编辑框跟着选中的那一行走(Xiaolin Liu:货物多了编辑框在最下面,要一直往下拉)。
+   清单整块重画前先把编辑框挪出来,画完再插回选中行下面 */
+function editorRowId(){
+  var u=findUnit(selected);if(u)return u.line;if(selected)return selected;
+  if(msel.length>1){var m=findUnit(msel[0]);return m?m.line:null;}return null;
+}
+function placeEditor(scroll){
+  var ed=$('#editor'),id=editorRowId(),row=null;
+  if(id)$$('#cargoList .ci').forEach(function(el){if(el.dataset.id===id)row=el;});
+  if(row){if(row.nextSibling!==ed)row.parentNode.insertBefore(ed,row.nextSibling);}
+  else if(ed.parentNode!==$('#p-cargo')||ed.previousElementSibling!==$('#totalRow'))$('#totalRow').after(ed);
+  if(scroll&&row&&ed.firstChild){var pn=$('.panes'),r1=row.getBoundingClientRect(),r2=ed.getBoundingClientRect(),pr=pn.getBoundingClientRect();
+    if(r2.bottom>pr.bottom)pn.scrollTop+=Math.min(r2.bottom-pr.bottom+8,r1.top-pr.top-6);else if(r1.top<pr.top)pn.scrollTop-=pr.top-r1.top+6;}
 }
 function renderList(){
   var s=stats();
+  $('#totalRow').after($('#editor'));
   $('#bCargo').textContent=plan.units.length;
   $('#unplacedBar').innerHTML=s.un?L('<div class="unplaced"><span>还有 <b>','<div class="unplaced"><span><b>')+s.un+L('</b> 件未装入箱内</span><button class="btn sm" id="ub-pack">自动排入</button></div>','</b> pcs not loaded yet</span><button class="btn sm" id="ub-pack">Place them</button></div>'):'';
   if(s.un)$('#ub-pack').onclick=packAcross;
@@ -1416,16 +1684,16 @@ function renderList(){
     $('#cargoList').innerHTML=plan.lines.map(function(l){
       var pal=colorOf(l),us=unitsOf(l),np=us.filter(function(u){return !u.pos;}).length;
       return '<div class="ci" data-id="'+l.id+'">'+
-        '<div class="sw" style="background:'+pal[0]+';border-color:'+pal[1]+';color:'+pal[1]+'">'+esc(shortOf(l))+'</div>'+
-        '<div style="min-width:0"><div class="nm">'+esc(l.name)+'</div><div class="dm">'+fmt(l.L)+' × '+fmt(l.W)+' × '+fmt(l.H)+' · '+fmt(l.kg)+L(' kg/件</div>',' kg/pc</div>')+
-        '<div class="tags"><button class="tag '+(l.stack?'stk':'nostk')+'" data-stk="'+l.id+L('" title="点击切换">','" title="Click to toggle">')+(l.stack?L('可叠','Stackable'):L('不可叠','Not stackable'))+'</button>'+
+        '<button type="button" class="sw" data-pal="'+l.id+'" title="'+L('点这里换颜色','Click to change colour')+(l.sup?L('（同一供应商一起换）',' (whole supplier group)'):'')+'" style="background:'+pal[0]+';border-color:'+pal[1]+';color:'+pal[1]+'">'+esc(shortOf(l))+'</button>'+
+        '<div style="min-width:0"><div class="nm">'+esc(nm(l))+'</div><div class="dm">'+fmt(l.L)+' × '+fmt(l.W)+' × '+fmt(l.H)+' · '+fmt(l.kg)+L(' kg/件</div>',' kg/pc</div>')+
+        '<div class="tags">'+(l.sup?'<span class="tag sup" style="border-color:'+pal[1]+';color:'+pal[1]+'">'+esc(l.sup)+'</span>':'')+'<button class="tag '+(l.max===1?'nostk':'stk')+'" data-stk="'+l.id+L('" title="点击修改最多码几层">','" title="Click to set the layer limit">')+stkTxt(l,true)+'</button>'+
         '<button class="tag '+(l.floor?'warn':'stk')+'" data-flr="'+l.id+L('" title="点击切换：能不能叠到别的货上面">','" title="Click to toggle: can it go on top of other cargo">')+(l.floor?L('只能落地','Floor only'):L('可叠上去','Can go on top'))+'</button>'+(!l.rot?L('<span class="tag">不转向</span>','<span class="tag">No rotate</span>'):'')+(np?L('<span class="tag err">未装 ','<span class="tag err">Unplaced ')+np+'</span>':'')+'</div></div>'+
         '<div class="kg">×'+l.qty+'<small>'+fmt(l.kg*l.qty)+' kg</small></div>'+
         '<button class="eye" data-eye="'+l.id+'"></button></div>';
     }).join('')+plan.zones.map(function(z){
       var d=dims(z.geo);
       return '<div class="ci zone" data-id="'+z.id+L('"><div class="sw" style="background:#ccfbf1;border-color:#0f766e;color:#0f766e">留</div>','"><div class="sw" style="background:#ccfbf1;border-color:#0f766e;color:#0f766e">R</div>')+
-        '<div style="min-width:0"><div class="nm">'+esc(z.name)+L('</div><div class="dm">预留区 · ','</div><div class="dm">Reserved · ')+fmt(d[0])+' × '+fmt(d[1])+'</div></div>'+
+        '<div style="min-width:0"><div class="nm">'+esc(nm(z))+L('</div><div class="dm">预留区 · ','</div><div class="dm">Reserved · ')+fmt(d[0])+' × '+fmt(d[1])+'</div></div>'+
         '<div class="kg">'+fx(d[0]*d[1]/1e6,2)+'<small>m²</small></div><button class="eye" data-eye="'+z.id+'"></button></div>';
     }).join('');
   }
@@ -1435,32 +1703,38 @@ function renderList(){
     el.onmouseenter=function(){setHover(id);};el.onmouseleave=function(){setHover(null);};
     el.onclick=function(){toggleSelect(id);};
   });
-  $$('[data-stk]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var l=LINE[b.dataset.stk];l.stack=!l.stack;changed();toast(l.name+L('：',': ')+(l.stack?L('可叠（上面能放货）','stackable (cargo can go on top)'):L('不可叠（顶部不能压货）','not stackable (nothing on top)')));};});
-  $$('[data-flr]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var l=LINE[b.dataset.flr];l.floor=!l.floor;changed();toast(l.name+L('：',': ')+(l.floor?L('只能落地（不会叠到别的货上）','floor only (never stacked on other cargo)'):L('可以叠到别的可叠货物上面','can be stacked on other stackable cargo'))+L('，点"全部重排"生效','; click "Repack all" to apply'));};});
+  $$('[data-stk]').forEach(function(b){b.onclick=function(e){e.stopPropagation();select(b.dataset.stk);var m=$('#e-max');if(m){m.focus();m.select();}};});
+  $$('[data-pal]').forEach(function(b){b.onclick=function(e){e.stopPropagation();palOpen(b,LINE[b.dataset.pal]);};});
+  var dl=$('#supList');if(dl)dl.innerHTML=supNames().map(function(n){return '<option value="'+esc(n)+'">';}).join('');
+  $$('[data-flr]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var l=LINE[b.dataset.flr];l.floor=!l.floor;changed();toast(nm(l)+L('：',': ')+(l.floor?L('只能落地（不叠到别的货上，同一种可以互相叠）','floor only (never on other cargo; same cargo may stack)'):L('可以叠到别的可叠货物上面','can be stacked on other stackable cargo'))+L('，点"全部重排"生效','; click "Repack all" to apply'));};});
   $$('[data-eye]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var id=b.dataset.eye;hidden[id]=!hidden[id];syncList();requestDraw();};});
   syncList();
 }
 function syncList(){
-  var su=findUnit(selected);
+  var su=findUnit(selected),ml={};msel.forEach(function(x){var u=findUnit(x);if(u)ml[u.line]=1;});
   $$('.ci').forEach(function(el){
     var id=el.dataset.id;
-    el.classList.toggle('sel',id===selected||(su&&su.line===id));
+    el.classList.toggle('sel',id===selected||(su&&su.line===id)||!!ml[id]);
     el.classList.toggle('off',!!hidden[id]);
     var e=el.querySelector('.eye');if(e)e.innerHTML=hidden[id]?EYE_OFF:EYE_ON;
   });
 }
 function fld(label,id,val,attrs){return '<label class="f"><span>'+label+'</span><input id="'+id+'" value="'+esc(val)+'" '+(attrs||'type="number"')+'></label>';}
 function renderEditor(){
+  renderEditor0();placeEditor(false);
+}
+function renderEditor0(){
+  if(msel.length>1){renderMultiEditor();return;}
   var box=$('#editor'),u=findUnit(selected),z=findZone(selected),l=u?LINE[u.line]:LINE[selected];
   if(!selected||(!u&&!z&&!l)){box.innerHTML='';return;}
   var h='';
   if(z){
-    h='<div class="editor"><div class="eh"><i style="background:#ccfbf1;border-color:#0f766e;border-style:dashed"></i><b>'+esc(z.name)+L('（预留区）</b><button class="x" data-close>×</button></div><div class="eb">',' (reserved zone)</b><button class="x" data-close>×</button></div><div class="eb">')+
-      '<div class="fgrid c2">'+fld(L('名称','Name'),'e-zn',z.name,'type="text"')+'<span></span>'+fld(L('X 起','X from'),'e-zx0',z.geo[0])+fld(L('X 止','X to'),'e-zx1',z.geo[1])+fld(L('Y 起','Y from'),'e-zy0',z.geo[2])+fld(L('Y 止','Y to'),'e-zy1',z.geo[3])+'</div>'+
+    h='<div class="editor"><div class="eh"><i style="background:#ccfbf1;border-color:#0f766e;border-style:dashed"></i><b>'+esc(nm(z))+L('（预留区）</b><button class="x" data-close>×</button></div><div class="eb">',' (reserved zone)</b><button class="x" data-close>×</button></div><div class="eb">')+
+      '<div class="fgrid c2">'+fld(L('名称','Name'),'e-zn',z.name,'type="text"')+fld(L('英文名称','English name'),'e-zen',z.en||'','type="text" placeholder="'+L('切到 EN 时显示','Shown in EN mode')+'"')+fld(L('X 起','X from'),'e-zx0',z.geo[0])+fld(L('X 止','X to'),'e-zx1',z.geo[1])+fld(L('Y 起','Y from'),'e-zy0',z.geo[2])+fld(L('Y 止','Y to'),'e-zy1',z.geo[3])+'</div>'+
       L('<div class="btns"><button class="btn sm danger" id="e-zdel">删除预留区</button></div></div></div>','<div class="btns"><button class="btn sm danger" id="e-zdel">Delete zone</button></div></div></div>');
     box.innerHTML=h;
-    ['e-zn','e-zx0','e-zx1','e-zy0','e-zy1'].forEach(function(id){$('#'+id).onchange=function(){
-      z.name=$('#e-zn').value||L('预留区','Reserved zone');
+    ['e-zn','e-zen','e-zx0','e-zx1','e-zy0','e-zy1'].forEach(function(id){$('#'+id).onchange=function(){
+      z.name=$('#e-zn').value||L('预留区','Reserved zone');z.en=$('#e-zen').value.trim();if(!z.en)delete z.en;
       var g=[num($('#e-zx0').value,0),num($('#e-zx1').value,0),num($('#e-zy0').value,0),num($('#e-zy1').value,0)];
       z.geo=[clamp(Math.min(g[0],g[1]),0,C.L),clamp(Math.max(g[0],g[1]),0,C.L),clamp(Math.min(g[2],g[3]),0,C.W),clamp(Math.max(g[2],g[3]),0,C.W),0,C.H];changed();};});
     $('#e-zdel').onclick=function(){plan.zones.splice(plan.zones.indexOf(z),1);selected=null;changed();};
@@ -1468,7 +1742,7 @@ function renderEditor(){
     return;
   }
   var pal=colorOf(l);
-  h='<div class="editor"><div class="eh"><i style="background:'+pal[0]+';border-color:'+pal[1]+'"></i><b>'+esc(u?unitName(u):l.name)+'</b><button class="x" data-close>×</button></div><div class="eb">';
+  h='<div class="editor"><div class="eh"><i style="background:'+pal[0]+';border-color:'+pal[1]+'"></i><b>'+esc(u?unitName(u):nm(l))+'</b><button class="x" data-close>×</button></div><div class="eb">';
   if(u){
     var g=geoOf(u);
     h+=L('<div><div class="lab">这一件的位置 ','<div><div class="lab">Position of this piece ')+(g?'':L('· <span style="color:#b91c1c">未装</span>','· <span style="color:#b91c1c">unplaced</span>'))+'</div>';
@@ -1479,7 +1753,7 @@ function renderEditor(){
         L('<label class="f"><span>Y 起（距左壁）</span><input type="number" step="10" id="e-y" value="','<label class="f"><span>Y from (left wall)</span><input type="number" step="10" id="e-y" value="')+Math.round(u.pos[1])+'"><span class="rg">→ '+fmt(g[3])+'</span></label>'+
         L('<label class="f"><span>Z 起（离地）</span><input type="number" step="10" id="e-z" value="','<label class="f"><span>Z from (floor)</span><input type="number" step="10" id="e-z" value="')+Math.round(u.pos[2])+'"><span class="rg">'+(si.floor?L('落地','on floor'):L('叠在 ','On ')+esc(si.by.map(unitName).join(L('、',', '))||'—'))+'</span></label></div>'+
         '<div class="btns" style="margin-top:8px"><button class="btn sm" id="e-rot"'+(l.rot?'':L(' disabled title="这种货物设为不转向"',' disabled title="This cargo is set to no rotation"'))+L('>旋转 90°</button><button class="btn sm" id="e-auto">自动找位置</button><button class="btn sm" id="e-drop">落到底</button><button class="btn sm danger" id="e-un">卸下</button></div>','>Rotate 90°</button><button class="btn sm" id="e-auto">Auto place</button><button class="btn sm" id="e-drop">Drop down</button><button class="btn sm danger" id="e-un">Unload</button></div>')+
-        L('<div class="hintx">俯视或立体视角下，按住这件货物直接拖动，会自动贴靠墙壁和相邻货物（留 ','<div class="hintx">In top or 3D view, drag this piece to move it; it snaps to walls and neighbors (keeping a ')+plan.gap+L(' mm 间隙）。</div>',' mm gap).</div>');
+        L('<div class="hintx">俯视或立体视角下，按住这件货物直接拖动，会自动贴靠墙壁和相邻货物（留 ','<div class="hintx">In top or 3D view, drag this piece to move it; it snaps to walls and neighbors (keeping a ')+plan.gap+L(' mm 间隙），也能塞回被抽空的空档。点货物旁边的 ↻ 或按 R 原地转 90°。按住 Ctrl / Shift 再点别的货可以多选，一起拖。</div>',' mm gap) and can drop back into an empty slot. Click the ↻ next to it or press R to rotate 90° in place. Hold Ctrl / Shift and click other pieces to select several and drag them together.</div>');
     }else{
       h+=L('<div class="btns" style="margin-top:6px"><button class="btn sm primary" id="e-auto">自动找位置</button></div>','<div class="btns" style="margin-top:6px"><button class="btn sm primary" id="e-auto">Auto place</button></div>');
     }
@@ -1490,12 +1764,14 @@ function renderEditor(){
       var gg=geoOf(x);return '<div class="unit'+(gg?'':' np')+'" data-u="'+x.id+'"><span>#'+(i+1)+'</span><span>'+(gg?'X '+rng(gg,0)+' · Y '+rng(gg,1)+(gg[4]>0?' · Z '+fmt(gg[4]):''):L('未装','Unplaced'))+'</span></div>';}).join('')+'</div></div>';
   }
   h+=L('<div><div class="lab">货物属性（同种货物全部生效）</div><div class="fgrid" style="margin-top:5px">','<div><div class="lab">Cargo properties (apply to every piece of this type)</div><div class="fgrid" style="margin-top:5px">')+
-    L('<label class="f full"><span>名称</span><input id="e-name" value="','<label class="f full"><span>Name</span><input id="e-name" value="')+esc(l.name)+'"></label>'+
+    L('<label class="f full"><span>名称</span><input id="e-name" value="','<label class="f full"><span>Name (Chinese)</span><input id="e-name" value="')+esc(l.name)+'"></label>'+
+    L('<label class="f full"><span>英文名称</span><input id="e-en" placeholder="切到 EN 时显示" value="','<label class="f full"><span>English name</span><input id="e-en" placeholder="Shown in EN mode" value="')+esc(l.en||'')+'"></label>'+
     fld(L('长 L','Length L'),'e-L',l.L)+fld(L('宽 W','Width W'),'e-W',l.W)+fld(L('高 H','Height H'),'e-H',l.H)+fld(L('单件重 kg','Unit weight kg'),'e-kg',l.kg,'type="number" step="any"')+fld(L('件数','Qty'),'e-qty',l.qty,'type="number" min="1"')+
-    L('<label class="f"><span>颜色</span><select id="e-col">','<label class="f"><span>Color</span><select id="e-col">')+PALETTE.map(function(p,i){return '<option value="'+i+'"'+(i===(l.color%PALETTE.length)?' selected':'')+' style="background:'+p[0]+L('">色 ','">Color ')+(i+1)+'</option>';}).join('')+'</select></label>'+
+    L('<label class="f"><span>供应商 / 分组</span><input id="e-sup" list="supList" placeholder="同一家自动同色" value="','<label class="f"><span>Supplier / group</span><input id="e-sup" list="supList" placeholder="Same group, same colour" value="')+esc(l.sup||'')+'"></label>'+
+    '<div class="f full"><span>'+L('颜色','Colour')+(l.sup?L('（同一供应商一起换）',' (whole supplier group)'):'')+'</span><div class="pal" id="e-pal">'+palHTML(l)+'</div></div>'+
     L('<label class="f full"><span>备注</span><input id="e-note" value="','<label class="f full"><span>Note</span><input id="e-note" value="')+esc(l.note||'')+'"></label></div>'+
-    '<div class="sw2"><label class="opt '+(l.stack?'stk':'nostk')+'"><input type="checkbox" id="e-stack"'+(l.stack?' checked':'')+'>'+(l.stack?L('可叠：上面能放货','Stackable: cargo can go on top'):L('不可叠：顶部不能压货','Not stackable: nothing on top'))+'</label>'+
-    L('<label class="opt" title="勾上后它只能放地面，不能叠到别的货上"><input type="checkbox" id="e-floor"','<label class="opt" title="If checked it stays on the floor and is never stacked on other cargo"><input type="checkbox" id="e-floor"')+(l.floor?' checked':'')+L('>只能落地（不叠到别的货上）</label>','>Floor only (never on other cargo)</label>')+
+    '<div class="sw2"><label class="opt optn '+(l.max===1?'nostk':'stk')+'">'+L('最多码','Max')+'<input type="number" id="e-max" min="0" step="1" value="'+(l.max||'')+'" placeholder="'+L('不限','any')+'">'+L('层（含自己）','layers')+'</label>'+
+    L('<label class="opt" title="勾上后它不会叠到别的货上；同一种货可以互相叠，叠几层看「最多码」"><input type="checkbox" id="e-floor"','<label class="opt" title="If checked it is never placed on other cargo; pieces of the same cargo may still stack, up to Max layers"><input type="checkbox" id="e-floor"')+(l.floor?' checked':'')+L('>只能落地（不叠到别的货上，同一种可以互相叠）</label>','>Floor only (never on other cargo; same cargo may stack)</label>')+
     '<label class="opt"><input type="checkbox" id="e-rotok"'+(l.rot?' checked':'')+L('>可水平转 90°</label></div>','>Can rotate 90°</label></div>')+
     (multi()?'<div class="mvbox"><span>'+L('移','Move')+'</span><input type="number" id="e-mvn" min="1" max="'+l.qty+'" value="'+Math.max(1,unitsOf(l).filter(function(x){return !x.pos;}).length||l.qty)+'"><span>'+L('件到','pcs to')+'</span><select id="e-mvto">'+DOC.boxes.map(function(b,i){return i===BI?'':'<option value="'+i+'">'+boxName(i)+'</option>';}).join('')+'</select><button class="btn sm" id="e-mv">'+L('移过去','Move')+'</button></div>':'')+
     L('<div class="btns" style="margin-top:8px"><button class="btn sm" id="e-packline">这种货物重新排</button><button class="btn sm danger" id="e-del">删除这种货物</button></div></div>','<div class="btns" style="margin-top:8px"><button class="btn sm" id="e-packline">Repack this cargo</button><button class="btn sm danger" id="e-del">Delete this cargo</button></div></div>');
@@ -1505,31 +1781,45 @@ function renderEditor(){
   $$('#editor .unit').forEach(function(el){el.onclick=function(){select(el.dataset.u);};});
   if(u&&u.pos){
     ['e-x','e-y','e-z'].forEach(function(id,k){$('#'+id).onchange=function(){u.pos[k]=num(this.value,u.pos[k]);changed();};});
-    $('#e-rot').onclick=function(){
-      var g=geoOf(u),c=ctr(g);u.rot=!u.rot;var d=dims(geoOf(u));
-      u.pos=[clamp(Math.round(c[0]-d[0]/2),0,Math.max(0,C.L-d[0])),clamp(Math.round(c[1]-d[1]/2),0,Math.max(0,C.W-d[1])),u.pos[2]];changed();};
-    $('#e-drop').onclick=function(){u.pos[2]=l.floor?0:restZ(u,u.pos[0],u.pos[1],u.rot);changed();};
+    $('#e-rot').onclick=function(){rotateUnits([u.id]);};
+    $('#e-drop').onclick=function(){u.pos[2]=restZ(u,u.pos[0],u.pos[1],u.rot);changed();};
     $('#e-un').onclick=function(){u.pos=null;changed();};
   }
   if(u)$('#e-auto').onclick=function(){var f=packUnits([u]);changed();toast(f.length?L('放不下：箱内没有满足间隙和叠放规则的位置','Does not fit: no position meets the gap and stacking rules'):L('已放到 X ','Placed at X ')+fmt(u.pos[0])+' · Y '+fmt(u.pos[1])+(u.pos[2]?L(' · 叠放',' · stacked'):''));};
   function setL(){
-    l.name=$('#e-name').value.trim()||l.name;
+    l.name=$('#e-name').value.trim()||l.name;l.en=$('#e-en').value.trim();if(!l.en)delete l.en;
     ['L','W','H'].forEach(function(k){l[k]=Math.max(1,Math.round(num($('#e-'+k).value,l[k])));});
     l.kg=Math.max(0,num($('#e-kg').value,l.kg));l.qty=Math.max(1,Math.round(num($('#e-qty').value,l.qty)));
-    l.color=+$('#e-col').value;l.note=$('#e-note').value;
-    l.stack=$('#e-stack').checked;l.floor=$('#e-floor').checked;l.rot=$('#e-rotok').checked;
+    l.note=$('#e-note').value;
+    var sp=$('#e-sup').value.trim();if(sp!==(l.sup||'')){l.sup=sp;var mate=sp&&plan.lines.filter(function(x){return x!==l&&x.sup===sp;})[0];if(mate)l.color=mate.color;}
+    l.max=Math.max(0,Math.round(num($('#e-max').value,0)));l.floor=$('#e-floor').checked;l.rot=$('#e-rotok').checked;
     if(!l.rot)unitsOf(l).forEach(function(x){x.rot=false;});
     ensureQty(l);
     if(selected&&!findUnit(selected)&&!LINE[selected])selected=l.id;
     changed();
   }
-  ['e-name','e-L','e-W','e-H','e-kg','e-qty','e-col','e-note','e-stack','e-floor','e-rotok'].forEach(function(id){$('#'+id).onchange=setL;});
+  ['e-name','e-en','e-L','e-W','e-H','e-kg','e-qty','e-sup','e-note','e-max','e-floor','e-rotok'].forEach(function(id){$('#'+id).onchange=setL;});
+  $$('#e-pal [data-ci]').forEach(function(b){b.onclick=function(){setColor(l,+b.dataset.ci);};});
   if($('#e-mv'))$('#e-mv').onclick=function(){moveQty(l,Math.round(num($('#e-mvn').value,0)),+$('#e-mvto').value);};
-  $('#e-packline').onclick=function(){var f=packUnits(unitsOf(l));changed();toast(f.length?f.length+L(' 件放不下',' pcs could not fit'):L('已重新排好 ','Re-placed: ')+l.name);};
+  $('#e-packline').onclick=function(){var f=packUnits(unitsOf(l));changed();toast(f.length?f.length+L(' 件放不下',' pcs could not fit'):L('已重新排好 ','Re-placed: ')+nm(l));};
   $('#e-del').onclick=function(){
-    if(!confirm(L('删除「','Delete "')+l.name+L('」共 ','" (')+l.qty+L(' 件？',' pcs)?')))return;
+    if(!confirm(L('删除「','Delete "')+nm(l)+L('」共 ','" (')+l.qty+L(' 件？',' pcs)?')))return;
     plan.units=plan.units.filter(function(x){return x.line!==l.id;});plan.lines.splice(plan.lines.indexOf(l),1);selected=null;changed();
   };
+}
+function renderMultiEditor(){
+  var us=msel.map(findUnit).filter(Boolean),cnt={},kg=0;
+  us.forEach(function(u){cnt[u.line]=(cnt[u.line]||0)+1;kg+=LINE[u.line].kg;});
+  $('#editor').innerHTML='<div class="editor"><div class="eh"><i style="background:#e2e8f0;border-color:#64748b"></i><b>'+L('已选 ','Selected ')+us.length+L(' 件',' pcs')+' · '+fmt(kg)+' kg</b><button class="x" data-close>×</button></div><div class="eb">'+
+    '<div class="lab">'+Object.keys(cnt).map(function(id){return esc(nm(LINE[id]))+' × '+cnt[id];}).join(L('、',', '))+'</div>'+
+    '<div class="hintx">'+L('按住其中任意一件拖动，整组一起移动。按住 Ctrl / Shift 再点货物可以加选、减选；按住 Ctrl / Shift 在空白处拖一个框可以框选。','Drag any selected piece to move the whole group. Hold Ctrl / Shift and click to add or remove; hold Ctrl / Shift and drag on empty space to box-select.')+'</div>'+
+    '<div class="btns" style="margin-top:8px"><button class="btn sm" id="m-rot">'+L('各自转 90°','Rotate each 90°')+'</button><button class="btn sm" id="m-drop">'+L('一起落到底','Drop all')+'</button><button class="btn sm" id="m-auto">'+L('重新自动找位置','Auto place again')+'</button><button class="btn sm danger" id="m-un">'+L('一起卸下','Unload all selected')+'</button></div></div></div>';
+  $('#editor [data-close]').onclick=function(){select(null);};
+  $('#m-rot').onclick=function(){rotateUnits(msel.slice());};
+  $('#m-drop').onclick=function(){
+    us.filter(function(u){return u.pos;}).sort(function(a,b){return a.pos[2]-b.pos[2];}).forEach(function(u){u.pos[2]=restZ(u,u.pos[0],u.pos[1],u.rot);});changed();};
+  $('#m-auto').onclick=function(){var f=packUnits(us);changed();toast(f.length?f.length+L(' 件放不下',' pcs could not fit'):L('已重新排好 ','Re-placed ')+us.length+L(' 件',' pcs'));};
+  $('#m-un').onclick=function(){us.forEach(function(u){u.pos=null;});changed();};
 }
 function checkList(){
   var s=stats(),cg=s.cg,offY=cg[1]-C.W/2,offX=cg[0]-C.L/2,fp=s.frontShare*100,list=[];
@@ -1541,8 +1831,11 @@ function checkList(){
   var ov=overlapPairs();
   list.push(ov.length?{l:'bad',t:ov.length+L(' 处货物重叠（图中红色虚线）',' overlaps (red dashed in the view)'),d:ov.slice(0,4).map(function(p){return unitName(p[0])+' × '+unitName(p[1]);}).join(L('；','; '))}:{l:'ok',t:L('货物之间无重叠','No overlaps between cargo'),d:L('逐对检查','Checked pair by pair')});
   var crush=[],flt=[];
-  P.forEach(function(p){var si=supportInfo(p.u,p.g,P);if(si.floor)return;if(si.crush.length)crush.push(unitName(p.u)+L(' 压在 ',' rests on ')+si.crush.map(unitName).join(L('、',', '))+L(' 上',''));if(si.ratio<plan.support-0.01)flt.push(unitName(p.u)+L('（支撑 ',' (support ')+fx(si.ratio*100,0)+L('%）','%)'));});
-  list.push(crush.length?{l:'bad',t:L('有货物压在"不可叠"货物上','Cargo is stacked on "not stackable" cargo'),d:crush.join(L('；','; '))}:{l:'ok',t:L('不可叠货物顶部无压货','Nothing stacked on non-stackable cargo'),d:plan.lines.filter(function(l){return !l.stack;}).map(function(l){return l.name;}).join(L('、',', '))||L('所有货物都设为可叠','All cargo is set as stackable')});
+  var flr=[];
+  P.forEach(function(p){var si=supportInfo(p.u,p.g,P);if(si.floor)return;
+    if(LINE[p.u.line].floor&&si.by.some(function(o){return o.line!==p.u.line;}))flr.push(unitName(p.u));if(si.crush.length)crush.push(unitName(p.u)+L(' 压在 ',' rests on ')+si.crush.map(unitName).join(L('、',', '))+L(' 上',''));if(si.ratio<plan.support-0.01)flt.push(unitName(p.u)+L('（支撑 ',' (support ')+fx(si.ratio*100,0)+L('%）','%)'));});
+  list.push(crush.length?{l:'bad',t:L('有货物超过下面货物的码放层数','Cargo exceeds the layer limit of what is below'),d:crush.join(L('；','; '))}:{l:'ok',t:L('码放层数都没超','All layer limits respected'),d:plan.lines.filter(function(l){return l.max>0;}).map(function(l){return nm(l)+' '+stkTxt(l,true);}).join(L('、',', '))||L('所有货物都不限层数','No layer limits set')});
+  if(flr.length)list.push({l:'bad',t:L('「只能落地」的货叠在了别的货上','"Floor only" cargo is on top of other cargo'),d:flr.join(L('、',', '))});
   if(flt.length)list.push({l:'warn',t:L('叠放支撑面不足 ','Stack support below ')+fx(plan.support*100,0)+'%',d:flt.join(L('；','; '))});
   var g0=calcGaps(150)[0];
   if(g0)list.push({l:g0.gap<30?'warn':'ok',t:L('最小间隙 ','Min. gap ')+g0.gap+' mm · '+unitName(g0.a)+' – '+unitName(g0.b),d:g0.gap<30?L('间隙偏小，建议加隔垫或木撑','Gap is tight; add spacers or timber bracing'):L('间隙正常','Gaps OK')});
@@ -1572,7 +1865,7 @@ function renderSettings(){
   ['L','W','H','pay'].forEach(function(k){if(document.activeElement!==$('#s-'+k))$('#s-'+k).value=C[k];});
   $('#s-gap').value=plan.gap;$('#s-pref').checked=plan.preferStack!==false;$('#s-sup').value=String(plan.support);$('#s-avoid').checked=!!plan.avoid;
   $$('input[name=strat]').forEach(function(r){r.checked=r.value===plan.strategy;});
-  $('#zoneList').innerHTML=plan.zones.length?plan.zones.map(function(z){return '<div class="unit" data-z="'+z.id+'"><span>'+esc(z.name)+'</span><span>X '+rng(z.geo,0)+' · Y '+rng(z.geo,1)+'</span></div>';}).join(''):L('<div class="hintx">暂无。预留区用来给后补货物 / 加固材料留位置，自动排箱可选择避开。</div>','<div class="hintx">None yet. Reserved zones keep space for later cargo / bracing; auto pack can avoid them.</div>');
+  $('#zoneList').innerHTML=plan.zones.length?plan.zones.map(function(z){return '<div class="unit" data-z="'+z.id+'"><span>'+esc(nm(z))+'</span><span>X '+rng(z.geo,0)+' · Y '+rng(z.geo,1)+'</span></div>';}).join(''):L('<div class="hintx">暂无。预留区用来给后补货物 / 加固材料留位置，自动排箱可选择避开。</div>','<div class="hintx">None yet. Reserved zones keep space for later cargo / bracing; auto pack can avoid them.</div>');
   $$('[data-z]').forEach(function(el){el.onclick=function(){select(el.dataset.z);$('#tabs button[data-p=cargo]').click();};});
 }
 function setContainer(type){
@@ -1583,9 +1876,24 @@ function setContainer(type){
 /* ======================= 添加货物 ======================= */
 var formMode='one';
 function newLine(o){
-  var l={id:uid('l'),name:o.name,L:o.L,W:o.W,H:o.H,kg:o.kg,qty:o.qty,color:nextColor(),stack:o.stack,floor:!!o.floor,rot:o.rot!==false,note:o.note||''};
+  var sup=String(o.sup||'').trim(),gc=groupColor(sup);
+  var l={id:uid('l'),name:o.name,en:o.en||undefined,L:o.L,W:o.W,H:o.H,kg:o.kg,qty:o.qty,color:gc!=null?gc:nextColor(),max:o.max!=null?o.max:(o.stack===false?1:0),sup:sup,floor:!!o.floor,rot:o.rot!==false,note:o.note||''};
+  normLine(l);
   plan.lines.push(l);LINE[l.id]=l;ensureQty(l);return l;
 }
+/* 同一供应商同色:新货 / 改了供应商时沿用同组的颜色;换色时同组一起换 */
+function supNames(){var o=[];plan.lines.forEach(function(l){if(l.sup&&o.indexOf(l.sup)<0)o.push(l.sup);});return o;}
+function groupColor(sup){var m=sup&&plan.lines.filter(function(x){return x.sup===sup;})[0];return m?m.color:null;}
+function setColor(l,i){(l.sup?plan.lines.filter(function(x){return x.sup===l.sup;}):[l]).forEach(function(x){x.color=i;});palClose();changed();}
+function palHTML(l){var cur=l.color%PALETTE.length;return PALETTE.map(function(p,i){return '<button type="button" data-ci="'+i+'" class="'+(i===cur?'on':'')+'" style="background:'+p[0]+';border-color:'+p[1]+'" title="'+L('颜色 ','Colour ')+(i+1)+'"></button>';}).join('');}
+function palOpen(el,l){
+  var pop=$('#palPop');if(!pop){pop=document.createElement('div');pop.id='palPop';pop.className='pal pop';document.body.appendChild(pop);
+    document.addEventListener('pointerdown',function(e){if(pop.style.display!=='none'&&!pop.contains(e.target)&&!e.target.closest('[data-pal]'))palClose();});}
+  pop.innerHTML=palHTML(l);pop.style.display='grid';
+  var r=el.getBoundingClientRect();pop.style.left=Math.min(r.left,window.innerWidth-pop.offsetWidth-8)+'px';pop.style.top=(r.bottom+6)+'px';
+  $$('#palPop [data-ci]').forEach(function(b){b.onclick=function(){setColor(l,+b.dataset.ci);};});
+}
+function palClose(){var p=$('#palPop');if(p)p.style.display='none';}
 function nextColor(){var used=plan.lines.map(function(l){return l.color%PALETTE.length;});for(var i=0;i<PALETTE.length;i++)if(used.indexOf(i)<0)return i;return plan.lines.length;}
 function parsePaste(txt,scale,defStk){
   var rows=[];
@@ -1595,8 +1903,9 @@ function parsePaste(txt,scale,defStk){
     if(c.length<4)c=line.trim().split(/\s+/);
     var L=parseFloat(c[1]),W=parseFloat(c[2]),H=parseFloat(c[3]);
     if(!isFinite(L)||!isFinite(W)||!isFinite(H))return;
-    var stk=c[6]==null||c[6]===''?defStk:/^(是|可|y|yes|1|true|√|✓|可叠)/i.test(c[6]);
-    rows.push({name:c[0]||L('货物','Cargo'),L:Math.round(L*scale),W:Math.round(W*scale),H:Math.round(H*scale),kg:Math.max(0,num(c[4],0)),qty:Math.max(1,Math.round(num(c[5],1))),stack:stk,rot:true});
+    /* 第 7 列:是 / 否,或者直接填最多码几层(数字);第 8 列:供应商;第 9 列:英文名称 */
+    var c6=c[6]==null?'':String(c[6]).trim(),mx=c6===''?(defStk?0:1):/^\d+$/.test(c6)?Math.max(0,+c6):(/^(是|可|y|yes|true|√|✓|可叠)/i.test(c6)?0:1);
+    rows.push({name:c[0]||L('货物','Cargo'),L:Math.round(L*scale),W:Math.round(W*scale),H:Math.round(H*scale),kg:Math.max(0,num(c[4],0)),qty:Math.max(1,Math.round(num(c[5],1))),max:mx,sup:c[7]||'',en:c[8]||'',rot:true});
   });
   return rows;
 }
@@ -1605,16 +1914,16 @@ function bindForm(){
   function setMsg(t,ok){msg.textContent=t;msg.className='fmsg '+(ok?'ok':'err');}
   $('#addToggle').onclick=function(){form.hidden=!form.hidden;msg.className='fmsg';if(!form.hidden)$('#f-name').focus();};
   $('#f-cancel').onclick=function(){form.hidden=true;};
-  $$('.ftabs button').forEach(function(b){b.onclick=function(){formMode=b.dataset.m;$$('.ftabs button').forEach(function(x){x.classList.toggle('active',x===b);});$('#fm-one').hidden=formMode!=='one';$('#fm-paste').hidden=formMode!=='paste';$$('#fm-one input').forEach(function(i){i.required=formMode==='one'&&i.id!=='f-note'&&i.type!=='checkbox';});};});
+  $$('.ftabs button').forEach(function(b){b.onclick=function(){formMode=b.dataset.m;$$('.ftabs button').forEach(function(x){x.classList.toggle('active',x===b);});$('#fm-one').hidden=formMode!=='one';$('#fm-paste').hidden=formMode!=='paste';$$('#fm-one input').forEach(function(i){i.required=formMode==='one'&&i.id!=='f-note'&&i.id!=='f-sup'&&i.id!=='f-max'&&i.type!=='checkbox';});};});
   renderPresets();
   $$('#dimPresets button').forEach(function(b){b.onclick=function(){var p=DIM_PRESETS[+b.dataset.i];$('#f-l').value=p[1];$('#f-w').value=p[2];};});
-  $('#f-stack').onchange=function(){var on=this.checked;$('#f-stk-l').className='opt '+(on?'stk':'nostk');$('#f-stk-t').textContent=on?L('可叠：上面能放货','Stackable: cargo can go on top'):L('不可叠：顶部不能压货','Not stackable: nothing on top');};
+  $('#f-max').oninput=function(){$('#f-stk-l').className='opt optn '+(this.value==='1'?'nostk':'stk');};
   function preview(){var r=parsePaste($('#f-paste').value,+$('#f-unit').value,$('#f-defstk').value==='1');
-    $('#pastePreview').innerHTML=r.length?L('识别到 <b>','Found <b>')+r.length+L('</b> 种货物，共 <b>','</b> cargo types, <b>')+r.reduce(function(a,x){return a+x.qty;},0)+L('</b> 件：','</b> pcs: ')+r.slice(0,5).map(function(x){return esc(x.name)+' '+x.L+'×'+x.W+'×'+x.H+' ×'+x.qty+(x.stack?'':L('（不可叠）',' (not stackable)'));}).join(L('；','; '))+(r.length>5?' …':''):L('列顺序：名称、长、宽、高、单件重、件数、可叠（最后一列可省略）。表头行会自动跳过。','Column order: name, length, width, height, unit weight, qty, stackable (last column optional). Header rows are skipped.');}
+    $('#pastePreview').innerHTML=r.length?L('识别到 <b>','Found <b>')+r.length+L('</b> 种货物，共 <b>','</b> cargo types, <b>')+r.reduce(function(a,x){return a+x.qty;},0)+L('</b> 件：','</b> pcs: ')+r.slice(0,5).map(function(x){return esc(nm(x))+' '+x.L+'×'+x.W+'×'+x.H+' ×'+x.qty+(x.max===1?L('（不可叠）',' (not stackable)'):x.max>1?L('（最多 ',' (max ')+x.max+L(' 层）',' layers)'):'')+(x.sup?' · '+esc(x.sup):'');}).join(L('；','; '))+(r.length>5?' …':''):L('列顺序：名称、长、宽、高、单件重、件数、可叠（是 / 否，或填最多码几层）、供应商、英文名称（后三列可省略）。表头行会自动跳过。','Column order: name, length, width, height, unit weight, qty, stackable (Y/N, or the max number of layers), supplier, English name (last three optional). Header rows are skipped.');}
   $('#f-paste').oninput=preview;$('#f-unit').onchange=preview;$('#f-defstk').onchange=preview;
   function collect(){
     if(formMode==='paste'){var r=parsePaste($('#f-paste').value,+$('#f-unit').value,$('#f-defstk').value==='1');if(!r.length){setMsg(L('没有识别到有效的行，请检查列顺序','No valid rows found; check the column order'),false);return null;}return r;}
-    var o={name:$('#f-name').value.trim(),L:Math.round(num($('#f-l').value,0)),W:Math.round(num($('#f-w').value,0)),H:Math.round(num($('#f-h').value,0)),kg:num($('#f-kg').value,0),qty:Math.max(1,Math.round(num($('#f-qty').value,1))),stack:$('#f-stack').checked,floor:$('#f-floor').checked,rot:$('#f-rot').checked,note:$('#f-note').value.trim()};
+    var o={name:$('#f-name').value.trim(),en:$('#f-en').value.trim(),L:Math.round(num($('#f-l').value,0)),W:Math.round(num($('#f-w').value,0)),H:Math.round(num($('#f-h').value,0)),kg:num($('#f-kg').value,0),qty:Math.max(1,Math.round(num($('#f-qty').value,1))),max:Math.max(0,Math.round(num($('#f-max').value,0))),sup:$('#f-sup').value.trim(),floor:$('#f-floor').checked,rot:$('#f-rot').checked,note:$('#f-note').value.trim()};
     if(!o.name){setMsg(L('请填写名称','Please enter a name'),false);return null;}
     if(o.L<=0||o.W<=0||o.H<=0){setMsg(L('长宽高要大于 0','Length, width and height must be greater than 0'),false);return null;}
     if(o.H>C.H){setMsg(L('高度 ','Height ')+o.H+L(' mm 超过箱内高 ',' mm exceeds the interior height ')+C.H+' mm',false);return null;}
@@ -1664,9 +1973,9 @@ function download(name,content,type){
 }
 function safeName(s){return String(s||L('发运','Shipment')).replace(/[\\\/:*?"<>|#&']/g,' ').replace(/\s+/g,' ').trim().slice(0,60)||'发运';}
 function exportCSV(){
-  var rows=[[L('货物','Cargo'),L('编号','No.'),L('长mm','L mm'),L('宽mm','W mm'),L('高mm','H mm'),L('单重kg','Unit kg'),L('可叠','Stackable'),L('只落地','Floor only'),L('状态','Status'),L('X起','X from'),L('X止','X to'),L('Y起','Y from'),L('Y止','Y to'),L('Z起','Z from'),L('Z止','Z to'),L('旋转','Rotated')]];
+  var rows=[[L('货物','Cargo'),L('编号','No.'),L('长mm','L mm'),L('宽mm','W mm'),L('高mm','H mm'),L('单重kg','Unit kg'),L('码放','Stacking'),L('只落地','Floor only'),L('状态','Status'),L('X起','X from'),L('X止','X to'),L('Y起','Y from'),L('Y止','Y to'),L('Z起','Z from'),L('Z止','Z to'),L('旋转','Rotated')]];
   plan.units.forEach(function(u){var l=LINE[u.line],g=geoOf(u);
-    rows.push([l.name,unitNo(u),l.L,l.W,l.H,l.kg,l.stack?L('是','Yes'):L('否','No'),l.floor?L('是','Yes'):L('否','No'),g?L('已装','Loaded'):L('未装','Unplaced')].concat(g?[g[0],g[1],g[2],g[3],g[4],g[5],u.rot?L('是','Yes'):L('否','No')]:['','','','','','','']));});
+    rows.push([nm(l),unitNo(u),l.L,l.W,l.H,l.kg,stkTxt(l,true),l.floor?L('是','Yes'):L('否','No'),g?L('已装','Loaded'):L('未装','Unplaced')].concat(g?[g[0],g[1],g[2],g[3],g[4],g[5],u.rot?L('是','Yes'):L('否','No')]:['','','','','','','']));});
   var csv='﻿'+rows.map(function(r){return r.map(function(c){c=String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(',');}).join('\r\n');
   download(safeName(boxTitle())+L(' 装箱清单.csv',' load list.csv'),csv,'text/csv');
 }
@@ -1676,7 +1985,7 @@ function bindTop(){
   $('#z-in').onclick=function(){zoomAt(1.2);};$('#z-out').onclick=function(){zoomAt(1/1.2);};
   $$('.tg').forEach(function(b){b.onclick=function(){var k=b.dataset.o;opt[k]=!opt[k];b.setAttribute('aria-pressed',opt[k]);requestDraw();};});
   $('#o-explode').oninput=function(e){opt.explode=e.target.value/100;$('#explodeVal').textContent=e.target.value+'%';requestDraw();};
-  $('#b-png').onclick=function(){exporting=true;draw();var a=document.createElement('a');a.download=safeName(boxTitle())+'.png';a.href=cv.toDataURL('image/png');a.click();exporting=false;draw();};
+  $('#b-png').onclick=exportPNG;
   $('#b-save').onclick=function(){save();download(safeName(plan.name)+L(' 装箱方案.json',' load plan.json'),JSON.stringify(DOC||plan,null,1),'application/json');toast(L('已保存方案文件，下次用"打开"载入','Plan saved. Use "Open" to load it next time'));};
   $('#b-open').onclick=function(){$('#fileIn').click();};
   $('#fileIn').onchange=function(){
@@ -1752,7 +2061,7 @@ function stepDetail(step,idx,loadedSet,P){
     out.push(t);
   });
   var notes=[];
-  if(!l.stack)notes.push(L('顶部不可压货','Nothing on top'));
+  if(l.max===1)notes.push(L('顶部不可压货','Nothing on top'));else if(l.max>1)notes.push(L('最多码 ','Max ')+l.max+L(' 层',' layers'));
   if(l.floor)notes.push(L('只能落地','Floor only'));
   if(l.kg>=1000)notes.push(L('单件 ','Unit ')+fmt(l.kg)+L(' kg，叉车 / 吊装注意',' kg, take care with forklift / crane'));
   if(l.note)notes.push(esc(l.note));
@@ -2059,14 +2368,14 @@ function guidePdf(steps){
     if(rh>d.room()){d.add();tHead();}
     x=d.x;var pal=colorOf(l),np=unitsOf(l).filter(function(u){return !u.pos;}).length,cx=M,ty=d.y+31;
     box(x,M+14,d.y+16,18,18,pal[0],pal[1],4);
-    x.font=pf(19,'600');x.fillStyle='#0b1220';x.fillText(l.name,M+42,ty);
+    x.font=pf(19,'600');x.fillStyle='#0b1220';x.fillText(nm(l),M+42,ty);
     x.font=pf(15);x.fillStyle='#64748b';nl.forEach(function(t,i){x.fillText(t,M+42,ty+24+i*22);});
     cx+=cols[0][1];
     x.font=pf(18,'400',true);x.fillStyle='#0b1220';x.fillText(fmt(l.L)+' × '+fmt(l.W)+' × '+fmt(l.H),cx+14,ty);cx+=cols[1][1];
     x.textAlign='right';x.fillText(String(l.qty),cx+cols[2][1]-14,ty);
     if(np){x.font=pf(14);x.fillStyle='#b91c1c';x.fillText(L('未装 ','Unplaced ')+np,cx+cols[2][1]-14,ty+22);x.font=pf(18,'400',true);x.fillStyle='#0b1220';}
     cx+=cols[2][1];x.fillText(fmt(l.kg),cx+cols[3][1]-14,ty);cx+=cols[3][1];x.fillText(fmt(l.kg*l.qty),cx+cols[4][1]-14,ty);cx+=cols[4][1];
-    x.textAlign='left';x.font=pf(18,l.stack?'400':'700');x.fillStyle=l.stack?'#0f766e':'#b91c1c';x.fillText((l.stack?L('可叠','Stackable'):L('不可叠','Not stackable'))+(l.floor?L(' · 落地',' · floor'):''),cx+14,ty);
+    x.textAlign='left';x.font=pf(18,l.stack?'400':'700');x.fillStyle=l.stack?'#0f766e':'#b91c1c';x.fillText(stkTxt(l,true)+(l.floor?L(' · 落地',' · floor'):''),cx+14,ty);
     d.y+=rh;x.fillStyle='#e2e8f0';x.fillRect(M,d.y-1,CW,1.2);
   });
   x=d.x;x.font=pf(18,'700');x.fillStyle='#0b1220';x.fillText(L('合计','Total'),M+42,d.y+32);
@@ -2096,11 +2405,11 @@ function guidePdf(steps){
     box(x,M+20,y0+17,44,44,'#0f766e',null,10);
     x.font=pf(22,'700',true);x.fillStyle='#fff';x.textAlign='center';x.fillText(String(i+1),M+42,y0+47);x.textAlign='left';
     box(x,M+80,y0+19,16,16,pal[0],pal[1],4);
-    x.font=pf(22,'700');x.fillStyle='#0b1220';x.fillText(L('装入 ','Load ')+l.name+(stp.units.length>1?' × '+stp.units.length+L(' 件',' pcs'):''),M+104,y0+34);
+    x.font=pf(22,'700');x.fillStyle='#0b1220';x.fillText(L('装入 ','Load ')+nm(l)+(stp.units.length>1?' × '+stp.units.length+L(' 件',' pcs'):''),M+104,y0+34);
     x.font=pf(16);x.fillStyle='#64748b';
     var meta=L('单件 ','Unit ')+fmt(l.L)+' × '+fmt(l.W)+' × '+fmt(l.H)+' mm · '+fmt(l.kg)+' kg'+(stp.units.length>1?L(' · 本步合计 ',' · step total ')+fmt(l.kg*stp.units.length)+' kg':'');
     x.fillText(meta,M+80,y0+62);
-    var mw=x.measureText(meta).width;x.font=pf(16,'700');x.fillStyle=l.stack?'#0f766e':'#b91c1c';x.fillText('  ·  '+(l.stack?L('可叠','Stackable'):L('不可叠','Not stackable')),M+80+mw,y0+62);
+    var mw=x.measureText(meta).width;x.font=pf(16,'700');x.fillStyle=l.stack?'#0f766e':'#b91c1c';x.fillText('  ·  '+stkTxt(l,true),M+80+mw,y0+62);
     x.font=pf(18);x.fillStyle='#475569';x.textAlign='right';x.fillText(L('□ 完成','□ Done'),M+CW-22,y0+46);x.textAlign='left';
     var by=y0+hdr+18;
     x.save();rr(x,M+20,by,iw,ih,10);x.clip();drawSceneInto(x,M+20,by,iw,600,440,'iso',stepRM,false);x.restore();box(x,M+20,by,iw,ih,null,'#e2e8f0',10);
@@ -2120,9 +2429,11 @@ function guidePdf(steps){
 
   /* 加固与封箱 */
   heading(L('加固与封箱','Bracing & sealing'));
-  var ck=[L('不可叠货物顶部确认无压货','Confirm nothing is stacked on non-stackable cargo')+(plan.lines.some(function(l){return !l.stack;})?L('：',': ')+plan.lines.filter(function(l){return !l.stack;}).map(function(l){return l.name;}).join(L('、',', ')):''),
-    L('货物之间、货物与箱壁之间的空隙用木撑 / 充气袋 / 隔垫填实','Fill gaps between cargo and walls with timber bracing / airbags / dunnage')];
-  if(plan.zones.length)ck.push(L('预留区（','Reserved zone (')+plan.zones.map(function(z){return z.name;}).join(L('、',', '))+L('）前后临时封挡',') temporarily blocked front and back'));
+  var ck=[L('不可叠货物顶部确认无压货','Confirm nothing is stacked on non-stackable cargo')+(plan.lines.some(function(l){return !l.stack;})?L('：',': ')+plan.lines.filter(function(l){return !l.stack;}).map(function(l){return nm(l);}).join(L('、',', ')):'')];
+  if(plan.lines.some(function(l){return l.max>1;}))ck.push(L('限层货物确认没超层：','Confirm layer limits: ')+plan.lines.filter(function(l){return l.max>1;}).map(function(l){return nm(l)+' '+stkTxt(l,true);}).join(L('、',', ')));
+  ck=ck.concat([
+    L('货物之间、货物与箱壁之间的空隙用木撑 / 充气袋 / 隔垫填实','Fill gaps between cargo and walls with timber bracing / airbags / dunnage')]);
+  if(plan.zones.length)ck.push(L('预留区（','Reserved zone (')+plan.zones.map(function(z){return nm(z);}).join(L('、',', '))+L('）前后临时封挡',') temporarily blocked front and back'));
   ck.push(L('门端货物加挡板或绑扎，开门时不会外倾','Brace or strap cargo at the door so nothing falls out when it opens'),L('封门前拍照：每一层、门端全景','Photograph before closing: each layer and the door end'),L('记录箱号 / 铅封号，核对件数与重量','Record container no. / seal no.; check piece count and weight'));
   x=d.x;x.font=pf(19);var cl=[];ck.forEach(function(t){wrapText(x,t,CW-80).forEach(function(s_,j){cl.push({t:s_,b:j===0});});});
   var chH=cl.length*32+30+210;d.need(chH);x=d.x;
@@ -2146,7 +2457,7 @@ function guidePdf(steps){
 
 /* ======================= 启动 ======================= */
 /* ======================= 中英文切换 ======================= */
-var STATIC_EN={"立体": "3D", "俯视": "Top", "从箱头看": "From front", "从箱门看": "From door", "侧视": "Side", "打开": "Open", "保存方案": "Save plan", "装箱指导 PDF": "Loading guide PDF", "立体总览": "3D overview", "箱体": "Box", "预留区": "Reserved", "标签": "Labels", "尺寸": "Dims", "重心": "CG", "分离": "Explode", "拖拽旋转 · 滚轮缩放 ·": "Drag: rotate · Wheel: zoom ·", "右键": "Right-drag", "平移 · 选中货物后": "pan · Select, then", "拖动": "drag", "可移位": "moves it", "货物": "Cargo", "校核": "Checks", "箱型与设置": "Container & settings", "添加货物": "Add cargo", "自动排箱": "Auto pack", "单条": "Single", "从 Excel 粘贴": "Paste from Excel", "名称": "Name", "长 L (mm)": "Length L (mm)", "宽 W (mm)": "Width W (mm)", "高 H (mm)": "Height H (mm)", "单件重 (kg)": "Unit weight (kg)", "件数": "Qty", "备注": "Note", "可叠：上面能放货": "Stackable: cargo can go on top", "只能落地": "Floor only", "可水平转 90°": "Can rotate 90°", "从 Excel / PL 复制几列后粘贴，每行一种货物": "Copy columns from Excel / packing list and paste; one cargo type per row", "尺寸单位": "Dimension unit", "未填\"可叠\"时默认": "Default when \"stackable\" is blank", "可叠": "Stackable", "不可叠": "Not stackable", "列顺序：名称、长、宽、高、单件重、件数、可叠（最后一列可省略）。表头行会自动跳过。": "Column order: name, length, width, height, unit weight, qty, stackable (last column optional). Header rows are skipped.", "取消": "Cancel", "只加入清单": "Add to list only", "添加并自动摆放": "Add & auto place", "导出清单 CSV": "Export CSV", "全部重排": "Repack all", "全部卸下": "Unload all", "自动校核": "AUTOMATIC CHECKS", "相邻间隙 ≤ 150 mm": "GAPS ≤ 150 MM", "箱型": "Container", "类型": "Type", "内长 (mm)": "Inside length (mm)", "内宽 (mm)": "Inside width (mm)", "内高 (mm)": "Inside height (mm)", "最大载重 (kg)": "Max payload (kg)", "预设为常见内尺寸和载重，各船公司 / 箱东略有差异，请以箱体铭牌为准，可直接改数字。": "Presets use typical inside dimensions and payload; carriers vary, so check the container data plate and edit the numbers as needed.", "货物间隙 (mm)": "Gap between cargo (mm)", "叠放最小支撑面": "Min. stack support", "紧凑": "Compact", "从箱头往门口依次装，能叠就叠，门端空间最大": "Load from the front toward the door, stack where possible, keep the most space at the door", "均衡重心": "Balanced CG", "重货优先放中间，让前后 / 左右重量更平均": "Heavy cargo toward the middle so weight is spread front/rear and left/right", "能叠就叠（同种货物优先叠在一起）": "Stack when possible (same cargo stacked together first)", "避开预留区": "Avoid reserved zones", "X 起": "X from", "X 止": "X to", "Y 起": "Y from", "Y 止": "Y to", "添加预留区": "Add zone", "门端剩余设为预留": "Reserve door-end space", "方案": "Plan", "新建空白发运": "New blank shipment", "载入示例（PL.xls 20GP）": "Load sample (PL.xls 20GP)", "方案会自动存在本浏览器里，下次打开这个文件会接着上次的内容。要长期保存或发给别人，用右上角\"保存方案\"存成 .json 文件，之后用\"打开\"载入。": "The plan is saved in this browser automatically and comes back next time you open this file. To keep it long-term or send it to someone, use \"Save plan\" (top right) to save a .json file, then load it with \"Open\".", "坐标：X 从箱头（0）到箱门；Y 从左壁（0）到右壁，左右以": "Coordinates: X runs from the front (0) to the door; Y from the left wall (0) to the right wall, left/right as seen", "站在箱门口往里看": "standing at the door looking in", "为准；Z 从地板向上。单位 mm。": "; Z goes up from the floor. Units: mm.", "点击修改发运名称": "Click to rename the shipment", "发运名称": "Shipment name", "打开已保存的方案文件（.json）": "Open a saved plan file (.json)", "把当前方案存成文件，下次可再打开": "Save this plan to a file to open later", "导出当前 3D 视图图片": "Export the current 3D view as an image", "导出一步一步的装箱指导 PDF": "Export a step-by-step loading guide PDF", "集装箱 3D 装箱图": "Container 3D load plan", "把货物向外拉开，看清被挡住的货物": "Pull cargo apart to see hidden pieces", "放大": "Zoom in", "缩小": "Zoom out", "复位视角": "Reset view", "把未装的货物自动排进箱内": "Automatically place unplaced cargo", "如：钢托盘 A": "e.g. Steel pallet A", "可选": "Optional", "勾上后它只能放地面，不能叠到别的货上": "If checked it stays on the floor and is never stacked on other cargo", "名称\t长\t宽\t高\t单件重kg\t件数\t可叠(是/否)\n钢托盘A\t1200\t1000\t1100\t650\t4\t是\n玻璃架\t2400\t700\t1500\t900\t2\t否": "Name\tL\tW\tH\tUnit kg\tQty\tStackable(Y/N)\nSteel pallet A\t1200\t1000\t1100\t650\t4\tY\nGlass rack\t2400\t700\t1500\t900\t2\tN", "只加入清单，先不摆放": "Add to the list without placing", "清空所有摆放，按当前策略重新排一遍": "Clear all positions and repack with the current strategy", "所有货物变成未装": "Mark all cargo as unplaced", "把门端没装货的整段设为预留区": "Reserve the empty space at the door end"};
+var STATIC_EN={"勾上后它不会叠到别的货上；同一种货可以互相叠，叠几层看「最多码」":"If checked it is never placed on other cargo; pieces of the same cargo may still stack, up to Max layers","可移位 ·":"moves it ·","英文名称":"English name","可选，切到 EN 时显示":"Optional; shown in EN mode","点选或框选多件":"click or box-select several","撤销（Ctrl+Z）":"Undo (Ctrl+Z)","重做（Ctrl+Y）":"Redo (Ctrl+Y)","供应商 / 分组":"Supplier / group","可选，同一家自动同色":"Optional; same supplier gets the same colour","最多码":"Max","层（含自己）":"layers (incl. itself)","不限":"any","1 = 不可叠（上面不能压货）；空着 = 不限":"1 = not stackable (nothing on top); blank = no limit","名称\t长\t宽\t高\t单件重kg\t件数\t可叠(是/否/层数)\t供应商\n钢托盘A\t1200\t1000\t1100\t650\t4\t3\t苏麦克\n玻璃架\t2400\t700\t1500\t900\t2\t否":"Name\tL\tW\tH\tUnit kg\tQty\tStackable(Y/N/layers)\tSupplier\nSteel pallet A\t1200\t1000\t1100\t650\t4\t3\tACME\nGlass rack\t2400\t700\t1500\t900\t2\tN","立体": "3D", "俯视": "Top", "从箱头看": "From front", "从箱门看": "From door", "侧视": "Side", "打开": "Open", "保存方案": "Save plan", "装箱指导 PDF": "Loading guide PDF", "立体总览": "3D overview", "箱体": "Box", "预留区": "Reserved", "标签": "Labels", "尺寸": "Dims", "重心": "CG", "分离": "Explode", "拖拽旋转 · 滚轮缩放 ·": "Drag: rotate · Wheel: zoom ·", "右键": "Right-drag", "平移 · 选中货物后": "pan · Select, then", "拖动": "drag", "可移位": "moves it", "货物": "Cargo", "校核": "Checks", "箱型与设置": "Container & settings", "添加货物": "Add cargo", "自动排箱": "Auto pack", "单条": "Single", "从 Excel 粘贴": "Paste from Excel", "名称": "Name", "长 L (mm)": "Length L (mm)", "宽 W (mm)": "Width W (mm)", "高 H (mm)": "Height H (mm)", "单件重 (kg)": "Unit weight (kg)", "件数": "Qty", "备注": "Note", "可叠：上面能放货": "Stackable: cargo can go on top", "只能落地": "Floor only", "可水平转 90°": "Can rotate 90°", "从 Excel / PL 复制几列后粘贴，每行一种货物": "Copy columns from Excel / packing list and paste; one cargo type per row", "尺寸单位": "Dimension unit", "未填\"可叠\"时默认": "Default when \"stackable\" is blank", "可叠": "Stackable", "不可叠": "Not stackable", "列顺序：名称、长、宽、高、单件重、件数、可叠（是 / 否，或填最多码几层）、供应商、英文名称（后三列可省略）。表头行会自动跳过。": "Column order: name, length, width, height, unit weight, qty, stackable (Y/N, or the max number of layers), supplier, English name (last three optional). Header rows are skipped.", "取消": "Cancel", "只加入清单": "Add to list only", "添加并自动摆放": "Add & auto place", "导出清单 CSV": "Export CSV", "全部重排": "Repack all", "全部卸下": "Unload all", "自动校核": "AUTOMATIC CHECKS", "相邻间隙 ≤ 150 mm": "GAPS ≤ 150 MM", "箱型": "Container", "类型": "Type", "内长 (mm)": "Inside length (mm)", "内宽 (mm)": "Inside width (mm)", "内高 (mm)": "Inside height (mm)", "最大载重 (kg)": "Max payload (kg)", "预设为常见内尺寸和载重，各船公司 / 箱东略有差异，请以箱体铭牌为准，可直接改数字。": "Presets use typical inside dimensions and payload; carriers vary, so check the container data plate and edit the numbers as needed.", "货物间隙 (mm)": "Gap between cargo (mm)", "叠放最小支撑面": "Min. stack support", "紧凑": "Compact", "从箱头往门口依次装，能叠就叠，门端空间最大": "Load from the front toward the door, stack where possible, keep the most space at the door", "均衡重心": "Balanced CG", "重货优先放中间，让前后 / 左右重量更平均": "Heavy cargo toward the middle so weight is spread front/rear and left/right", "能叠就叠（同种货物优先叠在一起）": "Stack when possible (same cargo stacked together first)", "避开预留区": "Avoid reserved zones", "X 起": "X from", "X 止": "X to", "Y 起": "Y from", "Y 止": "Y to", "添加预留区": "Add zone", "门端剩余设为预留": "Reserve door-end space", "方案": "Plan", "新建空白发运": "New blank shipment", "载入示例（PL.xls 20GP）": "Load sample (PL.xls 20GP)", "方案会自动存在本浏览器里，下次打开这个文件会接着上次的内容。要长期保存或发给别人，用右上角\"保存方案\"存成 .json 文件，之后用\"打开\"载入。": "The plan is saved in this browser automatically and comes back next time you open this file. To keep it long-term or send it to someone, use \"Save plan\" (top right) to save a .json file, then load it with \"Open\".", "坐标：X 从箱头（0）到箱门；Y 从左壁（0）到右壁，左右以": "Coordinates: X runs from the front (0) to the door; Y from the left wall (0) to the right wall, left/right as seen", "站在箱门口往里看": "standing at the door looking in", "为准；Z 从地板向上。单位 mm。": "; Z goes up from the floor. Units: mm.", "点击修改发运名称": "Click to rename the shipment", "发运名称": "Shipment name", "打开已保存的方案文件（.json）": "Open a saved plan file (.json)", "把当前方案存成文件，下次可再打开": "Save this plan to a file to open later", "导出当前 3D 视图图片": "Export the current 3D view as an image", "导出一步一步的装箱指导 PDF": "Export a step-by-step loading guide PDF", "集装箱 3D 装箱图": "Container 3D load plan", "把货物向外拉开，看清被挡住的货物": "Pull cargo apart to see hidden pieces", "放大": "Zoom in", "缩小": "Zoom out", "复位视角": "Reset view", "把未装的货物自动排进箱内": "Automatically place unplaced cargo", "如：钢托盘 A": "e.g. Steel pallet A", "可选": "Optional", "勾上后它只能放地面，不能叠到别的货上": "If checked it stays on the floor and is never stacked on other cargo", "名称\t长\t宽\t高\t单件重kg\t件数\t可叠(是/否)\n钢托盘A\t1200\t1000\t1100\t650\t4\t是\n玻璃架\t2400\t700\t1500\t900\t2\t否": "Name\tL\tW\tH\tUnit kg\tQty\tStackable(Y/N)\nSteel pallet A\t1200\t1000\t1100\t650\t4\tY\nGlass rack\t2400\t700\t1500\t900\t2\tN", "只加入清单，先不摆放": "Add to the list without placing", "清空所有摆放，按当前策略重新排一遍": "Clear all positions and repack with the current strategy", "所有货物变成未装": "Mark all cargo as unplaced", "把门端没装货的整段设为预留区": "Reserve the empty space at the door end"};
 function renderPresets(){
   $('#dimPresets').innerHTML=DIM_PRESETS.map(function(p,i){return '<button type="button" data-i="'+i+'">'+L(p[0],p[3])+'</button>';}).join('');
   $$('#dimPresets button').forEach(function(b){b.onclick=function(){var p=DIM_PRESETS[+b.dataset.i];$('#f-l').value=p[1];$('#f-w').value=p[2];};});
@@ -2175,8 +2486,7 @@ function applyStatic(){
 function setLang(l){
   LANG=l==='en'?'en':'zh';try{localStorage.setItem('container-pack-lang',LANG);}catch(e){}
   applyStatic();renderPresets();renderAll();setActive(curView);
-  if($('#f-paste').value)$('#f-paste').dispatchEvent(new Event('input'));else $('#pastePreview').textContent=L('列顺序：名称、长、宽、高、单件重、件数、可叠（最后一列可省略）。表头行会自动跳过。','Column order: name, length, width, height, unit weight, qty, stackable (last column optional). Header rows are skipped.');
-  $('#f-stack').dispatchEvent(new Event('change'));
+  if($('#f-paste').value)$('#f-paste').dispatchEvent(new Event('input'));else $('#pastePreview').textContent=L('列顺序：名称、长、宽、高、单件重、件数、可叠（是 / 否，或填最多码几层）、供应商、英文名称（后三列可省略）。表头行会自动跳过。','Column order: name, length, width, height, unit weight, qty, stackable (Y/N, or the max number of layers), supplier, English name (last three optional). Header rows are skipped.');
   tip.classList.remove('show');
 }
 
@@ -2192,6 +2502,14 @@ function setLang(l){
     var hp=$('#b-new').closest('.card').querySelector('p');if(hp)hp.textContent=L('货物自己添加（单条或从 Excel 粘贴）。方案自动存进采购跟单的这一柜，这一柜的订单都能看到、接着改。「保存方案」「打开」仍可导出 / 导入 .json 文件。','Add cargo yourself (one by one or paste from Excel). The plan is saved to this container in the tracker automatically. "Save plan" / "Open" still export / import .json files.');
   }
   bindCanvas();bindTop();bindForm();
+  $('#b-undo').onclick=function(){histGo(true);};$('#b-redo').onclick=function(){histGo(false);};
+  document.addEventListener('keydown',function(e){
+    if(!(e.ctrlKey||e.metaKey)||e.altKey)return;
+    var t=e.target,tag=t&&t.tagName;if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(t&&t.isContentEditable))return;   // 输入框里交给浏览器自己撤销
+    var k=String(e.key).toLowerCase();
+    if(k==='z'&&!e.shiftKey){e.preventDefault();histGo(true);}
+    else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();histGo(false);}
+  });
   $$('#langSeg button').forEach(function(b){b.onclick=function(){setLang(b.dataset.l);};});
   applyStatic();renderPresets();
   resize();changed();BOOT=false;
