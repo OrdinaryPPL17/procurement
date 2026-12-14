@@ -773,8 +773,17 @@ function outOfBox(g){return g[0]<-0.5||g[2]<-0.5||g[4]<-0.5||g[1]>C.L+0.5||g[3]>
 
 /* ======================= 自动排箱 ======================= */
 /* nCol:把 nCol 件同种货当成一整摞(叠在一起)来找位置,净空、层数都按整摞算;不传 = 1 件 */
+/* SPOT_ALTS>0 时 findSpot 顺带留几个「次好」的位置(彼此差 300 mm 以上或方向不同),放在 best.alts 里,
+   给自动排箱随机试别的摆法用 */
+var SPOT_ALTS=0;
 function findSpot(u,P,ctx_,mode,nCol){
   nCol=nCol||1;
+  var alts=[];
+  function keepAlt(c){
+    for(var i=0;i<alts.length;i++){var a=alts[i];
+      if(a.rot===c.rot&&Math.abs(a.pos[0]-c.pos[0])<300&&Math.abs(a.pos[1]-c.pos[1])<300&&Math.abs(a.pos[2]-c.pos[2])<300){if(c.s<a.s)alts[i]=c;else return;alts.sort(function(p,q){return p.s-q.s;});return;}}
+    alts.push(c);alts.sort(function(p,q){return p.s-q.s;});if(alts.length>SPOT_ALTS)alts.pop();
+  }
   var l=LINE[u.line],gap=plan.gap,sup=plan.support,best=null;
   var oris=[false];if(l.rot&&l.L!==l.W)oris.push(true);
   var zones=plan.avoid?plan.zones:[];
@@ -787,7 +796,7 @@ function findSpot(u,P,ctx_,mode,nCol){
     var ys=ys0.slice();ys.push(C.W-dy);
     P.forEach(function(p){ys.push(p.g[2]-gap-dy,p.g[3]-dy);});
     zones.forEach(function(z){ys.push(z.geo[2]-gap-dy);});
-    var xs2=xs.slice();xs2.push(C.L-dx);
+    var xs2=xs.slice();xs2.push(C.L-dx,C.L-dx-100);   // 箱门那头:贴门 / 离门 100(贴门的货开门有外倾风险,校核会提醒)
     P.forEach(function(p){xs2.push(p.g[0]-gap-dx);});
     var seenX={};
     xs2.forEach(function(x){
@@ -822,7 +831,9 @@ function findSpot(u,P,ctx_,mode,nCol){
           }
           if(area<sup*dx*dy-1)return;
         }
-        var stackBonus=(z>0&&plan.preferStack!==false)?(sameL?2500:1200):0;
+        /* 大件 / 长件(长 ≥ 2 m 或占地 ≥ 1.5 m²)不图「叠上去」的加分:它占了别的货的顶面,小件就没地方叠了。
+           2026-12-14 Fang:折弯板(3.07 m)被叠到托盘顶上,两张沙发就没处放;人工是折弯板落地、纸箱叠在它上面 */
+        var stackBonus=(z>0&&plan.preferStack!==false&&!(sameL===false&&(Math.max(dx,dy)>=2000||dx*dy>=1.5e6)))?(sameL?2500:1200):0;
         var s;
         if(mode==='balance'){
           var wk=l.kg*nCol,nt=T+wk,cx=(mx+wk*(x+dx/2))/nt,cy=(my+wk*(y+dy/2))/nt;
@@ -840,17 +851,27 @@ function findSpot(u,P,ctx_,mode,nCol){
         }else{
           s=x1+z*0.35+y*0.02-stackBonus;
         }
+        if(SPOT_ALTS)keepAlt({s:s,pos:[x,y,z],rot:rot,k:k});
         if(!best||s<best.s)best={s:s,pos:[x,y,z],rot:rot,k:k};
       });
     });
   });
+  if(best&&SPOT_ALTS)best.alts=alts;
   return best;
 }
-function packOrder(order,P0,mode){
+/* rng:给了就随机化 —— 件数少(≤4)的大件 / 长件不一定放在「最好」的位置,从前几个好位置里随机挑一个。
+   贪心总把两块玻璃隔断首尾相接、把折弯板塞箱头,后面托盘就没地方了;人工摆法是长件并排、折弯板放到托盘旁边(2026-12-14 Fang) */
+function packOrder(order,P0,mode,rng){
   var P=P0.slice(),T=0,mx=0,my=0,fail=[];layerAll(P);
   P.forEach(function(p){var k=LINE[p.u.line].kg,c=ctr(p.g);T+=k;mx+=k*c[0];my+=k*c[1];});
   function put(u,pos,rot,ly){u.pos=pos;u.rot=rot;var g=geoOf(u),k=LINE[u.line].kg,c=ctr(g);P.push({u:u,g:g,ly:ly});T+=k;mx+=k*c[0];my+=k*c[1];}
-  function one(u){u.pos=null;var b=findSpot(u,P,{T:T,mx:mx,my:my},mode);if(b)put(u,b.pos,b.rot,b.k);else fail.push(u);}
+  function big(l){return l.qty<=4&&(l.L*l.W>=5e5||Math.max(l.L,l.W)>=2000);}
+  /* rng 也可以是 {u:某件, j:第几个次好位置}:只让这一件换到第 j 个位置,其它照常 —— 「只动一件」逐个试 */
+  var dev=rng&&typeof rng==='object'?rng:null;if(dev)rng=null;
+  function one(u){u.pos=null;var r=dev?dev.u===u:rng&&big(LINE[u.line]);if(r)SPOT_ALTS=dev?dev.j+1:4;var b=findSpot(u,P,{T:T,mx:mx,my:my},mode);SPOT_ALTS=0;
+    if(b&&r&&dev){if(!b.alts||b.alts.length<=dev.j)dev.miss=true;else b=b.alts[dev.j];}
+    else if(b&&r&&b.alts&&b.alts.length>1){var q=rng();b=b.alts[Math.floor(q*q*b.alts.length)];}
+    if(b)put(u,b.pos,b.rot,b.k);else fail.push(u);}
   order.forEach(function(it){
     if(!Array.isArray(it)){one(it);return;}
     var l=LINE[it[0].line];it.forEach(function(x){x.pos=null;});
@@ -900,13 +921,14 @@ function packUnits(list,budgetMs){
     long:function(a,b){var la=L(a),lb=L(b);return (Math.max(lb.L,lb.W)-Math.max(la.L,la.W))||(lb.L*lb.W-la.L*la.W);},
     vol:function(a,b){var la=L(a),lb=L(b);return (lb.L*lb.W*lb.H-la.L*la.W*la.H);},
     heavy:function(a,b){return L(b).kg-L(a).kg||(L(b).L*L(b).W-L(a).L*L(a).W);},
+    floorArea:function(a,b){var la=L(a),lb=L(b);return (lb.floor-la.floor)||(lb.L*lb.W-la.L*la.W);},
     floorLong:function(a,b){var la=L(a),lb=L(b);return (lb.floor-la.floor)||(Math.max(lb.L,lb.W)-Math.max(la.L,la.W));},
     input:function(a,b){return idx(a)-idx(b)||plan.units.indexOf(a)-plan.units.indexOf(b);}
   };
   var modes=plan.strategy==='balance'?['balance','wall','compact']:['compact','wall','right','low'];
   var best=null,t0=performance.now(),budget=budgetMs||900,tries=0;
-  function attempt(order,mode){
-    var fail=packOrder(order,P0,mode),sc=layoutScore(fail.length);tries++;
+  function attempt(order,mode,rng){
+    var fail=packOrder(order,P0,mode,rng),sc=layoutScore(fail.length);tries++;
     if(!best||sc<best.sc)best={sc:sc,fail:fail.slice(),pl:list.map(function(u){return {u:u,pos:u.pos&&u.pos.slice(),rot:u.rot};})};
   }
   var orders=Object.keys(keys).map(function(k){return list.slice().sort(keys[k]);});
@@ -929,29 +951,49 @@ function packUnits(list,budgetMs){
   outer:for(var pass=0;pass<2;pass++)for(var i=0;i<orders.length;i++)for(var m=0;m<modes.length;m++){
     var od=pass?orders[i]:corders[i];if(!od)continue;
     attempt(od,modes[m]);if(best.fail.length===0&&performance.now()-t0>budget*0.5)break outer;if(performance.now()-t0>budget)break outer;}
+  var hard=budget+(budgetMs?0:4000),soft=Math.min(hard,budget+800),hset=[];
+  /* 「只动一件」:大件 / 长件逐个换到第 2、3、4 好的位置,其余照常贪心。贪心的毛病常常就是某一件放早了一步
+     (Fang 这一柜:折弯板贴着玻璃隔断放,后面差一摞纸箱的地方;放到靠箱门那头就全装下了) */
+  var bigs=list.filter(function(u){var l=L(u);return l.qty<=4&&(l.L*l.W>=5e5||Math.max(l.L,l.W)>=2000);});
+  var dOrd=[orders[Object.keys(keys).indexOf('floorArea')],orders[0]],dModes=plan.strategy==='balance'?['wall','balance','compact']:['compact','wall','right','low'];
+  dev:for(var dj=1;dj<=3;dj++)for(var di=0;di<bigs.length;di++)for(var dm=0;dm<dModes.length;dm++)for(var dk=0;dk<dOrd.length*2;dk++){
+    if(!best.fail.length||performance.now()-t0>=hard)break dev;
+    var dOr=dOrd[dk>>1],dc=dk&1?cols(dOr):dOr;if(!dc)continue;
+    var dv={u:bigs[di],j:dj};attempt(dc,dModes[dm],dv);if(dv.miss){dk=dOrd.length*2;}   // 这件没有这么多候选位置,换下一件
+  }
   /* 还有放不下的:把放不下的那几件提到最前面再排。长件 / 大件排在最后往往已经没有整块位置了,
-     其实箱子还很空(2026-12-14 Fang:体积才 55%,一根 3 米长的木箱被挤去了第二个柜)。这种情况最多多给 2.5 秒 */
-  var hard=budget+(budgetMs?0:2500),hset=[];
-  for(var rd=0;rd<5&&best.fail.length&&performance.now()-t0<hard;rd++){
+     其实箱子还很空(2026-12-14 Fang:体积才 55%,一根 3 米长的木箱被挤去了第二个柜)。这种情况最多多给 4 秒(只动一件 → 放不下的提前 → 随机)*/
+  var hset=[];
+  for(var rd=0;rd<5&&best.fail.length&&performance.now()-t0<soft;rd++){
     var n0=hset.length;best.fail.forEach(function(u){if(hset.indexOf(u)<0)hset.push(u);});
     if(hset.length===n0&&rd)break;   // 没有新的放不下的件,再排也是一样
     var hs=hset.slice().sort(keys.long);
-    for(var i2=0;i2<orders.length&&best.fail.length&&performance.now()-t0<hard;i2++){
+    for(var i2=0;i2<orders.length&&best.fail.length&&performance.now()-t0<soft;i2++){
       var rest=orders[i2].filter(function(u){return hs.indexOf(u)<0;});
       var fl=rest.filter(function(u){return L(u).floor;}),nf=rest.filter(function(u){return !L(u).floor;});
       var cand=[hs.concat(rest),fl.concat(hs,nf)];
-      for(var c2=0;c2<cand.length&&best.fail.length;c2++)for(var m2=0;m2<modes.length&&best.fail.length&&performance.now()-t0<hard;m2++){
+      for(var c2=0;c2<cand.length&&best.fail.length;c2++)for(var m2=0;m2<modes.length&&best.fail.length&&performance.now()-t0<soft;m2++){
         var cc=cols(cand[c2]);if(cc)attempt(cc,modes[m2]);if(best.fail.length)attempt(cand[c2],modes[m2]);}
     }
   }
-  if(best.fail.length)budget=hard;
-  // 随机扰动：在较好的顺序上交换若干件再试
+  /* 还放不下:随机试大件的位置(packOrder 的 rng),直到全装下或到时间。
+     Fang 这一柜手工能一柜装下,固定的贪心顺序怎么排都差一件;随机挑大件位置大约几十次能碰上一次 */
   var seed=12345;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+  var gModes=['wall','right','compact','low'];if(plan.strategy==='balance')gModes.push('balance');
+  var gOrd=[orders[Object.keys(keys).indexOf('floorArea')],orders[Object.keys(keys).indexOf('floorArea')],orders[0],orders[Object.keys(keys).indexOf('floorLong')]];
+  while(best.fail.length&&performance.now()-t0<hard){
+    var go=gOrd[Math.floor(rnd()*gOrd.length)].slice(),gs=Math.floor(rnd()*3);
+    for(var k3=0;k3<gs;k3++){var a3=Math.floor(rnd()*go.length),b3=Math.min(go.length-1,a3+1+Math.floor(rnd()*3)),t3=go[a3];go[a3]=go[b3];go[b3]=t3;}
+    var gc=rnd()<0.4?cols(go):null;
+    attempt(gc||go,gModes[Math.floor(rnd()*gModes.length)],rnd);
+  }
+  // 随机扰动：在较好的顺序上交换若干件再试
   while(performance.now()-t0<budget&&list.length>1){
     var o=orders[Math.floor(rnd()*orders.length)].slice(),sw=1+Math.floor(rnd()*Math.min(4,list.length));
     for(var k=0;k<sw;k++){var a=Math.floor(rnd()*o.length),b=Math.floor(rnd()*o.length),t=o[a];o[a]=o[b];o[b]=t;}
     var oc=rnd()<0.6?cols(o):null;
-    attempt(oc||o,modes[Math.floor(rnd()*modes.length)]);
+    // 还有放不下的:一半的尝试随机挑大件的位置(见 packOrder 的 rng)
+    attempt(oc||o,modes[Math.floor(rnd()*modes.length)],best.fail.length&&rnd()<0.5?rnd:null);
     if(best.fail.length===0&&tries>60)break;
   }
   best.pl.forEach(function(p){p.u.pos=p.pos;p.u.rot=p.rot;});
