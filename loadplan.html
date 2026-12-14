@@ -951,7 +951,9 @@ function packUnits(list,budgetMs){
   outer:for(var pass=0;pass<2;pass++)for(var i=0;i<orders.length;i++)for(var m=0;m<modes.length;m++){
     var od=pass?orders[i]:corders[i];if(!od)continue;
     attempt(od,modes[m]);if(best.fail.length===0&&performance.now()-t0>budget*0.5)break outer;if(performance.now()-t0>budget)break outer;}
-  var hard=budget+(budgetMs?0:4000),soft=Math.min(hard,budget+800),hset=[];
+  /* 放不下时最多再多给 4 秒。「全部重排」「自动排入」传了 1500 ms 预算,原来就不加时 —— 「只动一件」没跑完就停了,
+     Fang 点「全部重排」还是差折弯板一件(2026-12-14),只有「自动排箱」能装下 */
+  var hard=budget+4000,soft=Math.min(hard,budget+800),hset=[];
   /* 「只动一件」:大件 / 长件逐个换到第 2、3、4 好的位置,其余照常贪心。贪心的毛病常常就是某一件放早了一步
      (Fang 这一柜:折弯板贴着玻璃隔断放,后面差一摞纸箱的地方;放到靠箱门那头就全装下了) */
   var bigs=list.filter(function(u){var l=L(u);return l.qty<=4&&(l.L*l.W>=5e5||Math.max(l.L,l.W)>=2000);});
