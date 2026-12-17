@@ -6839,6 +6839,10 @@ function jobFullNo(r){
 /* 请款单 PDF 的文件名 = 打印窗口的 title。Chrome 的「另存为 PDF」会拿它当默认文件名
    (系统的 Microsoft Print to PDF 不认 title,那个只能手填)。
    格式照用户手工命名的习惯:HKG26016NM10 上海西斯 易燃品安全柜30预付款申请 */
+/* 打印窗口的 <title> = Chrome「另存为 PDF」的默认文件名。Chrome 把最后一个「.」后面当扩展名:
+   「…盖板 75.7%尾款对账单」会被当成扩展名「.7%尾款对账单」换成 .pdf,存出来只剩「…盖板 75.pdf」
+   (Cuizhu Han 2026-12-17,速差器那单同理)。标题末尾补上 .pdf,Chrome 就原样用整串。产品名里有 1.5mm 这种也一样 */
+function pdfTitle(name){ name=String(name||"").trim(); return /\.pdf$/i.test(name)?name:name+".pdf"; }
 function payReqFileName(d,suffix){
   const po=String(d.po||"").replace(/[^0-9A-Za-z-]+/g,"");   // 保留「-」:HKG26015-NM05(刘晓琳:下载的文件名少了一个 -)
   /* 用户:「HKG26015-NM29 江阴市苏麦克 储油罐 30%预付款申请」—— 产品名称和款项之间空格,百分比带 % */
@@ -7098,7 +7102,7 @@ function openStmt(id,idx){
   if(!d.supAcct||!d.supBank) toast("供应商还没填账号或开户行,汇款信息会空着","err");
   const w=window.open("","_blank","width=900,height=1000");
   if(!w) return toast("浏览器拦截了打印窗口","err");
-  w.document.write(`<html><head><meta charset="utf-8"><title>${esc(payReqFileName(d,"对账单")||("对账单 "+(d.po||rec.id)))}</title>
+  w.document.write(`<html><head><meta charset="utf-8"><title>${esc(pdfTitle(payReqFileName(d,"对账单")||("对账单 "+(d.po||rec.id))))}</title>
 <style>${ST_CSS}</style></head><body><div class="st-wrap">${stmtHTML(d)}</div>
 <script>setTimeout(function(){window.focus();window.print();},250);<\/script></body></html>`);
   w.document.close();
@@ -7113,7 +7117,7 @@ function openPayReq(id,idx){
   if(!d.supAcct||!d.supBank) toast("供应商还没填账号或开户行,请款单上会空着","err");
   const w=window.open("","_blank","width=900,height=1000");
   if(!w) return toast("浏览器拦截了打印窗口","err");
-  w.document.write(`<html><head><meta charset="utf-8"><title>${esc(payReqFileName(d)||("请款单 "+(d.po||rec.id)))}</title>
+  w.document.write(`<html><head><meta charset="utf-8"><title>${esc(pdfTitle(payReqFileName(d)||("请款单 "+(d.po||rec.id))))}</title>
 <style>${PR_CSS}</style></head><body><div class="pr-wrap">${payReqHTML(d)}</div>
 <script>(function(){var i=document.querySelector(".pr-logo");
 function go(){setTimeout(function(){window.focus();window.print();},250);}
@@ -7328,7 +7332,7 @@ function genRfq(){
   const w=window.open("","_blank","width=900,height=1000");
   if(!w) return toast("浏览器拦截了新窗口","err");
   const txt=rfqText(d);
-  w.document.write(`<html><head><meta charset="utf-8"><title>${esc(rfqFileName(d)||("询价单 "+d.id))}</title>
+  w.document.write(`<html><head><meta charset="utf-8"><title>${esc(pdfTitle(rfqFileName(d)||("询价单 "+d.id)))}</title>
 <style>${RFQ_CSS}</style></head><body>
 <div class="rq-bar"><button id="bp">${ico("printer")} 打印 / 存为 PDF</button><button id="bc">${ico("copy")} 复制文本</button>
   <span class="tip" id="tip">复制的是纯文本，可直接粘到微信或邮件</span></div>
@@ -8748,7 +8752,7 @@ function printRecord(id){
   const html=printHTML(r);
   const w=window.open("","_blank","width=900,height=700");
   if(!w) return toast("浏览器拦截了打印窗口","err");
-  w.document.write(`<html><head><meta charset="utf-8"><title>${esc(r.po||r.id)} ${esc(r.title)}</title>
+  w.document.write(`<html><head><meta charset="utf-8"><title>${esc(pdfTitle(String(r.po||r.id)+" "+String(r.title||"")))}</title>
     <style>body{font-family:Helvetica,"Helvetica Neue",Arial,"Source Han Sans SC","Noto Sans SC","思源黑体","PingFang SC","Microsoft YaHei",sans-serif;padding:26px 30px;color:#111;-webkit-print-color-adjust:exact}
     table{page-break-inside:auto}tr{page-break-inside:avoid}
     @page{size:8.5in 11in;margin:14mm}</style></head><body>${html}</body></html>`);
